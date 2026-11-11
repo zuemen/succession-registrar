@@ -65,3 +65,53 @@ export function splitAmount(total: bigint, shares: Share[]): bigint[] {
   for (let i = 0; left > 0n; i = (i + 1) % out.length, left -= 1n) out[i] += 1n;
   return out;
 }
+
+// ── v2（2026-11-11）：特留分檢查（民法 §1223；與合約 contracts/heir-vault/src/reserve.rs 同一套規則）──
+// 2026-08-17 修正公布、「自公布六個月後施行」的新 §1223 刪除兄弟姊妹特留分；施行前兄弟姊妹為應繼分 1/3。
+// 死因贈與是否受特留分限制，最高法院見解不一；本產品從嚴檢查。
+
+export type Relation = "spouse" | "descendant" | "parent" | "sibling" | "grandparent" | "other";
+/** 新 §1223 施行時間（推算 2027-02-17 00:00 台灣時間；確切日期待核對） */
+export const NEW_RESERVE_LAW_FROM = Date.parse("2027-02-17T00:00:00+08:00");
+
+const ORDER: Relation[] = ["descendant", "parent", "sibling", "grandparent"];
+
+/** 每位的法定應繼分（依登記的關係清單，後順序與 other 為 0）。 */
+export function sharesByRelation(rel: Relation[]): Fraction[] {
+  const cnt = (r: Relation) => rel.filter((x) => x === r).length;
+  const spouse = cnt("spouse") > 0;
+  const order = ORDER.find((o) => rel.includes(o));
+  return rel.map((r) => {
+    if (r === "other") return frac(0, 1);
+    if (r === "spouse") {
+      if (!order) return frac(1, 1);
+      if (order === "descendant") return frac(1, cnt(order) + 1);
+      return order === "grandparent" ? frac(2, 3) : frac(1, 2);
+    }
+    if (r !== order) return frac(0, 1);
+    const n = cnt(order);
+    if (!spouse) return frac(1, n);
+    if (order === "descendant") return frac(1, n + 1);
+    return order === "grandparent" ? frac(1, 3 * n) : frac(1, 2 * n);
+  });
+}
+
+export function reserveRatio(r: Relation, newLaw: boolean): Fraction {
+  if (r === "spouse" || r === "descendant" || r === "parent") return frac(1, 2);
+  if (r === "sibling") return newLaw ? frac(0, 1) : frac(1, 3);
+  if (r === "grandparent") return frac(1, 3);
+  return frac(0, 1);
+}
+
+/** 自訂份額（萬分比）逐位檢查特留分；回傳不足的人（含最低需要的萬分比，無條件進位）。 */
+export function checkReserve(rel: Relation[], bps: number[], newLaw: boolean): Array<{ index: number; need: number; got: number }> {
+  const st = sharesByRelation(rel);
+  const bad: Array<{ index: number; need: number; got: number }> = [];
+  rel.forEach((r, i) => {
+    const rr = reserveRatio(r, newLaw);
+    const num = 10_000 * st[i].num * rr.num;
+    const den = st[i].den * rr.den;
+    if (bps[i] * den < num) bad.push({ index: i, need: Math.ceil(num / den), got: bps[i] });
+  });
+  return bad;
+}

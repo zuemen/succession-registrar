@@ -2,15 +2,12 @@
 name = "heir-vault"
 version = "0.1.0"
 edition = "2021"
-description = "身後清點 HeirScan 傳承合約：生前登記、見證、時間鎖、本人取消、依應繼分以 authz MsgExec 分配（不託管）"
+description = "身後清點 HeirScan 生前授權合約 v2：死因贈與的鏈上履行（登記、允受、心跳、死亡證明憑證錨點、見證、時間鎖、特留分檢查、authz MsgExec 分配，不託管）"
 license = "MIT"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
 
-[features]
-# 合約內直接查 ME DID（kycLevel、sub_account），需要含 me-hub #1491 的鏈；測試網未升級前關掉，改由後端讀 REST
-me-did-query = []
 
 [dependencies]
 cosmwasm-std = { version = "1.5", features = ["stargate"] }
