@@ -62,6 +62,9 @@ contract SuccessionModule {
 
     uint256 public constant BPS = 10_000;
     uint16 public constant DEFAULT_REP_QUORUM = 10_000; // 推派代表預設全體同意
+    /// ME EVM 原生幣最小可轉單位：1 umec＝1e10 wei（第 4 輪實測：不足 1e10 的尾數轉帳時被捨去）。
+    /// 存入、撥付、託管、待領的每一筆 MEC 都是它的整數倍，帳上數字才會等於鏈上真的轉得動的數字。
+    uint256 public constant GRANULARITY = 1e10;
     bytes32 public constant DOMAIN_TYPEHASH =
         keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)");
     bytes32 public constant CONSENT_TYPEHASH = keccak256(
@@ -149,6 +152,7 @@ contract SuccessionModule {
     error BadQuorum();
     error Reentrancy();
     error NothingToWithdraw();
+    error DividendNotGranular(uint256 amount, uint256 granularity);
 
     modifier nonReentrant() {
         if (_lock != 1) revert Reentrancy();
@@ -325,11 +329,15 @@ contract SuccessionModule {
     }
 
     /// 發行公司把共有股份的 MEC 股利存進共有帳（ME EVM 原生幣）
+    /// 金額必須是 GRANULARITY（1e10 wei＝1 umec）的整數倍，否則整筆拒收：
+    /// 不足 1e10 的尾數在 ME 鏈上本來就轉不動（退回尾數這筆轉帳自己也會被捨去），入帳後捨去再退會讓帳實不符，
+    /// 所以直接拒收，發行公司改送整數 umec 即可。
     function depositDividend(uint256 caseId) external payable {
         Case storage c = _cases[caseId];
         _onlyIssuer(c.token);
         if (c.status != Status.Planned && c.status != Status.HeldInCommon) revert WrongStatus();
         if (msg.value == 0) revert BadPlan();
+        if (msg.value % GRANULARITY != 0) revert DividendNotGranular(msg.value, GRANULARITY);
         c.commonDividend += msg.value;
         dividendHeld += msg.value;
         emit DividendDeposited(caseId, c.token, msg.sender, msg.value, c.commonDividend);
@@ -464,6 +472,8 @@ contract SuccessionModule {
     // ---------------- 內部 ----------------
 
     /// 依份數撥付：每人拿 total × 份數 ÷ 全部份數；除不盡的餘數給最後一位份數不是 0 的繼承人（順序是全體簽過的分割內容的一部分）。
+    /// 股利每份先往下捨到 GRANULARITY 的整數倍，尾數（加總差額）同樣給最後一位（那位不合格就連尾數一起託管）。
+    /// 存入時已保證 div 是 GRANULARITY 的倍數，所以最後一位那份也是倍數：每一筆撥出與託管的 MEC 都轉得動。
     /// 份數 0 的人什麼都不拿。股數與股利都守恆。
     function _distribute(uint256 caseId, Case storage c, uint256 total, uint256 div) internal {
         uint256 n = c.heirDids.length;
@@ -480,7 +490,7 @@ contract SuccessionModule {
         uint256 givenD;
         for (uint256 i = 0; i <= last; i++) {
             uint256 s = i == last ? total - givenS : (total * c.bps[i]) / den;
-            uint256 d = i == last ? div - givenD : (div * c.bps[i]) / den;
+            uint256 d = i == last ? div - givenD : ((div * c.bps[i]) / den / GRANULARITY) * GRANULARITY;
             givenS += s;
             givenD += d;
             _payOne(caseId, t, c.heirDids[i], c.wallets[i], s, d);

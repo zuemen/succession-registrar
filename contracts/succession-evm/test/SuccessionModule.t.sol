@@ -2,6 +2,7 @@
 pragma solidity 0.8.24;
 
 import {Base} from "./Base.t.sol";
+import {Vm} from "forge-std/Vm.sol";
 import {SuccessionModule} from "../src/SuccessionModule.sol";
 import {SecurityToken} from "../src/SecurityToken.sol";
 import {CredentialAnchor} from "../src/CredentialAnchor.sol";
@@ -11,6 +12,7 @@ contract Rejecter {
 }
 
 contract SuccessionModuleTest is Base {
+    uint256 constant G = 1e10; // ＝SuccessionModule.GRANULARITY（ME EVM 1 umec）
     // ---------- 主線：死亡 → 共有 → 全體簽 → 分割 ----------
 
     function test_fullFlow_commonThenUnanimousPartition() public {
@@ -523,7 +525,7 @@ contract SuccessionModuleTest is Base {
         uint256 id = _toCommon(tokA, opA, apA);
         vm.deal(issuerA, 1 ether);
         vm.prank(issuerA);
-        mod.depositDividend{value: 3}(id);
+        mod.depositDividend{value: 3 * G}(id); // 3 umec（存入必須是 1e10 wei 的倍數）
         bps = [uint16(1), 1, 0];
         _propose(id, opA);
         _consentAll(id);
@@ -533,8 +535,8 @@ contract SuccessionModuleTest is Base {
         mod.executePartition(id, bytes32(0));
         assertEq(tokA.balanceOf(spouse), 5_000);
         assertEq(tokA.balanceOf(child1), 100 + 5_001);
-        assertEq(spouse.balance - s0, 1);
-        assertEq(child1.balance - c0, 2);
+        assertEq(spouse.balance - s0, 1 * G);
+        assertEq(child1.balance - c0, 2 * G);
         assertEq(mod.escrowed(id, c2Did), 0);
         assertEq(mod.escrowedDividend(id, c2Did), 0);
         assertEq(tokA.balanceOf(address(mod)), 0);
@@ -599,10 +601,174 @@ contract SuccessionModuleTest is Base {
         mod.openCase(address(tokA), deceased, DEATH_VC);
     }
 
+    // ---------- ME EVM 原生幣精度：1 umec＝1e10 wei（第 4 輪實測的帳實差 1e10 wei） ----------
+
+    /// 模擬 ME 鏈的原生轉帳：一筆 x wei，付款方被扣 ceil(x/G)*G、收款方只收到 floor(x/G)*G
+    /// （第 4 輪讀回：事件 166,666,666,666,666、到帳 166,660,000,000,000，模組少 1e10；扣款進位是推論，和實測差額一致）。
+    /// 讀這段期間的事件：撥出與託管的股利必須是 G 的倍數；回傳這批 DividendPaid 在 ME 上會讓模組多扣的 wei。
+    function _meLossOfPayouts() internal returns (uint256 loss, uint256 paidCount) {
+        bytes32 paidSig = keccak256("DividendPaid(uint256,bytes32,address,uint256)");
+        bytes32 escSig = keccak256("Escrowed(uint256,bytes32,uint256,uint256)");
+        bytes32 relSig = keccak256("EscrowReleased(uint256,bytes32,address,uint256,uint256)");
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        for (uint256 i = 0; i < logs.length; i++) {
+            if (logs[i].emitter != address(mod) || logs[i].topics.length == 0) continue;
+            bytes32 t0 = logs[i].topics[0];
+            if (t0 == paidSig) {
+                (, uint256 x) = abi.decode(logs[i].data, (address, uint256));
+                assertEq(x % G, 0, unicode"撥出的股利不是 1e10 wei 的倍數");
+                loss += ((x + G - 1) / G) * G - x;
+                paidCount++;
+            } else if (t0 == escSig) {
+                (, uint256 d) = abi.decode(logs[i].data, (uint256, uint256));
+                assertEq(d % G, 0, unicode"託管股利不是 1e10 wei 的倍數");
+            } else if (t0 == relSig) {
+                (,, uint256 d) = abi.decode(logs[i].data, (address, uint256, uint256));
+                assertEq(d % G, 0, unicode"領回股利不是 1e10 wei 的倍數");
+            }
+        }
+    }
+
+    /// 存入不是 1e10 wei 倍數 → 整筆拒收（尾數在 ME 上轉不動，退也退不回去）
+    function test_dividend_nonGranularDeposit_rejected() public {
+        _anchorAll(true);
+        uint256 id = _toCommon(tokA, opA, apA);
+        vm.deal(issuerA, 1 ether);
+        vm.prank(issuerA);
+        vm.expectRevert(abi.encodeWithSelector(SuccessionModule.DividendNotGranular.selector, G + 1, G));
+        mod.depositDividend{value: G + 1}(id);
+        vm.prank(issuerA);
+        vm.expectRevert(abi.encodeWithSelector(SuccessionModule.DividendNotGranular.selector, G - 1, G));
+        mod.depositDividend{value: G - 1}(id);
+        vm.prank(issuerA);
+        mod.depositDividend{value: G}(id); // 剛好 1 umec 可以
+        assertEq(mod.getCase(id).commonDividend, G);
+        assertEq(mod.GRANULARITY(), G);
+        assertEq(address(mod).balance, G);
+    }
+
+    /// 重現第 4 輪 S 案：9,000 股＋0.05 MEC（＝5e14 wei，分兩次存）三人均分、最後一位（次子）不合格進託管 →
+    /// 前兩位各 166,660,000,000,000，尾數全給次子 166,680,000,000,000 並託管；次子取得資格後整筆領回成功。
+    function test_dividend_unevenSplit_roundedToUmec_lastEscrowed_thenClaimed() public {
+        vm.prank(issuerA);
+        tokA.forcedTransfer(deceased, child1, 1_000); // 9,000 股
+        _anchorAll(true);
+        uint256 id = _toCommon(tokA, opA, apA);
+        vm.deal(issuerA, 1 ether);
+        vm.prank(issuerA);
+        mod.depositDividend{value: 3e14}(id); // 0.03 MEC（1 MEC＝1e16 wei）
+        vm.prank(issuerA);
+        mod.depositDividend{value: 2e14}(id); // 0.02 MEC
+        bps = [uint16(1), 1, 1];
+        _propose(id, opA);
+        _consentAll(id);
+        uint256 s0 = spouse.balance;
+        uint256 c0 = child1.balance;
+        vm.recordLogs();
+        vm.prank(apA);
+        mod.executePartition(id, bytes32(0));
+        (uint256 loss, uint256 paid) = _meLossOfPayouts();
+        assertEq(paid, 2);
+        assertEq(loss, 0, unicode"ME 上不會再多扣");
+        assertEq(spouse.balance - s0, 166_660_000_000_000);
+        assertEq(child1.balance - c0, 166_660_000_000_000);
+        assertEq(mod.escrowedDividend(id, c2Did), 166_680_000_000_000, unicode"尾數 2e10 給最後一位，進託管");
+        assertEq(uint256(166_660_000_000_000) * 2 + 166_680_000_000_000, 5e14);
+        assertEq(address(mod).balance, mod.dividendHeld());
+        assertEq(mod.dividendHeld(), 166_680_000_000_000);
+
+        vm.prank(oracle);
+        reg.setClaim(child2, 1, 2);
+        uint256 k0 = child2.balance;
+        vm.recordLogs();
+        vm.prank(child2);
+        mod.claimEscrow(id);
+        (loss, paid) = _meLossOfPayouts();
+        assertEq(paid, 1);
+        assertEq(loss, 0);
+        assertEq(child2.balance - k0, 166_680_000_000_000, unicode"整筆領回成功");
+        assertEq(tokA.balanceOf(child2), 3_000);
+        assertEq(address(mod).balance, 0);
+        assertEq(mod.dividendHeld(), 0);
+    }
+
+    /// 三人含一人託管、託管的人在中間：長子不合格 → 10,001 umec 分 [1,1,1]：
+    /// 配偶 3,333 umec 直接撥、長子 3,333 umec 託管、尾數給最後一位次子 3,335 umec；長子取得資格後整筆領回。
+    function test_dividend_unevenSplit_middleEscrowed_remainderToLastPaid() public {
+        _kyc(child1, c1Did, 1, 0); // 長子降為 KYC 1
+        _kyc(child2, c2Did, 2, 0); // 次子合格
+        _anchorAll(true);
+        uint256 id = _toCommon(tokA, opA, apA);
+        uint256 v = 10_001 * G;
+        vm.deal(issuerA, v);
+        vm.prank(issuerA);
+        mod.depositDividend{value: v}(id);
+        bps = [uint16(1), 1, 1];
+        _propose(id, opA);
+        _consentAll(id);
+        uint256 s0 = spouse.balance;
+        uint256 k0 = child2.balance;
+        vm.recordLogs();
+        vm.prank(apA);
+        mod.executePartition(id, bytes32(0));
+        (uint256 loss,) = _meLossOfPayouts();
+        assertEq(loss, 0);
+        assertEq(spouse.balance - s0, 3_333 * G);
+        assertEq(mod.escrowedDividend(id, c1Did), 3_333 * G);
+        assertEq(child2.balance - k0, 3_335 * G);
+        assertEq(address(mod).balance, mod.dividendHeld());
+        assertEq(mod.dividendHeld(), 3_333 * G);
+
+        vm.prank(oracle);
+        reg.setClaim(child1, 1, 2);
+        uint256 c0 = child1.balance;
+        vm.recordLogs();
+        vm.prank(child1);
+        mod.claimEscrow(id);
+        (loss,) = _meLossOfPayouts();
+        assertEq(loss, 0);
+        assertEq(child1.balance - c0, 3_333 * G);
+        assertEq(address(mod).balance, 0);
+        assertEq(mod.dividendHeld(), 0);
+    }
+
+    /// 模糊：任意份數、任意整數 umec 股利、任意一位不合格（或全合格）→ 每筆撥出／託管都是 1e10 倍數；
+    /// 以 ME 規則模擬扣款（付款方進位）後，模組原生餘額 ≥ 帳上未撥股利＋託管股利。
+    function testFuzz_meGranularity_balanceCoversLedger(uint64 umec, uint16 a, uint16 b, uint16 c, uint8 who) public {
+        uint256 v = bound(umec, 1, 1e8) * G;
+        a = uint16(bound(a, 0, 1_000));
+        b = uint16(bound(b, 0, 1_000));
+        c = uint16(bound(c, 1, 1_000));
+        who = uint8(bound(who, 0, 3)); // 0/1/2：那一位不合格；3：全合格
+        _kyc(child2, c2Did, 2, 0);
+        if (who == 0) _kyc(spouse, sDid, 1, 0);
+        if (who == 1) _kyc(child1, c1Did, 1, 0);
+        if (who == 2) _kyc(child2, c2Did, 1, 0);
+        _anchorAll(true);
+        uint256 id = _toCommon(tokA, opA, apA);
+        vm.deal(issuerA, v);
+        vm.prank(issuerA);
+        mod.depositDividend{value: v}(id);
+        bps = [a, b, c];
+        _propose(id, opA);
+        _consentAll(id);
+        vm.recordLogs();
+        vm.prank(apA);
+        mod.executePartition(id, bytes32(0));
+        (uint256 loss,) = _meLossOfPayouts();
+        assertEq(loss, 0);
+        uint256 esc = mod.escrowedDividend(id, sDid) + mod.escrowedDividend(id, c1Did) + mod.escrowedDividend(id, c2Did);
+        assertEq(mod.dividendHeld(), esc);
+        assertGe(address(mod).balance - loss, mod.getCase(id).commonDividend + esc);
+        assertEq(spouse.balance + child1.balance + child2.balance + esc, v);
+    }
+
+
     // ---------- 模糊測試：股份與股利守恆 ----------
 
     function testFuzz_conservation(uint256 balance, uint96 div, uint16 s, uint16 c1, bool c2Qualified) public {
         balance = bound(balance, 0, 1e15);
+        div = uint96((uint256(div) / G) * G); // 存入只收 1e10 wei 的倍數
         s = uint16(bound(s, 0, 10_000));
         c1 = uint16(bound(c1, 0, 10_000 - s));
         uint16 c2 = 10_000 - s - c1;
@@ -635,6 +801,11 @@ contract SuccessionModuleTest is Base {
         assertEq(afterSum, before + balance, unicode"股份守恆");
         assertEq(spouse.balance + child1.balance + child2.balance + address(mod).balance, nb + div, unicode"股利守恆");
         assertEq(address(mod).balance, mod.dividendHeld());
+        // 每一筆撥出與託管都是 1e10 wei 的倍數（ME 鏈上轉得動）
+        assertEq(spouse.balance % G, 0);
+        assertEq(child1.balance % G, 0);
+        assertEq(child2.balance % G, 0);
+        assertEq(mod.dividendHeld() % G, 0);
         assertEq(tokA.balanceOf(deceased), 0);
         assertEq(tokA.totalSupply(), supply);
         assertEq(tokA.balanceOf(address(mod)), mod.heldFor(address(tokA)));

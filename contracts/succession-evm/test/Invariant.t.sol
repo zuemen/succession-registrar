@@ -2,6 +2,7 @@
 pragma solidity 0.8.24;
 
 import {Test} from "forge-std/Test.sol";
+import {Vm} from "forge-std/Vm.sol";
 import {Base} from "./Base.t.sol";
 import {SuccessionModule} from "../src/SuccessionModule.sol";
 import {SecurityToken} from "../src/SecurityToken.sol";
@@ -35,6 +36,10 @@ contract Handler is Test {
     bool public partitionedWithoutAllConsents;
     bool public repMovedShares;
     uint256 public deposited; // 發行公司累計存入的股利
+    uint256 public constant G = 1e10; // ME EVM 1 umec
+    bool public acceptedNonGranular; // 不是 1e10 倍數的存入被收下 → 不變量失敗
+    bool public movedNonGranular; // 撥出或託管的股利不是 1e10 倍數 → 不變量失敗
+    uint256 public meLoss; // 照 ME 規則（付款方扣款進位到 1e10）模組會多被扣的 wei
     uint256 public holds; // 登記共有成功次數
     uint256 public partitions; // 分割成功次數
     uint256 public partitionsBlocked; // 已登記共有、已有提案，覆核按分割卻被擋的次數
@@ -98,11 +103,39 @@ contract Handler is Test {
 
     function deposit(uint64 amt) external {
         if (caseId == 0) return;
-        uint256 v = bound(amt, 1, 1 ether);
+        uint256 v = bound(amt, 1, 1e8) * G; // 整數 umec（最多 1 MEC＝1e16 wei 的 100 倍）
         vm.prank(cfg.issuer);
         try cfg.mod.depositDividend{value: v}(caseId) {
             deposited += v;
         } catch {}
+    }
+
+    /// 發行公司送不是 1e10 倍數的股利：必須被拒收
+    function depositOdd(uint64 amt) external {
+        if (caseId == 0) return;
+        uint256 v = bound(amt, 1, 1e8) * G + bound(amt, 1, G - 1);
+        vm.prank(cfg.issuer);
+        try cfg.mod.depositDividend{value: v}(caseId) {
+            deposited += v;
+            acceptedNonGranular = true;
+        } catch {}
+    }
+
+    function _scanPayouts() internal {
+        bytes32 paidSig = keccak256("DividendPaid(uint256,bytes32,address,uint256)");
+        bytes32 escSig = keccak256("Escrowed(uint256,bytes32,uint256,uint256)");
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        for (uint256 i = 0; i < logs.length; i++) {
+            if (logs[i].emitter != address(cfg.mod) || logs[i].topics.length == 0) continue;
+            if (logs[i].topics[0] == paidSig) {
+                (, uint256 x) = abi.decode(logs[i].data, (address, uint256));
+                if (x % G != 0) movedNonGranular = true;
+                meLoss += ((x + G - 1) / G) * G - x;
+            } else if (logs[i].topics[0] == escSig) {
+                (, uint256 d) = abi.decode(logs[i].data, (uint256, uint256));
+                if (d % G != 0) movedNonGranular = true;
+            }
+        }
     }
 
     function propose(uint16 a, uint16 b) external {
@@ -152,8 +185,10 @@ contract Handler is Test {
         SuccessionModule.Case memory c = cfg.mod.getCase(caseId);
         bool allSigned = c.consentCount == c.heirDids.length && c.heirDids.length > 0;
         bool atGate = c.status == SuccessionModule.Status.HeldInCommon && c.planHash != bytes32(0);
+        vm.recordLogs();
         vm.prank(cfg.ap);
         try cfg.mod.executePartition(caseId, bytes32(0)) {
+            _scanPayouts();
             partitions++;
             if (!taxValid) movedWithoutTax = true;
             if (closed) partitionedInClosure = true;
@@ -224,6 +259,16 @@ contract SuccessionInvariantTest is Base {
     function invariant_dividendConserved() public view {
         assertEq(address(mod).balance + spouse.balance + child1.balance + child2.balance, h.deposited());
         assertEq(address(mod).balance, mod.dividendHeld());
+    }
+
+    /// ME 精度（1 umec＝1e10 wei）：不是倍數的存入一律拒收；撥出、託管都是倍數；
+    /// 用 ME 規則模擬扣款後，模組原生餘額 ≥ 帳上未撥股利＋託管股利（＝dividendHeld），託管者日後整筆領回不會因餘額不足失敗。
+    function invariant_meGranularity_balanceCoversLedger() public view {
+        assertFalse(h.acceptedNonGranular());
+        assertFalse(h.movedNonGranular());
+        assertEq(mod.dividendHeld() % 1e10, 0);
+        assertEq(h.meLoss(), 0);
+        assertGe(address(mod).balance - h.meLoss(), mod.dividendHeld());
     }
 
     function invariant_unqualifiedNeverReceives() public view {
