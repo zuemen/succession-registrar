@@ -16,7 +16,7 @@ import {
 } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { makeMockIssuer, issue, present, memoryStatusList, verifyPresentation } from "../../engine/src/vc.ts";
-import { toEvmAnchor, didRef, partitionClaimHash, statutoryBps } from "../../engine/src/succession.ts";
+import { toEvmAnchor, didRef, partitionClaimHash, statutoryWeights } from "../../engine/src/succession.ts";
 import { readDidInfoForRelay } from "../../engine/src/relay.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -177,7 +177,9 @@ const vR = await makeVcs("R", DR, HR);
 await anchorVc("R", "Death", vR.Death);
 await anchorVc("R", "Heirship", vR.Heirship);
 const walletsR = R.heirs.map(subOf); // 受領錢包＝sub_account；KYC 一級的那位沒有子帳戶 → 零位址
-const BPS3 = statutoryBps({ spouse: true, descendants: 2, parents: 0, siblings: 0, grandparents: 0 });
+// 份數 [1,1,1]（應繼分各 1/3，分母＝全部相加）。第 3 輪（2026-11-11）用的是萬分比 [3334,3333,3333]，9,000 股分成 3000／2999／3001；
+// 獨立審查 v4 後合約改成份數，下一輪起三人均分就是各 3,000 股。第 3 輪的紀錄不重寫。
+const BPS3 = statutoryWeights({ spouse: true, descendants: 2, parents: 0, siblings: 0, grandparents: 0 });
 const caseIdOf = async (tok, deceased) => await read("module", "activeCase", [out.contracts[tok], deceased]);
 
 await send("opA", "module", "openCase", [tokenR, subOf(R.deceased), vR.Death.vcHash], "R 受理（凍結被繼承人 sub_account）");

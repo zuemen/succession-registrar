@@ -35,6 +35,9 @@ contract Handler is Test {
     bool public partitionedWithoutAllConsents;
     bool public repMovedShares;
     uint256 public deposited; // 發行公司累計存入的股利
+    uint256 public holds; // 登記共有成功次數
+    uint256 public partitions; // 分割成功次數
+    uint256 public partitionsBlocked; // 已登記共有、已有提案，覆核按分割卻被擋的次數
 
     constructor(Cfg memory c, bytes32[] memory h, address[] memory w, uint256[] memory k) {
         cfg = c;
@@ -74,8 +77,23 @@ contract Handler is Test {
         if (caseId == 0) return;
         vm.prank(cfg.ap);
         try cfg.mod.holdInCommon(caseId) {
+            holds++;
             if (!taxValid) movedWithoutTax = true;
         } catch {}
+    }
+
+    /// 一口氣推到「已登記共有、已有分割提案」。純隨機很難照順序走完六步，
+    /// 沒有這一步，後面三個「不能分割」的不變量幾乎打不到分割閘門（獨立審查 v4 用變異測試發現）。
+    function driveToProposal(uint16 a, uint16 b) external {
+        this.open();
+        this.plan();
+        this.attachTax();
+        this.holdInCommon();
+        this.propose(a, b);
+    }
+
+    function consentAll() external {
+        for (uint8 i = 0; i < 3; i++) this.consent(i);
     }
 
     function deposit(uint64 amt) external {
@@ -133,12 +151,16 @@ contract Handler is Test {
         bool closed = cfg.mod.inClosure(address(cfg.tok));
         SuccessionModule.Case memory c = cfg.mod.getCase(caseId);
         bool allSigned = c.consentCount == c.heirDids.length && c.heirDids.length > 0;
+        bool atGate = c.status == SuccessionModule.Status.HeldInCommon && c.planHash != bytes32(0);
         vm.prank(cfg.ap);
         try cfg.mod.executePartition(caseId, bytes32(0)) {
+            partitions++;
             if (!taxValid) movedWithoutTax = true;
             if (closed) partitionedInClosure = true;
             if (!allSigned) partitionedWithoutAllConsents = true;
-        } catch {}
+        } catch {
+            if (atGate) partitionsBlocked++;
+        }
     }
 
     function strayTransfer(uint8 amt) external {

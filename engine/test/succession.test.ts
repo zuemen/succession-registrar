@@ -11,6 +11,7 @@ import {
   partitionClaimHash,
   previewSplit,
   statutoryBps,
+  statutoryWeights,
   toEvmAnchor,
 } from "../src/succession.ts";
 
@@ -114,6 +115,23 @@ test("過戶預覽：最後一位拿餘數、總數守恆、不合格者進託�
   assert.deepEqual(rows.map((r) => r.amount), [1000n, 1000n, 1001n]);
   assert.equal(rows.reduce((a, r) => a + r.amount, 0n), 3001n);
   assert.deepEqual(rows.map((r) => r.to), ["繼承人", "託管", "託管"]);
+});
+
+test("應繼分份數：配偶＋兩名子女 → [1,1,1]；9,000 股各 3,000 股（不是 3000／2999／3001）", () => {
+  const none = { spouse: false, descendants: 0, parents: 0, siblings: 0, grandparents: 0 };
+  const w = statutoryWeights({ ...none, spouse: true, descendants: 2 });
+  assert.deepEqual(w, [1, 1, 1]);
+  assert.deepEqual(previewSplit(9000n, HEIRS, w, [true, true, false]).map((r) => r.amount), [3000n, 3000n, 3000n]);
+  assert.deepEqual(previewSplit(9000n, HEIRS, BPSX, [true, true, false]).map((r) => r.amount), [3000n, 2999n, 3001n]);
+  assert.deepEqual(statutoryWeights({ ...none, spouse: true, siblings: 2 }), [2, 1, 1]);
+  assert.deepEqual(statutoryWeights({ ...none, spouse: true, grandparents: 3 }), [6, 1, 1, 1]);
+  assert.deepEqual(statutoryWeights(none), []);
+});
+
+test("過戶預覽：份數 0 的人拿 0，餘數給最後一位份數不是 0 的人；全部 0 不合法", () => {
+  assert.deepEqual(previewSplit(10001n, HEIRS, [1, 1, 0], [true, true, true]).map((r) => r.amount), [5000n, 5001n, 0n]);
+  assert.throws(() => previewSplit(10n, HEIRS, [0, 0, 0], [true, true, true]));
+  assert.throws(() => partitionClaimHash(HEIRS, [1, 1], WALLETS));
 });
 
 test("應繼分萬分比：配偶＋兩名子女 → 各三分之一，加總 10000", () => {

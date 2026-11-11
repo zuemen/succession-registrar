@@ -15,5 +15,5 @@ offline = true
 runs = 512
 
 [invariant]
-runs = 64
-depth = 32
+runs = 128
+depth = 48

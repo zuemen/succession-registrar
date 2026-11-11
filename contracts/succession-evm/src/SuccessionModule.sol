@@ -53,7 +53,7 @@ contract SuccessionModule {
         uint256 commonDividend; // 共有帳 MEC 股利（wei）
         bytes32[] heirDids; // 繼承人 ME ID 雜湊（與繼承系統表綁定）
         address[] wallets; // 各繼承人自己的錢包（簽同意、推派、受領都用這個）
-        uint16[] bps; // 目前分割提案的比例（萬分比）
+        uint16[] bps; // 目前分割提案的比例：各繼承人的份數（分子），分母＝全部相加。應繼分各 1/3 寫 [1,1,1]，萬分比也可以
         uint32 proposalNonce; // 分割提案序號（換提案，舊簽章全部作廢）
         bytes32 planHash; // keccak256(abi.encode(heirDids, bps, wallets))
         uint32 consentCount;
@@ -338,6 +338,8 @@ contract SuccessionModule {
     // ---------------- 分割：提案 → 全體逐人簽 EIP-712（或法院裁判書）→ 覆核撥轉 ----------------
 
     /// 經辦提出分割案（比例）。換提案時序號加 1，之前的簽章全部作廢。
+    /// 比例用「份數」寫：每人拿 份數／全部份數相加。這樣應繼分 1/3、1/2、1/4 都能整除時就整除，
+    /// 不會因為換算成萬分比而多一股少一股（獨立審查 v4：9,000 股三人均分曾分成 3000／2999／3001）。
     function proposePartition(uint256 caseId, uint16[] calldata bps) external {
         Case storage c = _cases[caseId];
         _onlyOperator(c.token);
@@ -346,7 +348,7 @@ contract SuccessionModule {
         if (bps.length != n) revert BadPlan();
         uint256 sum;
         for (uint256 i = 0; i < n; i++) sum += bps[i];
-        if (sum != BPS) revert BadPlan();
+        if (sum == 0) revert BadPlan();
         c.bps = bps;
         c.proposalNonce += 1;
         c.planHash = keccak256(abi.encode(c.heirDids, bps, c.wallets));
@@ -413,17 +415,7 @@ contract SuccessionModule {
         dividendHeld -= div;
         c.status = Status.Executed;
 
-        SecurityToken t = SecurityToken(c.token);
-        uint256 givenS;
-        uint256 givenD;
-        for (uint256 i = 0; i < n; i++) {
-            // 最後一位拿餘數，股數與股利都守恆
-            uint256 s = i == n - 1 ? total - givenS : (total * c.bps[i]) / BPS;
-            uint256 d = i == n - 1 ? div - givenD : (div * c.bps[i]) / BPS;
-            givenS += s;
-            givenD += d;
-            _payOne(caseId, t, c.heirDids[i], c.wallets[i], s, d);
-        }
+        _distribute(caseId, c, total, div);
         emit Partitioned(caseId, c.token, msg.sender, total, div, byCourt);
     }
 
@@ -470,6 +462,30 @@ contract SuccessionModule {
     }
 
     // ---------------- 內部 ----------------
+
+    /// 依份數撥付：每人拿 total × 份數 ÷ 全部份數；除不盡的餘數給最後一位份數不是 0 的繼承人（順序是全體簽過的分割內容的一部分）。
+    /// 份數 0 的人什麼都不拿。股數與股利都守恆。
+    function _distribute(uint256 caseId, Case storage c, uint256 total, uint256 div) internal {
+        uint256 n = c.heirDids.length;
+        uint256 den;
+        uint256 last;
+        for (uint256 i = 0; i < n; i++) {
+            if (c.bps[i] != 0) {
+                den += c.bps[i];
+                last = i;
+            }
+        }
+        SecurityToken t = SecurityToken(c.token);
+        uint256 givenS;
+        uint256 givenD;
+        for (uint256 i = 0; i <= last; i++) {
+            uint256 s = i == last ? total - givenS : (total * c.bps[i]) / den;
+            uint256 d = i == last ? div - givenD : (div * c.bps[i]) / den;
+            givenS += s;
+            givenD += d;
+            _payOne(caseId, t, c.heirDids[i], c.wallets[i], s, d);
+        }
+    }
 
     function _payOne(uint256 caseId, SecurityToken t, bytes32 did, address w, uint256 s, uint256 d) internal {
         if (_eligible(t, w, did)) {

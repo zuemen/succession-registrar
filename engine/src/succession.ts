@@ -50,10 +50,14 @@ export function partitionClaimHash(heirDids: string[], bps: number[], wallets: s
   return "0x" + sha256hex(abiEncodePartition(heirDids.map(didRef), bps, wallets));
 }
 
+/**
+ * 比例用「份數」寫：每人拿 份數／全部份數相加（和合約 proposePartition 相同）。
+ * 應繼分各 1/3 寫 [1,1,1]；舊的萬分比（加總 10000）仍然合法。全部是 0 不合法。
+ */
 export function checkBps(bps: number[], n: number) {
   if (bps.length !== n) throw new Error("比例數量和繼承人數不同");
-  if (bps.some((b) => !Number.isInteger(b) || b < 0 || b > BPS)) throw new Error("比例必須是 0～10000 的整數");
-  if (bps.reduce((a, b) => a + b, 0) !== BPS) throw new Error("比例加總必須是 10000（萬分比）");
+  if (bps.some((b) => !Number.isInteger(b) || b < 0 || b > 65535)) throw new Error("份數必須是 0～65535 的整數");
+  if (bps.reduce((a, b) => a + b, 0) === 0) throw new Error("份數不能全部是 0");
 }
 
 export type EvmAnchor = { vcHash: string; kind: number; subject: string; claimHash: string };
@@ -84,7 +88,23 @@ const asNumbers = (x: unknown): number[] => {
   return x as number[];
 };
 
-/** 依民法應繼分算萬分比（給分配同意書草稿用；繼承人自己同意後才是「同意書」） */
+/**
+ * 依民法應繼分算「份數」（精確，不經過萬分比）：配偶＋兩名子女 → [1,1,1]；配偶＋兩名兄弟姊妹 → [2,1,1]。
+ * v4 分割提案用這個；9,000 股三人均分才會是各 3,000 股（獨立審查 v4：萬分比會分成 3000／2999／3001）。
+ */
+export function statutoryWeights(h: Heirs): number[] {
+  const parts = statutoryShares(h).shares.flatMap((s) => Array.from({ length: s.count }, () => s.each));
+  if (parts.length === 0) return [];
+  const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+  const lcm = parts.reduce((l, p) => (l / gcd(l, p.den)) * p.den, 1);
+  const w = parts.map((p) => (lcm / p.den) * p.num);
+  const g = w.reduce((a, b) => gcd(a, b));
+  const out = w.map((x) => x / g);
+  if (out.some((x) => x > 65535)) throw new Error("份數超過 uint16");
+  return out;
+}
+
+/** 依民法應繼分算萬分比（v3 第 2 輪用；有進位誤差，v4 改用 statutoryWeights） */
 export function statutoryBps(h: Heirs): number[] {
   const parts = statutoryShares(h).shares.flatMap((s) => Array.from({ length: s.count }, () => s.each));
   const out = parts.map((p) => Math.floor((BPS * p.num) / p.den));
@@ -161,14 +181,16 @@ export async function checkPackage(
 export type PreviewRow = { heir: string; amount: bigint; to: "繼承人" | "託管"; why: string };
 
 /**
- * 預覽：每位繼承人拿 floor(total × bps / 10000)，最後一位拿餘數（和 SuccessionModule._distribute 相同），
- * 不合格者（未登記、KYC 不足、不符本檔資格）進託管。
+ * 預覽：每位繼承人拿 floor(total × 份數 ÷ 全部份數)，餘數給最後一位份數不是 0 的人（和 SuccessionModule._distribute 相同），
+ * 份數 0 的人拿 0；不合格者（未登記、KYC 不足、不符本檔資格）進託管。
  */
 export function previewSplit(total: bigint, heirs: string[], bps: number[], eligible: Array<boolean | string>): PreviewRow[] {
   checkBps(bps, heirs.length);
+  const den = BigInt(bps.reduce((a, b) => a + b, 0));
+  const last = bps.reduce((l, b, i) => (b !== 0 ? i : l), 0);
   let given = 0n;
   return heirs.map((h, i) => {
-    const amt = i === heirs.length - 1 ? total - given : (total * BigInt(bps[i])) / BigInt(BPS);
+    const amt = i === last ? total - given : i > last ? 0n : (total * BigInt(bps[i])) / den;
     given += amt;
     const e = eligible[i];
     return e === true

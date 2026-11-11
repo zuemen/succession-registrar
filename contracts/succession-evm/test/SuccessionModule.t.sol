@@ -469,16 +469,95 @@ contract SuccessionModuleTest is Base {
         mod.submitPlan(id, HEIR_VC, h, w); // 漏掉一位繼承人
     }
 
-    function test_proposalRatiosMustSumToWhole() public {
+    /// 比例用份數寫，分母＝全部相加；全部是 0 才不合法
+    function test_proposalShares_zeroSumRejected_anyDenominatorAccepted() public {
         _anchorAll(true);
         uint256 id = _toCommon(tokA, opA, apA);
         uint16[] memory b = new uint16[](3);
-        b[0] = 8000;
-        b[1] = 1000;
-        b[2] = 999;
         vm.prank(opA);
         vm.expectRevert(SuccessionModule.BadPlan.selector);
-        mod.proposePartition(id, b);
+        mod.proposePartition(id, b); // 0、0、0
+        uint16[] memory two = new uint16[](2);
+        two[0] = 1;
+        two[1] = 1;
+        vm.prank(opA);
+        vm.expectRevert(SuccessionModule.BadPlan.selector);
+        mod.proposePartition(id, two); // 人數不對
+        b[0] = 2;
+        b[1] = 1;
+        b[2] = 1;
+        vm.prank(opA);
+        mod.proposePartition(id, b); // 配偶 1/2、其餘各 1/4
+        assertEq(mod.getCase(id).proposalNonce, 1);
+    }
+
+    /// 應繼分各 1/3、9,000 股：每人剛好 3,000 股，股利也三等分（獨立審查 v4：萬分比會分成 3000／2999／3001）
+    function test_equalShares_divideEvenly() public {
+        vm.prank(issuerA);
+        tokA.forcedTransfer(deceased, child1, 1_000); // 被繼承人剩 9,000 股
+        _anchorAll(true);
+        uint256 id = _toCommon(tokA, opA, apA);
+        vm.deal(issuerA, 1 ether);
+        vm.prank(issuerA);
+        mod.depositDividend{value: 0.0006 ether}(id);
+        bps = [uint16(1), 1, 1];
+        _propose(id, opA);
+        _consentAll(id);
+        uint256 s0 = spouse.balance;
+        uint256 c0 = child1.balance;
+        vm.prank(apA);
+        mod.executePartition(id, bytes32(0));
+        assertEq(tokA.balanceOf(spouse), 3_000);
+        assertEq(tokA.balanceOf(child1), 100 + 1_000 + 3_000);
+        assertEq(mod.escrowed(id, c2Did), 3_000, unicode"不合格者那份也是整 3,000 股");
+        assertEq(spouse.balance - s0, 0.0002 ether);
+        assertEq(child1.balance - c0, 0.0002 ether);
+        assertEq(mod.escrowedDividend(id, c2Did), 0.0002 ether);
+    }
+
+    /// 份數 0 的繼承人什麼都不拿；除不盡的餘數給最後一位份數不是 0 的人
+    function test_zeroShareHeir_getsNothing_remainderToLastNonZero() public {
+        vm.prank(issuerA);
+        tokA.mint(deceased, 1); // 10,001 股
+        _anchorAll(true);
+        uint256 id = _toCommon(tokA, opA, apA);
+        vm.deal(issuerA, 1 ether);
+        vm.prank(issuerA);
+        mod.depositDividend{value: 3}(id);
+        bps = [uint16(1), 1, 0];
+        _propose(id, opA);
+        _consentAll(id);
+        uint256 s0 = spouse.balance;
+        uint256 c0 = child1.balance;
+        vm.prank(apA);
+        mod.executePartition(id, bytes32(0));
+        assertEq(tokA.balanceOf(spouse), 5_000);
+        assertEq(tokA.balanceOf(child1), 100 + 5_001);
+        assertEq(spouse.balance - s0, 1);
+        assertEq(child1.balance - c0, 2);
+        assertEq(mod.escrowed(id, c2Did), 0);
+        assertEq(mod.escrowedDividend(id, c2Did), 0);
+        assertEq(tokA.balanceOf(address(mod)), 0);
+        assertEq(address(mod).balance, 0);
+    }
+
+    /// 撤件後重開的新案：繼承人、錢包、比例、提案序號都一樣，舊案的簽章仍不能用（摘要含案號）
+    function test_signatureFromCancelledCase_cannotBeReplayed() public {
+        _anchorAll(true);
+        uint256 a = _open(tokA, opA);
+        _plan(a, opA);
+        _propose(a, opA);
+        bytes memory oldSig = _sign(spouseKey, a, 0);
+        vm.prank(opA);
+        mod.cancelCase(a);
+        uint256 b = _open(tokA, opA);
+        _plan(b, opA);
+        _propose(b, opA);
+        assertEq(mod.getCase(b).planHash, mod.getCase(a).planHash);
+        assertEq(uint256(mod.getCase(b).proposalNonce), uint256(mod.getCase(a).proposalNonce));
+        vm.expectRevert(SuccessionModule.BadSignature.selector);
+        mod.submitConsent(b, 0, oldSig);
+        mod.submitConsent(b, 0, _sign(spouseKey, b, 0));
     }
 
     function test_walletReboundAfterConsent_escrowedNotPaid() public {
