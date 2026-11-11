@@ -6,6 +6,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
+      "/evm": { target: "http://118.175.0.249:8545", changeOrigin: true, rewrite: () => "/" },
       "/me": { target: "http://118.175.0.249:1317", changeOrigin: true, rewrite: (p) => p.replace(/^\/me/, "") },
     },
   },

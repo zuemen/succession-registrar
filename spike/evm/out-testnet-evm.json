@@ -1,0 +1,1028 @@
+{
+  "chainId": 400,
+  "rpc": "http://118.175.0.249:8545",
+  "steps": [
+    {
+      "step": "fund evm deployer (cosmos bank send 2 MEC)",
+      "ok": true,
+      "at": "2026-11-11T06:02:51.815Z",
+      "tx": "B2825CC6F92D2D1642B2F1CDBEF9A1A0F6A1F02EF6A2D69C9CCFB162657B2C15",
+      "from": "me1hswc42v0cpf4p82t0wtptgq3rn9g7d4vk378pz",
+      "to": "me10ugq80qmwnzadep6wk75jzuhpzavx5ju88pz2k"
+    },
+    {
+      "step": "fund oracle",
+      "ok": true,
+      "at": "2026-11-11T06:03:58.192Z",
+      "tx": "0x4b40f0d72cf427660280168b47b0baf1ff8fc7b08ca8ac5078b8ccf0108a250c"
+    },
+    {
+      "step": "fund household",
+      "ok": true,
+      "at": "2026-11-11T06:04:08.534Z",
+      "tx": "0xac2a660cc1af8b637dc07044620af8ec5636ef49997176566ac4942197d22881"
+    },
+    {
+      "step": "fund taxOffice",
+      "ok": true,
+      "at": "2026-11-11T06:04:14.412Z",
+      "tx": "0x9a327da648704c117eee0d006673b8383e5fce101c93607e2d6b349d05cc90f1"
+    },
+    {
+      "step": "fund notary",
+      "ok": true,
+      "at": "2026-11-11T06:04:20.273Z",
+      "tx": "0xd0d147eb5a45512e97be965b4e17163636b5089d802090d86d54fe6be719df79"
+    },
+    {
+      "step": "fund issuerA",
+      "ok": true,
+      "at": "2026-11-11T06:04:26.139Z",
+      "tx": "0x463e7bd568a7db723812cbce2998bc67661114a4a964c8e5128166f25097cbe2"
+    },
+    {
+      "step": "fund issuerB",
+      "ok": true,
+      "at": "2026-11-11T06:04:32.033Z",
+      "tx": "0x61a47958cce6318172981002b2d016d4d359dcc23f8b5bf77b9b187ec981962e"
+    },
+    {
+      "step": "fund opA",
+      "ok": true,
+      "at": "2026-11-11T06:04:42.133Z",
+      "tx": "0x832fd2d63ba79745bf2cb835519f50478ba1a532fef7310998cc24aa28f5d9a9"
+    },
+    {
+      "step": "fund apA",
+      "ok": true,
+      "at": "2026-11-11T06:04:52.439Z",
+      "tx": "0xa35ec348351c3730d25decd03f48997afe5ae23010c01ed344f0d89bb47c99b9"
+    },
+    {
+      "step": "fund opB",
+      "ok": true,
+      "at": "2026-11-11T06:05:02.719Z",
+      "tx": "0x906dad773cf936ed8b18e73e5ed1ac9b9fb403a33afaf49661c22c21744f99e2"
+    },
+    {
+      "step": "fund apB",
+      "ok": true,
+      "at": "2026-11-11T06:05:08.607Z",
+      "tx": "0xfe32ddd0910891eea31a315e60016ce2df326be7c7d503f8cfde9399364af426"
+    },
+    {
+      "step": "deploy anchors",
+      "ok": true,
+      "at": "2026-11-11T06:05:14.265Z",
+      "tx": "0xc3e87f818ad742c182b241b6f0f78082097a21492306d85b6b676a8d8f36d628",
+      "address": "0x7ea0babc6fe86637092cd917754f70f281f64542",
+      "gasUsed": "520072",
+      "block": "5259029"
+    },
+    {
+      "step": "deploy registry",
+      "ok": true,
+      "at": "2026-11-11T06:05:19.966Z",
+      "tx": "0x28880f09ed4c3633958732fc4f57da7aa3e7c518255da29bad6284a7776bc25b",
+      "address": "0x78deeac7a0abc0b831744c1e961f3604899b590f",
+      "gasUsed": "697375",
+      "block": "5259030"
+    },
+    {
+      "step": "deploy module",
+      "ok": true,
+      "at": "2026-11-11T06:05:25.726Z",
+      "tx": "0xda7fb19a897b318f1506552bf6f3813283867c39769111a37e6acd9e08c64cf0",
+      "address": "0xff0debb213f4b6502b85d3615dec5b017c88c3e0",
+      "gasUsed": "2828261",
+      "block": "5259031"
+    },
+    {
+      "step": "deploy compA",
+      "ok": true,
+      "at": "2026-11-11T06:05:31.451Z",
+      "tx": "0xa68eccbd94da8c38abb9facb22ae93f001db7fdd4aa18c01b32497ec23e636f2",
+      "address": "0x787f953000c57533727c7d3420c92b06800c2ea1",
+      "gasUsed": "350306",
+      "block": "5259032"
+    },
+    {
+      "step": "deploy tokenA",
+      "ok": true,
+      "at": "2026-11-11T06:05:41.690Z",
+      "tx": "0x295bb6892d05812a5c7cece866da58844b1eecbdb0fbf9f71ea0671b89ab02c1",
+      "address": "0x1a38a5f6148ec646aa209f500876534022161428",
+      "gasUsed": "1194955",
+      "block": "5259034"
+    },
+    {
+      "step": "deploy compB",
+      "ok": true,
+      "at": "2026-11-11T06:05:51.953Z",
+      "tx": "0x57f847ec7f05ccda4393fbe6919714f439ac5c561cdbb9cc281d269960de69ab",
+      "address": "0x002fb9c354896d4eeab14e91f03fc34519b8f657",
+      "gasUsed": "370218",
+      "block": "5259036"
+    },
+    {
+      "step": "deploy tokenB",
+      "ok": true,
+      "at": "2026-11-11T06:05:58.085Z",
+      "tx": "0x7493d323dd5f43fefea5fe285def4c0ca4f6edfd375265d862020777c33950f1",
+      "address": "0x07c1c7dd04643e33d449afe7ded660bcb58b0b62",
+      "gasUsed": "1195207",
+      "block": "5259038"
+    },
+    {
+      "step": "anchors.setIssuer household",
+      "ok": true,
+      "at": "2026-11-11T06:06:03.912Z",
+      "tx": "0x9a09b4260ee0b222589becec3339258415a894c32b876c44a3ddf5be718fd758",
+      "gasUsed": "47733",
+      "block": "5259039"
+    },
+    {
+      "step": "anchors.setIssuer taxOffice",
+      "ok": true,
+      "at": "2026-11-11T06:06:09.575Z",
+      "tx": "0x3a3dabf2e7a2cab38f1681eb8db084b688b2ae67685635117e30a9d06b51716b",
+      "gasUsed": "47733",
+      "block": "5259040"
+    },
+    {
+      "step": "anchors.setIssuer notary",
+      "ok": true,
+      "at": "2026-11-11T06:06:15.251Z",
+      "tx": "0x937c266f4bbb34126e05c22d9a579fa62fa5c697b86b18677af0a9235ccb17d0",
+      "gasUsed": "47733",
+      "block": "5259041"
+    },
+    {
+      "step": "registry.setAgent oracle",
+      "ok": true,
+      "at": "2026-11-11T06:06:16.923Z",
+      "tx": "0x52f6326f2a2169ff1c8bb7fdb54432f3dedc3e6cc69323f2c152f5a1b1a8974f",
+      "gasUsed": "47799",
+      "block": "5259042"
+    },
+    {
+      "step": "registry.trust oracle topic1",
+      "ok": true,
+      "at": "2026-11-11T06:06:22.658Z",
+      "tx": "0xb487a81f1d32d7cd518e870c73fca6956d3491636c4d6be4cb3c45980564135f",
+      "gasUsed": "48453",
+      "block": "5259043"
+    },
+    {
+      "step": "registry.trust oracle topic2",
+      "ok": true,
+      "at": "2026-11-11T06:06:28.373Z",
+      "tx": "0xb82076876fbba324b3cb884002be9ee000af4c5fd2c6031301e3341e599cba40",
+      "gasUsed": "48453",
+      "block": "5259044"
+    },
+    {
+      "step": "oracle.registerIdentity deceased",
+      "ok": true,
+      "at": "2026-11-11T06:06:34.090Z",
+      "tx": "0x8b685594907095d25cd6a26a723e083ad8b6537100e18e068241656a1499bc4e",
+      "gasUsed": "71066",
+      "block": "5259045"
+    },
+    {
+      "step": "oracle.kycLevel deceased=2",
+      "ok": true,
+      "at": "2026-11-11T06:06:39.781Z",
+      "tx": "0xb7b4772d94417d1690b5876eed9670b1b0c588b0927f2bb3a60e636d2cb5fd8b",
+      "gasUsed": "51038",
+      "block": "5259046"
+    },
+    {
+      "step": "oracle.professional deceased=1",
+      "ok": true,
+      "at": "2026-11-11T06:06:41.445Z",
+      "tx": "0x60efb8d9e0368c85a855932e0ce1f8baa112408b8246b89bf166cb9c0fc2994e",
+      "gasUsed": "51038",
+      "block": "5259047"
+    },
+    {
+      "step": "oracle.registerIdentity spouse",
+      "ok": true,
+      "at": "2026-11-11T06:06:47.099Z",
+      "tx": "0xf1fc55ae80edc12612425121ef34d8d440998d7d3c0c154476b733edcb967093",
+      "gasUsed": "71066",
+      "block": "5259048"
+    },
+    {
+      "step": "oracle.kycLevel spouse=2",
+      "ok": true,
+      "at": "2026-11-11T06:06:52.746Z",
+      "tx": "0x2d48bd8ac9e64cf94dc79490d516d0734ffdf7852746939cb89b0e756a7452f0",
+      "gasUsed": "51038",
+      "block": "5259049"
+    },
+    {
+      "step": "oracle.professional spouse=1",
+      "ok": true,
+      "at": "2026-11-11T06:06:58.442Z",
+      "tx": "0x2bc874db24b355dfa251202c77a772273cc3191f9b0eb045602d1def764921c1",
+      "gasUsed": "51038",
+      "block": "5259050"
+    },
+    {
+      "step": "oracle.registerIdentity child1",
+      "ok": true,
+      "at": "2026-11-11T06:07:04.183Z",
+      "tx": "0x9af255fead8b708f96cd6c4c0eba0819993586d2f4d093eb189119396ed6da23",
+      "gasUsed": "71066",
+      "block": "5259051"
+    },
+    {
+      "step": "oracle.kycLevel child1=2",
+      "ok": true,
+      "at": "2026-11-11T06:07:09.845Z",
+      "tx": "0x756188db6578a4663ed0f3ca060a30f0f9ab4fbb7d6cb38b92aa7bb5409ecc54",
+      "gasUsed": "51038",
+      "block": "5259052"
+    },
+    {
+      "step": "oracle.professional child1=0",
+      "ok": true,
+      "at": "2026-11-11T06:07:19.922Z",
+      "tx": "0x95412679fcb2de30bf312f0ba554750e782984fc1c05c9c664ee02c82419340b",
+      "gasUsed": "31126",
+      "block": "5259054"
+    },
+    {
+      "step": "oracle.registerIdentity child2",
+      "ok": true,
+      "at": "2026-11-11T06:07:30.013Z",
+      "tx": "0x01ac0b7850af114147b2748c5cb0f07d33bcf1d7b50d0ef0ab3fe25625a1efea",
+      "gasUsed": "71066",
+      "block": "5259056"
+    },
+    {
+      "step": "oracle.kycLevel child2=1",
+      "ok": true,
+      "at": "2026-11-11T06:07:40.135Z",
+      "tx": "0x96dd5a80dc9bd8d5158b22e28e5823a4ba4b2c31c542b14e5c70fa8509871f41",
+      "gasUsed": "51038",
+      "block": "5259058"
+    },
+    {
+      "step": "oracle.professional child2=0",
+      "ok": true,
+      "at": "2026-11-11T06:07:45.798Z",
+      "tx": "0x089c5e5a13ac4c57384895265443af8a2cd51005a28cf47663b6fc06ab6ec5b4",
+      "gasUsed": "31126",
+      "block": "5259060"
+    },
+    {
+      "step": "oracle.registerIdentity escrow",
+      "ok": true,
+      "at": "2026-11-11T06:07:51.441Z",
+      "tx": "0xd1b59c0379a63d9838a83ac6f923f10b67a1dba15c9270c619770ff698dfab21",
+      "gasUsed": "71066",
+      "block": "5259061"
+    },
+    {
+      "step": "oracle.kycLevel escrow=2",
+      "ok": true,
+      "at": "2026-11-11T06:07:57.098Z",
+      "tx": "0x5f76c786051f780968e307f0bfe2d1410af363b0f7593a5fa4da472d850c9142",
+      "gasUsed": "51038",
+      "block": "5259062"
+    },
+    {
+      "step": "oracle.professional escrow=1",
+      "ok": true,
+      "at": "2026-11-11T06:08:02.786Z",
+      "tx": "0x261d8f5c64bc01c53b6f83b0722eab20afbfbd09dd4f8521f2f651963f1b393d",
+      "gasUsed": "51038",
+      "block": "5259063"
+    },
+    {
+      "step": "issuerA.bindToken",
+      "ok": true,
+      "at": "2026-11-11T06:08:08.450Z",
+      "tx": "0x86bf61e74e92c69ed09971f1bbedb0cb26b1bb962dcaea659018c778d5e56f08",
+      "gasUsed": "47321",
+      "block": "5259064"
+    },
+    {
+      "step": "issuerA.addAgent self",
+      "ok": true,
+      "at": "2026-11-11T06:08:14.124Z",
+      "tx": "0xbee2149bed8e18e79c2376dd3973ef039c3d80c5113ec66e311539d16a4c261b",
+      "gasUsed": "47338",
+      "block": "5259065"
+    },
+    {
+      "step": "issuerA.addAgent module",
+      "ok": true,
+      "at": "2026-11-11T06:08:24.351Z",
+      "tx": "0x1bca6f5f03893b394e1073d75c1c65bfa9573aa318f3fd2600e786f51eb33674",
+      "gasUsed": "47338",
+      "block": "5259067"
+    },
+    {
+      "step": "issuerA.mint deceased 10000",
+      "ok": true,
+      "at": "2026-11-11T06:08:30.058Z",
+      "tx": "0xfc2ff079ae999d33cb9842405333bd60ce6ddbacb40119d6fbe6f25c556b1ced",
+      "gasUsed": "87260",
+      "block": "5259069"
+    },
+    {
+      "step": "issuerA.appointRegistrar",
+      "ok": true,
+      "at": "2026-11-11T06:08:35.924Z",
+      "tx": "0x3ab29406acc9837590d0ff49af75d38b7743aed4e6b2d29cef0b9dbaf66663f6",
+      "gasUsed": "74556",
+      "block": "5259070"
+    },
+    {
+      "step": "issuerB.bindToken",
+      "ok": true,
+      "at": "2026-11-11T06:08:41.596Z",
+      "tx": "0xdf5f3c68d74f0042a1d72901ca8db6fac27f2176583da8aae10969d6f9e9c301",
+      "gasUsed": "30221",
+      "block": "5259071"
+    },
+    {
+      "step": "issuerB.addAgent self",
+      "ok": true,
+      "at": "2026-11-11T06:08:47.323Z",
+      "tx": "0xb9c742cf21aed3aec8641af58f35428966015b8aaf216d86e0a5a619afc28c38",
+      "gasUsed": "47338",
+      "block": "5259072"
+    },
+    {
+      "step": "issuerB.addAgent module",
+      "ok": true,
+      "at": "2026-11-11T06:08:53.073Z",
+      "tx": "0xf883f6ef46d6d27fc25563459fccacaa6e4b07f15a178f162b8e71d254b01cc7",
+      "gasUsed": "47338",
+      "block": "5259073"
+    },
+    {
+      "step": "issuerB.mint deceased 3001",
+      "ok": true,
+      "at": "2026-11-11T06:09:03.047Z",
+      "tx": "0xa87a32710e1b4f61b3345c9e3f58f539d26f25810e4e61c9279211254a0ec99b",
+      "gasUsed": "87260",
+      "block": "5259075"
+    },
+    {
+      "step": "issuerB.appointRegistrar",
+      "ok": true,
+      "at": "2026-11-11T06:09:13.208Z",
+      "tx": "0xa7b37d573b551a2f2699b974e5479476a745fd4dbcd9d8ebe66a80a20d989e07",
+      "gasUsed": "74568",
+      "block": "5259077"
+    },
+    {
+      "step": "offchain checkPackage",
+      "ok": true,
+      "at": "2026-11-11T06:09:13.291Z",
+      "lamps": [
+        "死亡證明:green",
+        "繼承系統表:green",
+        "遺產稅完稅／免稅證明:green",
+        "股份分配同意書:green"
+      ],
+      "route": "依分配書過戶"
+    },
+    {
+      "step": "anchor Death",
+      "ok": true,
+      "at": "2026-11-11T06:09:23.464Z",
+      "tx": "0x0615702b1ca4ed91967ea55b5adaa33f74b9be17b90c33361c1d1f9792fb2a0f",
+      "gasUsed": "97393",
+      "block": "5259079"
+    },
+    {
+      "step": "anchor Heirship",
+      "ok": true,
+      "at": "2026-11-11T06:09:29.130Z",
+      "tx": "0xb6be3683032b467049a44b9fcb25c2b180fa140ce907583d43bab062fde9bc4d",
+      "gasUsed": "117677",
+      "block": "5259081"
+    },
+    {
+      "step": "anchor Partition",
+      "ok": true,
+      "at": "2026-11-11T06:09:34.820Z",
+      "tx": "0xefaeee14318fcb3bc14d59c0bdef4c27c5eb88d5b744ddd0139f174c2d4fba93",
+      "gasUsed": "117677",
+      "block": "5259082"
+    },
+    {
+      "step": "股務代理不能代發完稅證明錨點",
+      "ok": true,
+      "at": "2026-11-11T06:09:35.040Z",
+      "simulated": true,
+      "reverted": "NotTrustedIssuer",
+      "expected": "NotTrustedIssuer"
+    },
+    {
+      "step": "A 受理（凍結被繼承人地址）",
+      "ok": true,
+      "at": "2026-11-11T06:09:40.756Z",
+      "tx": "0x99dc36ffe1fc585392a60a62d1b31b0cd4ab2eb795094a07bcd990639ae3c09a",
+      "gasUsed": "239645",
+      "block": "5259083"
+    },
+    {
+      "step": "A 重複申請被擋",
+      "ok": true,
+      "at": "2026-11-11T06:09:41.177Z",
+      "simulated": true,
+      "reverted": "CaseAlreadyOpen",
+      "expected": "CaseAlreadyOpen"
+    },
+    {
+      "step": "A 送件（尚未附完稅證明）",
+      "ok": true,
+      "at": "2026-11-11T06:09:46.873Z",
+      "tx": "0xc8ff30b6dbb19dced39e4751b5d4439f2f76de15e196c1d9c931da3db3b389c0",
+      "gasUsed": "354192",
+      "block": "5259084"
+    },
+    {
+      "step": "A 未完稅撥轉被擋（遺贈稅法 §8、§42）",
+      "ok": true,
+      "at": "2026-11-11T06:09:47.076Z",
+      "simulated": true,
+      "reverted": "TaxClearanceMissing",
+      "expected": "TaxClearanceMissing"
+    },
+    {
+      "step": "anchor TaxClearance",
+      "ok": true,
+      "at": "2026-11-11T06:09:57.217Z",
+      "tx": "0x960fe21a5dd0f80936fbbf3366d27a127bbbee3172f922a13fcbde5f9ff7ade3",
+      "gasUsed": "117677",
+      "block": "5259086"
+    },
+    {
+      "step": "A 補件（附完稅證明）",
+      "ok": true,
+      "at": "2026-11-11T06:10:07.393Z",
+      "tx": "0xcee946f961a388e53f5ed39584a6115d43d3eea039e6f246938b8131ac6bf406",
+      "gasUsed": "148487",
+      "block": "5259088"
+    },
+    {
+      "step": "A 經辦不能自己撥轉（四眼原則）",
+      "ok": true,
+      "at": "2026-11-11T06:10:07.598Z",
+      "simulated": true,
+      "reverted": "NotApprover",
+      "expected": "NotApprover"
+    },
+    {
+      "step": "A 覆核撥轉（依分配書過戶，不合格者進託管）",
+      "ok": true,
+      "at": "2026-11-11T06:10:13.331Z",
+      "tx": "0xdb1e4e8d20f88c4838247a9e93cff999f1efaecb94382b7c225c7f1177bbfda0",
+      "gasUsed": "337172",
+      "block": "5259090"
+    },
+    {
+      "step": "B 受理（同一張死亡證明）",
+      "ok": true,
+      "at": "2026-11-11T06:10:18.990Z",
+      "tx": "0xabcf5ee0f517399820cd4d576ad438cf401bb5b4873a6a312f205c16d91386fa",
+      "gasUsed": "222545",
+      "block": "5259091"
+    },
+    {
+      "step": "B 送件（同一包憑證）",
+      "ok": true,
+      "at": "2026-11-11T06:10:24.909Z",
+      "tx": "0x65c74ce46b82d66b16583d8a5228804ebaf06a04209db730f24c00ec35bbf58a",
+      "gasUsed": "389655",
+      "block": "5259092"
+    },
+    {
+      "step": "B 設停止過戶期間（股務準則 §41）",
+      "ok": true,
+      "at": "2026-11-11T06:10:30.833Z",
+      "tx": "0x8fd930ff0930954f153ed610872bc25b77feb25542a516e866081edd440cc212",
+      "gasUsed": "73057",
+      "block": "5259093"
+    },
+    {
+      "step": "B 停止過戶期間撥轉被擋",
+      "ok": true,
+      "at": "2026-11-11T06:10:31.040Z",
+      "simulated": true,
+      "reverted": "InClosurePeriod",
+      "expected": "InClosurePeriod"
+    },
+    {
+      "step": "B 停止過戶期間結束（清除）",
+      "ok": true,
+      "at": "2026-11-11T06:10:32.703Z",
+      "tx": "0x3bf7443541308fece3c5b7f123cd8e6b3b94f1469703aab707360310e68b34e1",
+      "gasUsed": "37732",
+      "block": "5259094"
+    },
+    {
+      "step": "B 撥轉成功",
+      "ok": true,
+      "at": "2026-11-11T06:10:38.385Z",
+      "tx": "0x6ed2b4d6f6f4f41ee51dc01306111437de5297a6028c1ab51ec92677e8574ab1",
+      "gasUsed": "347278",
+      "block": "5259095"
+    },
+    {
+      "step": "oracle.kycLevel child2=2（取得資格）",
+      "ok": true,
+      "at": "2026-11-11T06:10:44.044Z",
+      "tx": "0x5f4161ffb89e4eac3343d49de1066a469f8ffa01d4acb7a0ce69763064ea6b39",
+      "gasUsed": "33938",
+      "block": "5259096"
+    },
+    {
+      "step": "A 託管撥付給 child2",
+      "ok": true,
+      "at": "2026-11-11T06:10:49.713Z",
+      "tx": "0x1eef8911edbd983b648ca30986438911de451202da5786599a78dac3b85e016c",
+      "gasUsed": "115208",
+      "block": "5259097"
+    }
+  ],
+  "contracts": {
+    "anchors": "0x7ea0babc6fe86637092cd917754f70f281f64542",
+    "registry": "0x78deeac7a0abc0b831744c1e961f3604899b590f",
+    "module": "0xff0debb213f4b6502b85d3615dec5b017c88c3e0",
+    "compA": "0x787f953000c57533727c7d3420c92b06800c2ea1",
+    "tokenA": "0x1a38a5f6148ec646aa209f500876534022161428",
+    "compB": "0x002fb9c354896d4eeab14e91f03fc34519b8f657",
+    "tokenB": "0x07c1c7dd04643e33d449afe7ded660bcb58b0b62"
+  },
+  "cases": {
+    "A": "1",
+    "B": "2"
+  },
+  "dids": {
+    "deceased": "did:me:demo-deceased-1794377188374",
+    "spouse": "did:me:demo-spouse-1794377188374",
+    "child1": "did:me:demo-child1-1794377188374",
+    "child2": "did:me:demo-child2-1794377188374",
+    "escrow": "escrow:succession-registrar-1794377188374"
+  },
+  "vc": {
+    "Death": "0x9d10aadd4621f0b2f81282daef51c11dcd4d81de0fc4a072bfc9ddc04e77b3af",
+    "Heirship": "0xde7cb576abd5448281ed35ab714e720e81f43df2b7d5a9d71a5355e1f01dfd38",
+    "TaxClearance": "0x0821619ad8c50ec0cbb42976199166bc89cea6d71fae1e4ba4fd442f2b8bbfe9",
+    "Partition": "0xa17ada1cb98d5834833dec46d82ad62c902d921f084d7be3758cfff5564c2c8f"
+  },
+  "balances": {
+    "tokenA": {
+      "deceased": "0",
+      "spouse": "3334",
+      "child1": "3333",
+      "child2": "3333",
+      "escrow": "0",
+      "frozenDeceased": true
+    },
+    "tokenB": {
+      "deceased": "0",
+      "spouse": "1000",
+      "child1": "0",
+      "child2": "0",
+      "escrow": "2001",
+      "frozenDeceased": true
+    }
+  },
+  "escrowLeft": {
+    "tokenA": {
+      "spouse": "0",
+      "child1": "0",
+      "child2": "0"
+    },
+    "tokenB": {
+      "spouse": "0",
+      "child1": "1000",
+      "child2": "1001"
+    }
+  },
+  "preview": {
+    "A": [
+      {
+        "heir": "配偶",
+        "amount": "3334",
+        "to": "繼承人",
+        "why": "身分與本檔資格都通過"
+      },
+      {
+        "heir": "長子",
+        "amount": "3333",
+        "to": "繼承人",
+        "why": "身分與本檔資格都通過"
+      },
+      {
+        "heir": "次子",
+        "amount": "3333",
+        "to": "託管",
+        "why": "KYC 未達 2 級"
+      }
+    ],
+    "B": [
+      {
+        "heir": "配偶",
+        "amount": "1000",
+        "to": "繼承人",
+        "why": "身分與本檔資格都通過"
+      },
+      {
+        "heir": "長子",
+        "amount": "1000",
+        "to": "託管",
+        "why": "乙檔限專業投資人"
+      },
+      {
+        "heir": "次子",
+        "amount": "1001",
+        "to": "託管",
+        "why": "KYC 未達 2 級"
+      }
+    ]
+  },
+  "events": [
+    {
+      "event": "RegistrarAppointed",
+      "tx": "0x3ab29406acc9837590d0ff49af75d38b7743aed4e6b2d29cef0b9dbaf66663f6",
+      "block": "5259070",
+      "args": {
+        "token": "0x1a38a5F6148ec646Aa209f500876534022161428",
+        "operator": "0xAC75a830B8dc69215e6d90aB9DBed606E324396b",
+        "approver": "0x66F3Eb6755Ddc7122a76D42F737B0009ba43e53e"
+      }
+    },
+    {
+      "event": "RegistrarAppointed",
+      "tx": "0xa7b37d573b551a2f2699b974e5479476a745fd4dbcd9d8ebe66a80a20d989e07",
+      "block": "5259077",
+      "args": {
+        "token": "0x07C1C7dD04643e33D449AFE7DeD660bCb58B0B62",
+        "operator": "0x21ec8419b11A394159d23c622e958Ce61D71DF9f",
+        "approver": "0x03Fbdff650F7051649AD13Be97852b90F989e41C"
+      }
+    },
+    {
+      "event": "CaseOpened",
+      "tx": "0x99dc36ffe1fc585392a60a62d1b31b0cd4ab2eb795094a07bcd990639ae3c09a",
+      "block": "5259083",
+      "args": {
+        "caseId": "1",
+        "token": "0x1a38a5F6148ec646Aa209f500876534022161428",
+        "deceased": "0x6F7CE74DaB98f5c06D3d561d6effAA8eeFE80c33",
+        "deathVc": "0x9d10aadd4621f0b2f81282daef51c11dcd4d81de0fc4a072bfc9ddc04e77b3af",
+        "registrar": "0xAC75a830B8dc69215e6d90aB9DBed606E324396b"
+      }
+    },
+    {
+      "event": "CredentialUsed",
+      "tx": "0x99dc36ffe1fc585392a60a62d1b31b0cd4ab2eb795094a07bcd990639ae3c09a",
+      "block": "5259083",
+      "args": {
+        "vcHash": "0x9d10aadd4621f0b2f81282daef51c11dcd4d81de0fc4a072bfc9ddc04e77b3af",
+        "caseId": "1",
+        "token": "0x1a38a5F6148ec646Aa209f500876534022161428",
+        "registrar": "0xAC75a830B8dc69215e6d90aB9DBed606E324396b"
+      }
+    },
+    {
+      "event": "PlanSubmitted",
+      "tx": "0xc8ff30b6dbb19dced39e4751b5d4439f2f76de15e196c1d9c931da3db3b389c0",
+      "block": "5259084",
+      "args": {
+        "caseId": "1",
+        "heirshipVc": "0xde7cb576abd5448281ed35ab714e720e81f43df2b7d5a9d71a5355e1f01dfd38",
+        "taxVc": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "partitionVc": "0xa17ada1cb98d5834833dec46d82ad62c902d921f084d7be3758cfff5564c2c8f",
+        "heirs": "3"
+      }
+    },
+    {
+      "event": "CredentialUsed",
+      "tx": "0xc8ff30b6dbb19dced39e4751b5d4439f2f76de15e196c1d9c931da3db3b389c0",
+      "block": "5259084",
+      "args": {
+        "vcHash": "0xde7cb576abd5448281ed35ab714e720e81f43df2b7d5a9d71a5355e1f01dfd38",
+        "caseId": "1",
+        "token": "0x1a38a5F6148ec646Aa209f500876534022161428",
+        "registrar": "0xAC75a830B8dc69215e6d90aB9DBed606E324396b"
+      }
+    },
+    {
+      "event": "CredentialUsed",
+      "tx": "0xc8ff30b6dbb19dced39e4751b5d4439f2f76de15e196c1d9c931da3db3b389c0",
+      "block": "5259084",
+      "args": {
+        "vcHash": "0xa17ada1cb98d5834833dec46d82ad62c902d921f084d7be3758cfff5564c2c8f",
+        "caseId": "1",
+        "token": "0x1a38a5F6148ec646Aa209f500876534022161428",
+        "registrar": "0xAC75a830B8dc69215e6d90aB9DBed606E324396b"
+      }
+    },
+    {
+      "event": "PlanSubmitted",
+      "tx": "0xcee946f961a388e53f5ed39584a6115d43d3eea039e6f246938b8131ac6bf406",
+      "block": "5259088",
+      "args": {
+        "caseId": "1",
+        "heirshipVc": "0xde7cb576abd5448281ed35ab714e720e81f43df2b7d5a9d71a5355e1f01dfd38",
+        "taxVc": "0x0821619ad8c50ec0cbb42976199166bc89cea6d71fae1e4ba4fd442f2b8bbfe9",
+        "partitionVc": "0xa17ada1cb98d5834833dec46d82ad62c902d921f084d7be3758cfff5564c2c8f",
+        "heirs": "3"
+      }
+    },
+    {
+      "event": "CredentialUsed",
+      "tx": "0xcee946f961a388e53f5ed39584a6115d43d3eea039e6f246938b8131ac6bf406",
+      "block": "5259088",
+      "args": {
+        "vcHash": "0xde7cb576abd5448281ed35ab714e720e81f43df2b7d5a9d71a5355e1f01dfd38",
+        "caseId": "1",
+        "token": "0x1a38a5F6148ec646Aa209f500876534022161428",
+        "registrar": "0xAC75a830B8dc69215e6d90aB9DBed606E324396b"
+      }
+    },
+    {
+      "event": "CredentialUsed",
+      "tx": "0xcee946f961a388e53f5ed39584a6115d43d3eea039e6f246938b8131ac6bf406",
+      "block": "5259088",
+      "args": {
+        "vcHash": "0x0821619ad8c50ec0cbb42976199166bc89cea6d71fae1e4ba4fd442f2b8bbfe9",
+        "caseId": "1",
+        "token": "0x1a38a5F6148ec646Aa209f500876534022161428",
+        "registrar": "0xAC75a830B8dc69215e6d90aB9DBed606E324396b"
+      }
+    },
+    {
+      "event": "CredentialUsed",
+      "tx": "0xcee946f961a388e53f5ed39584a6115d43d3eea039e6f246938b8131ac6bf406",
+      "block": "5259088",
+      "args": {
+        "vcHash": "0xa17ada1cb98d5834833dec46d82ad62c902d921f084d7be3758cfff5564c2c8f",
+        "caseId": "1",
+        "token": "0x1a38a5F6148ec646Aa209f500876534022161428",
+        "registrar": "0xAC75a830B8dc69215e6d90aB9DBed606E324396b"
+      }
+    },
+    {
+      "event": "RegisterChanged",
+      "tx": "0xdb1e4e8d20f88c4838247a9e93cff999f1efaecb94382b7c225c7f1177bbfda0",
+      "block": "5259090",
+      "args": {
+        "caseId": "1",
+        "token": "0x1a38a5F6148ec646Aa209f500876534022161428",
+        "from": "0x6F7CE74DaB98f5c06D3d561d6effAA8eeFE80c33",
+        "to": "0x3AE4B3B259C4A35Cc15aFfD795a14502d8732d75",
+        "amount": "3334",
+        "heirDid": "0x33254861b9e7b372d725e07fd36d95e279edce33dc832534f308d2bcfad175d9",
+        "reason": 1
+      }
+    },
+    {
+      "event": "RegisterChanged",
+      "tx": "0xdb1e4e8d20f88c4838247a9e93cff999f1efaecb94382b7c225c7f1177bbfda0",
+      "block": "5259090",
+      "args": {
+        "caseId": "1",
+        "token": "0x1a38a5F6148ec646Aa209f500876534022161428",
+        "from": "0x6F7CE74DaB98f5c06D3d561d6effAA8eeFE80c33",
+        "to": "0x07eCfd9F7115EA0C29D53C2d8AcF0bf68D149731",
+        "amount": "3333",
+        "heirDid": "0xffcd25a9b87bd479fc6493afb953ba08323aca77e2f7552c816ab480722b259a",
+        "reason": 1
+      }
+    },
+    {
+      "event": "Escrowed",
+      "tx": "0xdb1e4e8d20f88c4838247a9e93cff999f1efaecb94382b7c225c7f1177bbfda0",
+      "block": "5259090",
+      "args": {
+        "caseId": "1",
+        "heirDid": "0x8044c24bf428748c459291f435708b92ab729493d4ffca13b746502b3ccc8f23",
+        "amount": "3333"
+      }
+    },
+    {
+      "event": "RegisterChanged",
+      "tx": "0xdb1e4e8d20f88c4838247a9e93cff999f1efaecb94382b7c225c7f1177bbfda0",
+      "block": "5259090",
+      "args": {
+        "caseId": "1",
+        "token": "0x1a38a5F6148ec646Aa209f500876534022161428",
+        "from": "0x6F7CE74DaB98f5c06D3d561d6effAA8eeFE80c33",
+        "to": "0xff0DEbB213F4b6502b85d3615DEc5b017c88C3e0",
+        "amount": "3333",
+        "heirDid": "0x8044c24bf428748c459291f435708b92ab729493d4ffca13b746502b3ccc8f23",
+        "reason": 3
+      }
+    },
+    {
+      "event": "CaseExecuted",
+      "tx": "0xdb1e4e8d20f88c4838247a9e93cff999f1efaecb94382b7c225c7f1177bbfda0",
+      "block": "5259090",
+      "args": {
+        "caseId": "1",
+        "token": "0x1a38a5F6148ec646Aa209f500876534022161428",
+        "approver": "0x66F3Eb6755Ddc7122a76D42F737B0009ba43e53e",
+        "total": "10000",
+        "status": 4
+      }
+    },
+    {
+      "event": "CaseOpened",
+      "tx": "0xabcf5ee0f517399820cd4d576ad438cf401bb5b4873a6a312f205c16d91386fa",
+      "block": "5259091",
+      "args": {
+        "caseId": "2",
+        "token": "0x07C1C7dD04643e33D449AFE7DeD660bCb58B0B62",
+        "deceased": "0x6F7CE74DaB98f5c06D3d561d6effAA8eeFE80c33",
+        "deathVc": "0x9d10aadd4621f0b2f81282daef51c11dcd4d81de0fc4a072bfc9ddc04e77b3af",
+        "registrar": "0x21ec8419b11A394159d23c622e958Ce61D71DF9f"
+      }
+    },
+    {
+      "event": "CredentialUsed",
+      "tx": "0xabcf5ee0f517399820cd4d576ad438cf401bb5b4873a6a312f205c16d91386fa",
+      "block": "5259091",
+      "args": {
+        "vcHash": "0x9d10aadd4621f0b2f81282daef51c11dcd4d81de0fc4a072bfc9ddc04e77b3af",
+        "caseId": "2",
+        "token": "0x07C1C7dD04643e33D449AFE7DeD660bCb58B0B62",
+        "registrar": "0x21ec8419b11A394159d23c622e958Ce61D71DF9f"
+      }
+    },
+    {
+      "event": "PlanSubmitted",
+      "tx": "0x65c74ce46b82d66b16583d8a5228804ebaf06a04209db730f24c00ec35bbf58a",
+      "block": "5259092",
+      "args": {
+        "caseId": "2",
+        "heirshipVc": "0xde7cb576abd5448281ed35ab714e720e81f43df2b7d5a9d71a5355e1f01dfd38",
+        "taxVc": "0x0821619ad8c50ec0cbb42976199166bc89cea6d71fae1e4ba4fd442f2b8bbfe9",
+        "partitionVc": "0xa17ada1cb98d5834833dec46d82ad62c902d921f084d7be3758cfff5564c2c8f",
+        "heirs": "3"
+      }
+    },
+    {
+      "event": "CredentialUsed",
+      "tx": "0x65c74ce46b82d66b16583d8a5228804ebaf06a04209db730f24c00ec35bbf58a",
+      "block": "5259092",
+      "args": {
+        "vcHash": "0xde7cb576abd5448281ed35ab714e720e81f43df2b7d5a9d71a5355e1f01dfd38",
+        "caseId": "2",
+        "token": "0x07C1C7dD04643e33D449AFE7DeD660bCb58B0B62",
+        "registrar": "0x21ec8419b11A394159d23c622e958Ce61D71DF9f"
+      }
+    },
+    {
+      "event": "CredentialUsed",
+      "tx": "0x65c74ce46b82d66b16583d8a5228804ebaf06a04209db730f24c00ec35bbf58a",
+      "block": "5259092",
+      "args": {
+        "vcHash": "0x0821619ad8c50ec0cbb42976199166bc89cea6d71fae1e4ba4fd442f2b8bbfe9",
+        "caseId": "2",
+        "token": "0x07C1C7dD04643e33D449AFE7DeD660bCb58B0B62",
+        "registrar": "0x21ec8419b11A394159d23c622e958Ce61D71DF9f"
+      }
+    },
+    {
+      "event": "CredentialUsed",
+      "tx": "0x65c74ce46b82d66b16583d8a5228804ebaf06a04209db730f24c00ec35bbf58a",
+      "block": "5259092",
+      "args": {
+        "vcHash": "0xa17ada1cb98d5834833dec46d82ad62c902d921f084d7be3758cfff5564c2c8f",
+        "caseId": "2",
+        "token": "0x07C1C7dD04643e33D449AFE7DeD660bCb58B0B62",
+        "registrar": "0x21ec8419b11A394159d23c622e958Ce61D71DF9f"
+      }
+    },
+    {
+      "event": "ClosurePeriodSet",
+      "tx": "0x8fd930ff0930954f153ed610872bc25b77feb25542a516e866081edd440cc212",
+      "block": "5259093",
+      "args": {
+        "token": "0x07C1C7dD04643e33D449AFE7DeD660bCb58B0B62",
+        "start": "1794377411",
+        "end": "1794381021"
+      }
+    },
+    {
+      "event": "ClosurePeriodsCleared",
+      "tx": "0x3bf7443541308fece3c5b7f123cd8e6b3b94f1469703aab707360310e68b34e1",
+      "block": "5259094",
+      "args": {
+        "token": "0x07C1C7dD04643e33D449AFE7DeD660bCb58B0B62"
+      }
+    },
+    {
+      "event": "RegisterChanged",
+      "tx": "0x6ed2b4d6f6f4f41ee51dc01306111437de5297a6028c1ab51ec92677e8574ab1",
+      "block": "5259095",
+      "args": {
+        "caseId": "2",
+        "token": "0x07C1C7dD04643e33D449AFE7DeD660bCb58B0B62",
+        "from": "0x6F7CE74DaB98f5c06D3d561d6effAA8eeFE80c33",
+        "to": "0x3AE4B3B259C4A35Cc15aFfD795a14502d8732d75",
+        "amount": "1000",
+        "heirDid": "0x33254861b9e7b372d725e07fd36d95e279edce33dc832534f308d2bcfad175d9",
+        "reason": 1
+      }
+    },
+    {
+      "event": "Escrowed",
+      "tx": "0x6ed2b4d6f6f4f41ee51dc01306111437de5297a6028c1ab51ec92677e8574ab1",
+      "block": "5259095",
+      "args": {
+        "caseId": "2",
+        "heirDid": "0xffcd25a9b87bd479fc6493afb953ba08323aca77e2f7552c816ab480722b259a",
+        "amount": "1000"
+      }
+    },
+    {
+      "event": "RegisterChanged",
+      "tx": "0x6ed2b4d6f6f4f41ee51dc01306111437de5297a6028c1ab51ec92677e8574ab1",
+      "block": "5259095",
+      "args": {
+        "caseId": "2",
+        "token": "0x07C1C7dD04643e33D449AFE7DeD660bCb58B0B62",
+        "from": "0x6F7CE74DaB98f5c06D3d561d6effAA8eeFE80c33",
+        "to": "0xff0DEbB213F4b6502b85d3615DEc5b017c88C3e0",
+        "amount": "1000",
+        "heirDid": "0xffcd25a9b87bd479fc6493afb953ba08323aca77e2f7552c816ab480722b259a",
+        "reason": 3
+      }
+    },
+    {
+      "event": "Escrowed",
+      "tx": "0x6ed2b4d6f6f4f41ee51dc01306111437de5297a6028c1ab51ec92677e8574ab1",
+      "block": "5259095",
+      "args": {
+        "caseId": "2",
+        "heirDid": "0x8044c24bf428748c459291f435708b92ab729493d4ffca13b746502b3ccc8f23",
+        "amount": "1001"
+      }
+    },
+    {
+      "event": "RegisterChanged",
+      "tx": "0x6ed2b4d6f6f4f41ee51dc01306111437de5297a6028c1ab51ec92677e8574ab1",
+      "block": "5259095",
+      "args": {
+        "caseId": "2",
+        "token": "0x07C1C7dD04643e33D449AFE7DeD660bCb58B0B62",
+        "from": "0x6F7CE74DaB98f5c06D3d561d6effAA8eeFE80c33",
+        "to": "0xff0DEbB213F4b6502b85d3615DEc5b017c88C3e0",
+        "amount": "1001",
+        "heirDid": "0x8044c24bf428748c459291f435708b92ab729493d4ffca13b746502b3ccc8f23",
+        "reason": 3
+      }
+    },
+    {
+      "event": "CaseExecuted",
+      "tx": "0x6ed2b4d6f6f4f41ee51dc01306111437de5297a6028c1ab51ec92677e8574ab1",
+      "block": "5259095",
+      "args": {
+        "caseId": "2",
+        "token": "0x07C1C7dD04643e33D449AFE7DeD660bCb58B0B62",
+        "approver": "0x03Fbdff650F7051649AD13Be97852b90F989e41C",
+        "total": "3001",
+        "status": 4
+      }
+    },
+    {
+      "event": "EscrowReleased",
+      "tx": "0x1eef8911edbd983b648ca30986438911de451202da5786599a78dac3b85e016c",
+      "block": "5259097",
+      "args": {
+        "caseId": "1",
+        "heirDid": "0x8044c24bf428748c459291f435708b92ab729493d4ffca13b746502b3ccc8f23",
+        "wallet": "0xcD1bD47b107455504e8f39B84107236c9aC50C6B",
+        "amount": "3333"
+      }
+    },
+    {
+      "event": "RegisterChanged",
+      "tx": "0x1eef8911edbd983b648ca30986438911de451202da5786599a78dac3b85e016c",
+      "block": "5259097",
+      "args": {
+        "caseId": "1",
+        "token": "0x1a38a5F6148ec646Aa209f500876534022161428",
+        "from": "0xff0DEbB213F4b6502b85d3615DEc5b017c88C3e0",
+        "to": "0xcD1bD47b107455504e8f39B84107236c9aC50C6B",
+        "amount": "3333",
+        "heirDid": "0x8044c24bf428748c459291f435708b92ab729493d4ffca13b746502b3ccc8f23",
+        "reason": 4
+      }
+    }
+  ]
+}

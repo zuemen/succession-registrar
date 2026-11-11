@@ -11,17 +11,25 @@
 
 import { createHash, createPublicKey, generateKeyPairSync, randomBytes, sign, verify, type JsonWebKey, type KeyObject } from "node:crypto";
 
-export type Kind = "Death" | "Kinship" | "Role";
+// v3（2026-11-11）新增繼承過戶所用的三種：繼承系統表（Heirship）、遺產稅完稅／免稅／同意移轉證明（TaxClearance）、
+// 全體繼承人股份分配同意書（Partition）。主體（sub）一律是被繼承人的 ME ID；鏈上錨點見 succession.ts 的 toEvmAnchor。
+export type Kind = "Death" | "Kinship" | "Role" | "Heirship" | "TaxClearance" | "Partition";
 export const VCT: Record<Kind, string> = {
   Death: "HeirScanDeathCredential",
   Kinship: "HeirScanKinshipCredential",
   Role: "HeirScanRoleCredential",
+  Heirship: "SuccessionHeirshipCredential",
+  TaxClearance: "SuccessionTaxClearanceCredential",
+  Partition: "SuccessionPartitionCredential",
 };
 /** 每種憑證「一定要揭露」的欄位（合約需要的最少資訊） */
 export const REQUIRED: Record<Kind, string[]> = {
   Death: ["deathAfterNewReserveLaw"],
   Kinship: ["relation", "relativeOfDid"],
   Role: ["role", "forGranterDid"],
+  Heirship: ["heirs"], // 法定繼承人 ME ID 清單（順序即鏈上順序）
+  TaxClearance: ["certType"], // cleared 繳清｜exempt 免稅｜consent 同意移轉（遺贈稅法 §41）
+  Partition: ["heirs", "bps"], // 全體繼承人同意的分配比例（萬分比，加總 10000）
 };
 
 export type Issuer = { did: string; name: string; privateKey: KeyObject; publicJwk: JsonWebKey };
@@ -172,9 +180,11 @@ export async function verifyPresentation(
   return { ok: true, reasons: [], kind, issuerDid: payload.iss, subjectDid: payload.sub, claims, vcHash: vcHash(jwt), statusIdx: idx };
 }
 
+/** CosmWasm heir-vault 合約的錨點種類（snake_case，和合約 enum 一致） */
+export type CwKind = "death" | "kinship" | "role";
 export type AnchorMsg = {
   vc_hash: string;
-  kind: Kind;
+  kind: CwKind;
   status_idx: number;
   issuer_did: string;
   subject_did: string;
@@ -186,7 +196,9 @@ export type AnchorMsg = {
 export function toAnchor(r: VerifyResult): AnchorMsg {
   if (!r.ok || !r.kind || !r.claims) throw new Error("未通過驗證不能上鏈");
   const c = r.claims;
-  const base = { vc_hash: r.vcHash!, kind: r.kind, status_idx: r.statusIdx!, issuer_did: r.issuerDid!, subject_did: r.subjectDid! };
+  if (r.kind !== "Death" && r.kind !== "Kinship" && r.kind !== "Role") throw new Error("這類憑證錨在 EVM 過戶模組，請用 succession.ts 的 toEvmAnchor");
+  const kind = r.kind.toLowerCase() as CwKind; // 2026-11-11 修：合約 enum 是 snake_case
+  const base = { vc_hash: r.vcHash!, kind, status_idx: r.statusIdx!, issuer_did: r.issuerDid!, subject_did: r.subjectDid! };
   if (r.kind === "Death") {
     if (typeof c.deathAfterNewReserveLaw !== "boolean") throw new Error("死亡證明的施行日旗標必須是布林值");
     return { ...base, related_did: "", claim_code: c.deathAfterNewReserveLaw ? "post_new_reserve_law" : "pre_new_reserve_law" };

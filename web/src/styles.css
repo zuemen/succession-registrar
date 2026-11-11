@@ -24,3 +24,35 @@ th, td { text-align: left; padding: 10px 6px; border-bottom: 1px solid var(--lin
 .sure { color: var(--sure); white-space: nowrap; }
 .err { color: #a32020; font-size: 16px; }
 .note { font-size: 15px; color: var(--muted); margin-top: 24px; }
+
+/* v3 繼承過戶所（字級一律 ≥15px） */
+:root { --warn: #9a4b00; --accent: #24427a; }
+main { max-width: 960px; }
+header nav, .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+nav button, .row button { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+nav button.on, .row button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+article { border-top: 1px solid var(--line); padding: 12px 0 20px; }
+h2 { font-size: 22px; margin: 8px 0; }
+h3 { font-size: 19px; margin: 16px 0 8px; }
+p, li { font-size: 17px; line-height: 1.6; }
+small { font-size: 15px; color: var(--muted); }
+code { font-size: 15px; }
+.hint { font-size: 15px; color: var(--muted); }
+.stages { display: flex; gap: 8px; list-style: none; padding: 0; flex-wrap: wrap; }
+.stages button { background: #fff; color: var(--muted); border: 1px solid var(--line); }
+.stages li.done button { color: var(--accent); border-color: var(--accent); }
+.lamps { list-style: none; padding: 0; }
+.lamps li { margin: 6px 0; }
+.lamp { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; }
+.lamp.green { background: #2e9b5c; }
+.lamp.grey { background: #b8bcc2; }
+.warn { color: var(--warn); }
+.muted { color: var(--muted); }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tx { margin: 6px 0; }
+footer.note { border-top: 1px solid var(--line); padding-top: 12px; }
+@media (prefers-color-scheme: dark) {
+  :root { --ink: #e8e6e1; --muted: #a4a9b0; --line: #3a3d42; --bg: #16181b; --sure: #6fcf97; --warn: #f2a65a; --accent: #7ea6e0; }
+  nav button, .row button, .stages button { background: #1f2226; color: var(--ink); }
+  input { background: #1f2226; color: var(--ink); }
+}

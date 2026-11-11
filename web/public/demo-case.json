@@ -1,0 +1,375 @@
+{
+  "note": "ME 測試網 EVM（chain id 400）實測紀錄；人物、憑證、KYC 等級皆為模擬，金鑰為拋棄式測試鑰",
+  "generatedAt": "2026-11-11T06:11:56.596Z",
+  "chainId": 400,
+  "contracts": {
+    "anchors": "0x7ea0babc6fe86637092cd917754f70f281f64542",
+    "registry": "0x78deeac7a0abc0b831744c1e961f3604899b590f",
+    "module": "0xff0debb213f4b6502b85d3615dec5b017c88c3e0",
+    "compA": "0x787f953000c57533727c7d3420c92b06800c2ea1",
+    "tokenA": "0x1a38a5f6148ec646aa209f500876534022161428",
+    "compB": "0x002fb9c354896d4eeab14e91f03fc34519b8f657",
+    "tokenB": "0x07c1c7dd04643e33d449afe7ded660bcb58b0b62"
+  },
+  "addresses": {
+    "deployer": "0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c",
+    "oracle": "0x197efD144Bb2c24198fb66D4fa10b264A9476f59",
+    "household": "0xDE2D45c825e0353F105aDB86b9E1d4Ab6c1106B3",
+    "taxOffice": "0x931aE2950Ae32E60F95bb0D17F809187862e939B",
+    "notary": "0x4068045D261EdB5315fdF493D624A4bF7E71DeDB",
+    "issuerA": "0xaa65fe6c8Ede373843AB30fC6D84101AdBAE435a",
+    "issuerB": "0x1E7AACAc822Bc31711F55cbB51767d2abEDb5106",
+    "opA": "0xAC75a830B8dc69215e6d90aB9DBed606E324396b",
+    "apA": "0x66F3Eb6755Ddc7122a76D42F737B0009ba43e53e",
+    "opB": "0x21ec8419b11A394159d23c622e958Ce61D71DF9f",
+    "apB": "0x03Fbdff650F7051649AD13Be97852b90F989e41C",
+    "deceased": "0x6F7CE74DaB98f5c06D3d561d6effAA8eeFE80c33",
+    "spouse": "0x3AE4B3B259C4A35Cc15aFfD795a14502d8732d75",
+    "child1": "0x07eCfd9F7115EA0C29D53C2d8AcF0bf68D149731",
+    "child2": "0xcD1bD47b107455504e8f39B84107236c9aC50C6B"
+  },
+  "vc": {
+    "Death": "0x9d10aadd4621f0b2f81282daef51c11dcd4d81de0fc4a072bfc9ddc04e77b3af",
+    "Heirship": "0xde7cb576abd5448281ed35ab714e720e81f43df2b7d5a9d71a5355e1f01dfd38",
+    "TaxClearance": "0x0821619ad8c50ec0cbb42976199166bc89cea6d71fae1e4ba4fd442f2b8bbfe9",
+    "Partition": "0xa17ada1cb98d5834833dec46d82ad62c902d921f084d7be3758cfff5564c2c8f"
+  },
+  "cases": {
+    "A": "1",
+    "B": "2"
+  },
+  "balances": {
+    "tokenA": {
+      "deceased": "0",
+      "spouse": "3334",
+      "child1": "3333",
+      "child2": "3333",
+      "escrow": "0",
+      "frozenDeceased": true
+    },
+    "tokenB": {
+      "deceased": "0",
+      "spouse": "1000",
+      "child1": "0",
+      "child2": "0",
+      "escrow": "2001",
+      "frozenDeceased": true
+    }
+  },
+  "escrowLeft": {
+    "tokenA": {
+      "spouse": "0",
+      "child1": "0",
+      "child2": "0"
+    },
+    "tokenB": {
+      "spouse": "0",
+      "child1": "1000",
+      "child2": "1001"
+    }
+  },
+  "preview": {
+    "A": [
+      {
+        "heir": "配偶",
+        "amount": "3334",
+        "to": "繼承人",
+        "why": "身分與本檔資格都通過"
+      },
+      {
+        "heir": "長子",
+        "amount": "3333",
+        "to": "繼承人",
+        "why": "身分與本檔資格都通過"
+      },
+      {
+        "heir": "次子",
+        "amount": "3333",
+        "to": "託管",
+        "why": "KYC 未達 2 級"
+      }
+    ],
+    "B": [
+      {
+        "heir": "配偶",
+        "amount": "1000",
+        "to": "繼承人",
+        "why": "身分與本檔資格都通過"
+      },
+      {
+        "heir": "長子",
+        "amount": "1000",
+        "to": "託管",
+        "why": "乙檔限專業投資人"
+      },
+      {
+        "heir": "次子",
+        "amount": "1001",
+        "to": "託管",
+        "why": "KYC 未達 2 級"
+      }
+    ]
+  },
+  "lamps": [
+    "死亡證明:green",
+    "繼承系統表:green",
+    "遺產稅完稅／免稅證明:green",
+    "股份分配同意書:green"
+  ],
+  "timeline": {
+    "A": [
+      {
+        "step": "anchor Death",
+        "ok": true,
+        "tx": "0x0615702b1ca4ed91967ea55b5adaa33f74b9be17b90c33361c1d1f9792fb2a0f"
+      },
+      {
+        "step": "anchor Heirship",
+        "ok": true,
+        "tx": "0xb6be3683032b467049a44b9fcb25c2b180fa140ce907583d43bab062fde9bc4d"
+      },
+      {
+        "step": "anchor Partition",
+        "ok": true,
+        "tx": "0xefaeee14318fcb3bc14d59c0bdef4c27c5eb88d5b744ddd0139f174c2d4fba93"
+      },
+      {
+        "step": "股務代理不能代發完稅證明錨點",
+        "ok": true,
+        "simulated": true,
+        "reverted": "NotTrustedIssuer"
+      },
+      {
+        "step": "A 受理（凍結被繼承人地址）",
+        "ok": true,
+        "tx": "0x99dc36ffe1fc585392a60a62d1b31b0cd4ab2eb795094a07bcd990639ae3c09a"
+      },
+      {
+        "step": "A 重複申請被擋",
+        "ok": true,
+        "simulated": true,
+        "reverted": "CaseAlreadyOpen"
+      },
+      {
+        "step": "A 送件（尚未附完稅證明）",
+        "ok": true,
+        "tx": "0xc8ff30b6dbb19dced39e4751b5d4439f2f76de15e196c1d9c931da3db3b389c0"
+      },
+      {
+        "step": "A 未完稅撥轉被擋（遺贈稅法 §8、§42）",
+        "ok": true,
+        "simulated": true,
+        "reverted": "TaxClearanceMissing"
+      },
+      {
+        "step": "anchor TaxClearance",
+        "ok": true,
+        "tx": "0x960fe21a5dd0f80936fbbf3366d27a127bbbee3172f922a13fcbde5f9ff7ade3"
+      },
+      {
+        "step": "A 補件（附完稅證明）",
+        "ok": true,
+        "tx": "0xcee946f961a388e53f5ed39584a6115d43d3eea039e6f246938b8131ac6bf406"
+      },
+      {
+        "step": "A 經辦不能自己撥轉（四眼原則）",
+        "ok": true,
+        "simulated": true,
+        "reverted": "NotApprover"
+      },
+      {
+        "step": "A 覆核撥轉（依分配書過戶，不合格者進託管）",
+        "ok": true,
+        "tx": "0xdb1e4e8d20f88c4838247a9e93cff999f1efaecb94382b7c225c7f1177bbfda0"
+      },
+      {
+        "step": "oracle.kycLevel child2=2（取得資格）",
+        "ok": true,
+        "tx": "0x5f4161ffb89e4eac3343d49de1066a469f8ffa01d4acb7a0ce69763064ea6b39"
+      },
+      {
+        "step": "A 託管撥付給 child2",
+        "ok": true,
+        "tx": "0x1eef8911edbd983b648ca30986438911de451202da5786599a78dac3b85e016c"
+      }
+    ],
+    "B": [
+      {
+        "step": "B 受理（同一張死亡證明）",
+        "ok": true,
+        "tx": "0xabcf5ee0f517399820cd4d576ad438cf401bb5b4873a6a312f205c16d91386fa"
+      },
+      {
+        "step": "B 送件（同一包憑證）",
+        "ok": true,
+        "tx": "0x65c74ce46b82d66b16583d8a5228804ebaf06a04209db730f24c00ec35bbf58a"
+      },
+      {
+        "step": "B 設停止過戶期間（股務準則 §41）",
+        "ok": true,
+        "tx": "0x8fd930ff0930954f153ed610872bc25b77feb25542a516e866081edd440cc212"
+      },
+      {
+        "step": "B 停止過戶期間撥轉被擋",
+        "ok": true,
+        "simulated": true,
+        "reverted": "InClosurePeriod"
+      },
+      {
+        "step": "B 停止過戶期間結束（清除）",
+        "ok": true,
+        "tx": "0x3bf7443541308fece3c5b7f123cd8e6b3b94f1469703aab707360310e68b34e1"
+      },
+      {
+        "step": "B 撥轉成功",
+        "ok": true,
+        "tx": "0x6ed2b4d6f6f4f41ee51dc01306111437de5297a6028c1ab51ec92677e8574ab1"
+      }
+    ]
+  },
+  "eventCount": 32,
+  "registerChanges": [
+    {
+      "tx": "0xdb1e4e8d20f88c4838247a9e93cff999f1efaecb94382b7c225c7f1177bbfda0",
+      "caseId": "1",
+      "token": "0x1a38a5F6148ec646Aa209f500876534022161428",
+      "from": "0x6F7CE74DaB98f5c06D3d561d6effAA8eeFE80c33",
+      "to": "0x3AE4B3B259C4A35Cc15aFfD795a14502d8732d75",
+      "amount": "3334",
+      "heirDid": "0x33254861b9e7b372d725e07fd36d95e279edce33dc832534f308d2bcfad175d9",
+      "reason": 1
+    },
+    {
+      "tx": "0xdb1e4e8d20f88c4838247a9e93cff999f1efaecb94382b7c225c7f1177bbfda0",
+      "caseId": "1",
+      "token": "0x1a38a5F6148ec646Aa209f500876534022161428",
+      "from": "0x6F7CE74DaB98f5c06D3d561d6effAA8eeFE80c33",
+      "to": "0x07eCfd9F7115EA0C29D53C2d8AcF0bf68D149731",
+      "amount": "3333",
+      "heirDid": "0xffcd25a9b87bd479fc6493afb953ba08323aca77e2f7552c816ab480722b259a",
+      "reason": 1
+    },
+    {
+      "tx": "0xdb1e4e8d20f88c4838247a9e93cff999f1efaecb94382b7c225c7f1177bbfda0",
+      "caseId": "1",
+      "token": "0x1a38a5F6148ec646Aa209f500876534022161428",
+      "from": "0x6F7CE74DaB98f5c06D3d561d6effAA8eeFE80c33",
+      "to": "0xff0DEbB213F4b6502b85d3615DEc5b017c88C3e0",
+      "amount": "3333",
+      "heirDid": "0x8044c24bf428748c459291f435708b92ab729493d4ffca13b746502b3ccc8f23",
+      "reason": 3
+    },
+    {
+      "tx": "0x6ed2b4d6f6f4f41ee51dc01306111437de5297a6028c1ab51ec92677e8574ab1",
+      "caseId": "2",
+      "token": "0x07C1C7dD04643e33D449AFE7DeD660bCb58B0B62",
+      "from": "0x6F7CE74DaB98f5c06D3d561d6effAA8eeFE80c33",
+      "to": "0x3AE4B3B259C4A35Cc15aFfD795a14502d8732d75",
+      "amount": "1000",
+      "heirDid": "0x33254861b9e7b372d725e07fd36d95e279edce33dc832534f308d2bcfad175d9",
+      "reason": 1
+    },
+    {
+      "tx": "0x6ed2b4d6f6f4f41ee51dc01306111437de5297a6028c1ab51ec92677e8574ab1",
+      "caseId": "2",
+      "token": "0x07C1C7dD04643e33D449AFE7DeD660bCb58B0B62",
+      "from": "0x6F7CE74DaB98f5c06D3d561d6effAA8eeFE80c33",
+      "to": "0xff0DEbB213F4b6502b85d3615DEc5b017c88C3e0",
+      "amount": "1000",
+      "heirDid": "0xffcd25a9b87bd479fc6493afb953ba08323aca77e2f7552c816ab480722b259a",
+      "reason": 3
+    },
+    {
+      "tx": "0x6ed2b4d6f6f4f41ee51dc01306111437de5297a6028c1ab51ec92677e8574ab1",
+      "caseId": "2",
+      "token": "0x07C1C7dD04643e33D449AFE7DeD660bCb58B0B62",
+      "from": "0x6F7CE74DaB98f5c06D3d561d6effAA8eeFE80c33",
+      "to": "0xff0DEbB213F4b6502b85d3615DEc5b017c88C3e0",
+      "amount": "1001",
+      "heirDid": "0x8044c24bf428748c459291f435708b92ab729493d4ffca13b746502b3ccc8f23",
+      "reason": 3
+    },
+    {
+      "tx": "0x1eef8911edbd983b648ca30986438911de451202da5786599a78dac3b85e016c",
+      "caseId": "1",
+      "token": "0x1a38a5F6148ec646Aa209f500876534022161428",
+      "from": "0xff0DEbB213F4b6502b85d3615DEc5b017c88C3e0",
+      "to": "0xcD1bD47b107455504e8f39B84107236c9aC50C6B",
+      "amount": "3333",
+      "heirDid": "0x8044c24bf428748c459291f435708b92ab729493d4ffca13b746502b3ccc8f23",
+      "reason": 4
+    }
+  ],
+  "credentialUses": [
+    {
+      "tx": "0x99dc36ffe1fc585392a60a62d1b31b0cd4ab2eb795094a07bcd990639ae3c09a",
+      "vcHash": "0x9d10aadd4621f0b2f81282daef51c11dcd4d81de0fc4a072bfc9ddc04e77b3af",
+      "caseId": "1",
+      "token": "0x1a38a5F6148ec646Aa209f500876534022161428",
+      "registrar": "0xAC75a830B8dc69215e6d90aB9DBed606E324396b"
+    },
+    {
+      "tx": "0xc8ff30b6dbb19dced39e4751b5d4439f2f76de15e196c1d9c931da3db3b389c0",
+      "vcHash": "0xde7cb576abd5448281ed35ab714e720e81f43df2b7d5a9d71a5355e1f01dfd38",
+      "caseId": "1",
+      "token": "0x1a38a5F6148ec646Aa209f500876534022161428",
+      "registrar": "0xAC75a830B8dc69215e6d90aB9DBed606E324396b"
+    },
+    {
+      "tx": "0xc8ff30b6dbb19dced39e4751b5d4439f2f76de15e196c1d9c931da3db3b389c0",
+      "vcHash": "0xa17ada1cb98d5834833dec46d82ad62c902d921f084d7be3758cfff5564c2c8f",
+      "caseId": "1",
+      "token": "0x1a38a5F6148ec646Aa209f500876534022161428",
+      "registrar": "0xAC75a830B8dc69215e6d90aB9DBed606E324396b"
+    },
+    {
+      "tx": "0xcee946f961a388e53f5ed39584a6115d43d3eea039e6f246938b8131ac6bf406",
+      "vcHash": "0xde7cb576abd5448281ed35ab714e720e81f43df2b7d5a9d71a5355e1f01dfd38",
+      "caseId": "1",
+      "token": "0x1a38a5F6148ec646Aa209f500876534022161428",
+      "registrar": "0xAC75a830B8dc69215e6d90aB9DBed606E324396b"
+    },
+    {
+      "tx": "0xcee946f961a388e53f5ed39584a6115d43d3eea039e6f246938b8131ac6bf406",
+      "vcHash": "0x0821619ad8c50ec0cbb42976199166bc89cea6d71fae1e4ba4fd442f2b8bbfe9",
+      "caseId": "1",
+      "token": "0x1a38a5F6148ec646Aa209f500876534022161428",
+      "registrar": "0xAC75a830B8dc69215e6d90aB9DBed606E324396b"
+    },
+    {
+      "tx": "0xcee946f961a388e53f5ed39584a6115d43d3eea039e6f246938b8131ac6bf406",
+      "vcHash": "0xa17ada1cb98d5834833dec46d82ad62c902d921f084d7be3758cfff5564c2c8f",
+      "caseId": "1",
+      "token": "0x1a38a5F6148ec646Aa209f500876534022161428",
+      "registrar": "0xAC75a830B8dc69215e6d90aB9DBed606E324396b"
+    },
+    {
+      "tx": "0xabcf5ee0f517399820cd4d576ad438cf401bb5b4873a6a312f205c16d91386fa",
+      "vcHash": "0x9d10aadd4621f0b2f81282daef51c11dcd4d81de0fc4a072bfc9ddc04e77b3af",
+      "caseId": "2",
+      "token": "0x07C1C7dD04643e33D449AFE7DeD660bCb58B0B62",
+      "registrar": "0x21ec8419b11A394159d23c622e958Ce61D71DF9f"
+    },
+    {
+      "tx": "0x65c74ce46b82d66b16583d8a5228804ebaf06a04209db730f24c00ec35bbf58a",
+      "vcHash": "0xde7cb576abd5448281ed35ab714e720e81f43df2b7d5a9d71a5355e1f01dfd38",
+      "caseId": "2",
+      "token": "0x07C1C7dD04643e33D449AFE7DeD660bCb58B0B62",
+      "registrar": "0x21ec8419b11A394159d23c622e958Ce61D71DF9f"
+    },
+    {
+      "tx": "0x65c74ce46b82d66b16583d8a5228804ebaf06a04209db730f24c00ec35bbf58a",
+      "vcHash": "0x0821619ad8c50ec0cbb42976199166bc89cea6d71fae1e4ba4fd442f2b8bbfe9",
+      "caseId": "2",
+      "token": "0x07C1C7dD04643e33D449AFE7DeD660bCb58B0B62",
+      "registrar": "0x21ec8419b11A394159d23c622e958Ce61D71DF9f"
+    },
+    {
+      "tx": "0x65c74ce46b82d66b16583d8a5228804ebaf06a04209db730f24c00ec35bbf58a",
+      "vcHash": "0xa17ada1cb98d5834833dec46d82ad62c902d921f084d7be3758cfff5564c2c8f",
+      "caseId": "2",
+      "token": "0x07C1C7dD04643e33D449AFE7DeD660bCb58B0B62",
+      "registrar": "0x21ec8419b11A394159d23c622e958Ce61D71DF9f"
+    }
+  ]
+}

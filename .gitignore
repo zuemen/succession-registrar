@@ -26,3 +26,4 @@ web/dist/
 # v3 EVM（Foundry 產物）
 contracts/succession-evm/out/
 contracts/succession-evm/cache/
+*.tsbuildinfo
