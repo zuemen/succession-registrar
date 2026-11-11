@@ -1,4 +1,5 @@
 // v3 繼承過戶所：在 ME 測試網 EVM（chain id 400）部署並跑一輪完整繼承過戶。
+// 注意：本檔對應 v3 合約（commit c4fecc9，第 2 輪）；v4 合約介面已改，第 3 輪請用 flow-v4.mjs。
 // 用法：先在 contracts/succession-evm 跑 `forge build`，再 `node flow.mjs`（可重跑：已完成的步驟會跳過）。
 // 金鑰：EVM 拋棄式測試鑰在 heirscan/.secrets/evm-keys.json（.gitignore 擋），Cosmos 拋棄式 deployer 在 .secrets/demo-keys.json。
 // 絕不使用本人錢包；畫面只印位址與 tx，不印私鑰。結果寫 out-testnet-evm.json，前端資料寫 web/public/demo-case.json。
