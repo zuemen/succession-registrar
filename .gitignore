@@ -1,0 +1,21 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+node_modules/
+.venv/
+__pycache__/
+dist/
+.DS_Store
+# HeirScan 追加：金鑰、助記詞、本機鏈資料、Rust 產物
+*.mnemonic
+*mnemonic*.txt
+keyring-*/
+secrets/
+.medata/
+target/
+artifacts/
+*.wasm
+web/dist/

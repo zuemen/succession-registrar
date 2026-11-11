@@ -1,0 +1,21 @@
+# 起手範本 CI：建置與測試（自行補上）、秘密掃描（含整個 git 歷史）、個資掃描
+name: ci
+on: [push, pull_request]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 秘密掃描（gitleaks，含歷史，輸出遮蔽）
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: 個資掃描
+        run: python3 scripts/pii_scan.py .
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: 清點引擎測試
+        run: cd engine && node --test

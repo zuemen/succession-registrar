@@ -1,0 +1,12 @@
+{
+  "name": "heirscan-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "身後清點 HeirScan 清點引擎：讀 ME REST 與橋事件，算應繼分（Node 23.6 以上直接跑 .ts）",
+  "scripts": {
+    "test": "node --test",
+    "did": "node src/cli.ts did"
+  },
+  "engines": { "node": ">=23.6" }
+}
