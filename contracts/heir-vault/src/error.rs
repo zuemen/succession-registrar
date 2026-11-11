@@ -27,7 +27,7 @@ pub enum ContractError {
     BadState(String),
     #[error("只有 oracle 可以寫入")]
     NotOracle,
-    #[error("只有發行方或 oracle 可以撤銷")]
+    #[error("只有信任清單裡的發行方位址可以送出或撤銷錨點")]
     NotIssuer,
     #[error("這個位址還沒有 ME ID 紀錄（oracle 尚未寫入）")]
     NoIdentity,

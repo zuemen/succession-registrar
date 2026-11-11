@@ -1,0 +1,179 @@
+{
+  "chain": "local",
+  "chainId": "mechain_2404-1",
+  "steps": [
+    {
+      "step": "fund oracle",
+      "ok": true,
+      "at": "2026-11-11T04:55:13.052Z",
+      "tx": "43E62170887A77F779D16E628D405C70FDD5FD6C9662195ECD5CAD03A0BBB677"
+    },
+    {
+      "step": "fund household",
+      "ok": true,
+      "at": "2026-11-11T04:55:19.106Z",
+      "tx": "98DF4981DFD8D733C45CCFD174C3C1ACD119558FA0F3ECEF938B33E29C9A93AA"
+    },
+    {
+      "step": "fund A",
+      "ok": true,
+      "at": "2026-11-11T04:55:22.160Z",
+      "tx": "1AF3BFD43C700F3873655FC461235C1C972DC8B5A6ECE9BDF69B56AAE39B5A99"
+    },
+    {
+      "step": "fund B",
+      "ok": true,
+      "at": "2026-11-11T04:55:28.193Z",
+      "tx": "732DF6B52562D711616499F1CFCC2840248071EC8F37CA8BA5D8195DDB9581B1"
+    },
+    {
+      "step": "fund W",
+      "ok": true,
+      "at": "2026-11-11T04:55:34.235Z",
+      "tx": "C97B43A644B58B6FEB90969CEE7FB8C96F5F22F4E15450A78DF77088971C779C"
+    },
+    {
+      "step": "store code",
+      "ok": true,
+      "at": "2026-11-11T04:55:38.003Z",
+      "tx": "7B2622A82FABFD81ACC5246AFDC544AEE624A5B5DE78E3F06A75F643F7214C65",
+      "codeId": 1,
+      "sha256": "14cad2de1660b3343792a0f888eb0875f9341a9988afd20fe89cebee7bf5fecd",
+      "bytes": 311495,
+      "gasUsed": "11991078"
+    },
+    {
+      "step": "instantiate",
+      "ok": true,
+      "at": "2026-11-11T04:55:44.057Z",
+      "tx": "8C40AEBAF241B17B539DCC16B3802B333A7605DB5585D5AE1E77EC598FC408F1",
+      "contract": "me14hj2tavq8fpesdwxxcu44rty3hh90vhujrvcmstl4zr3txmfvw9sc0nehr"
+    },
+    {
+      "step": "RecordIdentity A",
+      "ok": true,
+      "at": "2026-11-11T04:55:47.085Z",
+      "tx": "7FE7DE842D7D6C7DCEA2176F1C7D8E2D818D0FD7043979AAE28428395FEDD85F",
+      "gasUsed": "194132"
+    },
+    {
+      "step": "RecordIdentity B",
+      "ok": true,
+      "at": "2026-11-11T04:55:53.129Z",
+      "tx": "B88D400EAF3B3BE212E89E4C58FF0A7CF35B3FCAEFB3C01BC0FABB5A7CF72BB4",
+      "gasUsed": "184344"
+    },
+    {
+      "step": "RecordIdentity W",
+      "ok": true,
+      "at": "2026-11-11T04:55:59.165Z",
+      "tx": "199C460247415CC761225C57FC682C9B5E244A0D399DDC70A898F3FB0FDC0D54",
+      "gasUsed": "184344"
+    },
+    {
+      "step": "RegisterPlan + MsgGrant 同一筆（allow_list=[W]）",
+      "ok": true,
+      "at": "2026-11-11T04:56:02.198Z",
+      "tx": "E36CA35FA9535D28C9785D93227A2FA7D27BE6BC6D20F3170EDC977D9AA019F0",
+      "code": 0
+    },
+    {
+      "step": "AnchorCredential 親屬關係（發行方自己送）",
+      "ok": true,
+      "at": "2026-11-11T04:56:08.235Z",
+      "tx": "53806C21B0C2B576EA798BE9CA1F7A58966CF23F2327A543A9792ED247B5F03D",
+      "gasUsed": "252832"
+    },
+    {
+      "step": "AnchorCredential 由 oracle 代發（應被拒）",
+      "ok": true,
+      "at": "2026-11-11T04:56:08.247Z",
+      "error": "Query failed with (6): rpc error: code = Unknown desc = failed to execute message; message index: 0: 只有發行方或 oracle 可以撤銷: execute wasm contract failed [CosmWasm/wasmd@v0.43.0/x/wasm/keeper/keeper.go:395] With gas wanted: '18446744073709551615' and gas used: '273704' : unknown request"
+    },
+    {
+      "step": "AcceptGift",
+      "ok": true,
+      "at": "2026-11-11T04:56:14.286Z",
+      "tx": "D06A8419E85B8608F6F1BCA7CAAC6E1EB40DB1D1ACDD0CB603C941C17AC89787",
+      "gasUsed": "218278"
+    },
+    {
+      "step": "AnchorCredential 死亡證明",
+      "ok": true,
+      "at": "2026-11-11T04:56:29.345Z",
+      "tx": "701E35B61038811E1595E722AB926B6445640865FE0618EF4E1CC9CB1793CE08",
+      "gasUsed": "240832"
+    },
+    {
+      "step": "Query::Anchor 讀回死亡證明錨點",
+      "ok": true,
+      "at": "2026-11-11T04:56:29.348Z",
+      "claim_code": "pre_new_reserve_law"
+    },
+    {
+      "step": "ClaimDeath",
+      "ok": true,
+      "at": "2026-11-11T04:56:32.367Z",
+      "tx": "0965B12F0CBD047D3495976423CAB875556764A85E0E86A854B9306B92045B6F",
+      "gasUsed": "211212"
+    },
+    {
+      "step": "Attest（門檻 1 → Locked）",
+      "ok": true,
+      "at": "2026-11-11T04:56:38.403Z",
+      "tx": "1D257957914DEA1E8E98DA28980D4BC116E993E2A22542B6DEEE3CA7985A7673",
+      "gasUsed": "210589"
+    },
+    {
+      "step": "Distribute（allow_list 不含 B，應失敗）",
+      "ok": true,
+      "at": "2026-11-11T04:56:50.438Z",
+      "error": "Query failed with (6): rpc error: code = Unknown desc = failed to execute message; message index: 0: dispatch: submessages: cannot send to me1agnm5hwyp95rrvgp9gz0wfkuepg72e6ymfyfum address: unauthorized [cosmossdk.io/errors@v1.0.1/errors.go:155] With gas wanted: '18446744073709551615' and gas used: '271809' : unknown request"
+    },
+    {
+      "step": "失敗後 B 餘額不變",
+      "ok": true,
+      "at": "2026-11-11T04:56:50.439Z",
+      "B": "2910847"
+    },
+    {
+      "step": "MsgGrant 改 allow_list=[B]",
+      "ok": true,
+      "at": "2026-11-11T04:56:53.464Z",
+      "tx": "91A1A52048D23F7477D1BE71D6C593E2C4BB5004385A4CFDF4FA6358D53A2FC6"
+    },
+    {
+      "step": "Distribute（合約以 grantee 送 MsgExec(MsgSend)）",
+      "ok": true,
+      "at": "2026-11-11T04:56:59.530Z",
+      "tx": "28D9BC50919AF4725516C27DC60D837797BC9C0F7764EC14F2365229ADA7B66E",
+      "gasUsed": "231246"
+    },
+    {
+      "step": "分配結果",
+      "ok": true,
+      "at": "2026-11-11T04:56:59.540Z",
+      "B_before": "2910847",
+      "B_after": "3910847",
+      "A_before": "19913494",
+      "A_after": "18913494",
+      "contract_balance": "0"
+    },
+    {
+      "step": "分配交易內的訊息種類",
+      "ok": true,
+      "at": "2026-11-11T04:56:59.542Z",
+      "actions": [
+        "/cosmwasm.wasm.v1.MsgExecuteContract"
+      ]
+    },
+    {
+      "step": "計畫狀態",
+      "ok": true,
+      "at": "2026-11-11T04:56:59.545Z",
+      "status": "distributed"
+    }
+  ],
+  "codeId": 1,
+  "contract": "me14hj2tavq8fpesdwxxcu44rty3hh90vhujrvcmstl4zr3txmfvw9sc0nehr"
+}
