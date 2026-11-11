@@ -19,3 +19,8 @@ jobs:
           node-version: 24
       - name: 清點引擎測試
         run: cd engine && node --test
+      - uses: foundry-rs/foundry-toolchain@v1
+      - name: 繼承過戶模組合約測試（含不變量）
+        run: cd contracts/succession-evm && FOUNDRY_OFFLINE=false forge test
+      - name: 前端建置
+        run: cd web && npm ci && npm run build
