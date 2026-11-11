@@ -53,25 +53,49 @@ contract SuccessionModuleTest is Base {
         // child2 升到 KYC 2 級
         vm.prank(oracle);
         reg.setClaim(child2, 1, 2);
-        vm.prank(apA);
-        mod.releaseEscrow(id, c2Did, child2);
+        vm.prank(child2); // 繼承人自己的錢包領回
+        mod.claimEscrow(id);
         assertEq(tokA.balanceOf(child2), 3333);
         assertEq(mod.heldFor(address(tokA)), 0);
         assertEq(tokA.balanceOf(address(mod)), 0);
     }
 
-    function test_releaseEscrow_rejectsWrongWallet() public {
+    function test_claimEscrow_onlyHeirWallet_andOnlyWhenQualified() public {
         _anchorAll(true, true);
         uint256 id = _open(tokA, opA);
         _plan(id, opA, TAX_VC, PART_VC);
         vm.prank(apA);
         mod.execute(id);
-        vm.prank(apA);
+        vm.prank(spouse); // 別人的錢包領不到 child2 的份額（spouse 名下沒有託管）
+        vm.expectRevert(SuccessionModule.NothingEscrowed.selector);
+        mod.claimEscrow(id);
+        vm.prank(child2); // 還沒合格
         vm.expectRevert(SuccessionModule.NotEligible.selector);
-        mod.releaseEscrow(id, c2Did, spouse); // 錢包不是同一個 ME ID
+        mod.claimEscrow(id);
+        vm.prank(apA); // 股務代理不能替人領
+        vm.expectRevert(SuccessionModule.NothingEscrowed.selector);
+        mod.claimEscrow(id);
+    }
+
+    function test_walletsBoundByPartition() public {
+        _anchorAll(true, true);
+        uint256 id = _open(tokA, opA);
+        address[] memory w = new address[](3);
+        w[0] = child1; // 經辦把配偶的受領錢包換成別人
+        w[1] = child1;
+        w[2] = child2;
+        vm.prank(opA);
+        vm.expectRevert(abi.encodeWithSelector(SuccessionModule.ContentMismatch.selector, uint8(4)));
+        mod.submitPlan(id, HEIR_VC, TAX_VC, PART_VC, heirs, bps, w);
+    }
+
+    function test_closurePeriod_onlyIssuer() public {
+        vm.prank(opA);
+        vm.expectRevert(SuccessionModule.NotIssuerOwner.selector);
+        mod.setClosurePeriod(address(tokA), uint64(block.timestamp), uint64(block.timestamp + 1 days));
         vm.prank(apA);
-        vm.expectRevert(SuccessionModule.NotEligible.selector);
-        mod.releaseEscrow(id, c2Did, child2); // 還沒合格
+        vm.expectRevert(SuccessionModule.NotIssuerOwner.selector);
+        mod.setClosurePeriod(address(tokA), uint64(block.timestamp), uint64(block.timestamp + 1 days));
     }
 
     // ---------- §1151 公同共有：沒有分配書 → 共有託管，之後補分配書再分 ----------
@@ -136,7 +160,7 @@ contract SuccessionModuleTest is Base {
 
     function test_closurePeriod_acceptsButBlocksTransfer() public {
         _anchorAll(true, true);
-        vm.prank(opA);
+        vm.prank(issuerA); // 發行公司設定（§41 主體是公司）
         mod.setClosurePeriod(address(tokA), uint64(block.timestamp), uint64(block.timestamp + 60 days));
         uint256 id = _open(tokA, opA); // 停止過戶期間仍可受理
         _plan(id, opA, TAX_VC, PART_VC);
@@ -249,17 +273,15 @@ contract SuccessionModuleTest is Base {
     }
 
     function test_walletMustMatchHeirDid() public {
+        // 同意書綁定的錢包，若身分註冊表對不到同一個 ME ID（例如事後被改綁），撥轉時改進託管
         _anchorAll(true, true);
         uint256 id = _open(tokA, opA);
-        address[] memory w = new address[](3);
-        w[0] = child1; // 把配偶份額指到別人的錢包
-        w[1] = child1;
-        w[2] = child2;
-        vm.prank(opA);
-        mod.submitPlan(id, HEIR_VC, TAX_VC, PART_VC, heirs, bps, w);
+        _plan(id, opA, TAX_VC, PART_VC);
+        vm.prank(oracle);
+        reg.registerIdentity(spouse, keccak256("did:me:someone-else"), 158);
         vm.prank(apA);
         mod.execute(id);
-        assertEq(tokA.balanceOf(child1), 100 + 3333, unicode"冒名的份額不撥");
+        assertEq(tokA.balanceOf(spouse), 0, unicode"對不到 ME ID 的錢包不撥");
         assertEq(mod.escrowed(id, sDid), 3334);
     }
 

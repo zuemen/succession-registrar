@@ -2,7 +2,7 @@ import { useState } from "react";
 import { PEOPLE, TOKEN_NAME, readBalance, short, type DemoCase, type Step } from "./App";
 
 const LAMPS = [
-  { key: "死亡證明", why: "股務準則第 24 條", issuer: "模擬戶政" },
+  { key: "死亡證明", why: "股務準則第 24 條第 2 項第 2 款（戶口名簿詳細記事）", issuer: "模擬戶政" },
   { key: "繼承系統表", why: "股務準則第 24 條第 2 項第 1 款", issuer: "模擬戶政" },
   { key: "遺產稅完稅／免稅證明", why: "遺產及贈與稅法第 8、41、42 條", issuer: "模擬國稅局" },
   { key: "股份分配同意書", why: "股務準則第 24 條第 2 項第 4 款", issuer: "模擬公證人" },
@@ -55,12 +55,12 @@ export function Registrar({ d }: { d: DemoCase }) {
           </li>
         ))}
       </ol>
-      <p className="hint">按每一步看這一步在測試網上的實測結果（重播紀錄，不會重送交易）。</p>
+      <p className="hint">按每一步看這一步在測試網上的實測結果（重播紀錄，不會重送交易）。「被擋下」是用模擬呼叫驗證合約會拒絕，沒有送出交易。</p>
 
       {stage >= 0 && (
         <article>
           <h2>1. 受理：凍結被繼承人地址</h2>
-          <p>經辦驗死亡證明錨點後受理，被繼承人的持股地址立即凍結，不能再自行轉讓。停止過戶期間也可以受理。</p>
+          <p>經辦驗死亡證明錨點後受理，被繼承人的持股地址立即凍結，不能再自行轉讓。停止過戶期間也可以受理（本作品的設計）。</p>
           <TxLine s={find(/受理/)} />
           {which === "A" && <TxLine s={find(/重複申請/)} label="同一位被繼承人再送一次" />}
           <p>被繼承人地址 {short(d.addresses.deceased)}：{d.balances[tokKey].frozenDeceased ? "已凍結" : "未凍結"}</p>
@@ -117,17 +117,18 @@ export function Registrar({ d }: { d: DemoCase }) {
       {stage >= 3 && (
         <article>
           <h2>4. 覆核核准</h2>
-          <p>經辦不能自己核准（四眼原則）；停止過戶期間不能撥轉。</p>
+          <p>經辦不能自己核准（四眼原則）；停止過戶期間由發行公司設定，期間內不能撥轉、股務代理也不能自己解除。</p>
           {which === "A" && <TxLine s={find(/經辦不能/)} label="經辦按核准" />}
           {which === "B" && (
             <>
-              <TxLine s={find(/設停止過戶/)} />
+              <TxLine s={find(/設停止過戶/)} label="乙公司（發行公司）先設定停止過戶期間" />
               <TxLine s={find(/停止過戶期間撥轉被擋/)} label="停止過戶期間按核准" />
-              <TxLine s={find(/期間結束/)} />
+              <TxLine s={find(/不能自己設/)} label="股務代理想自己解除停止過戶期間" />
             </>
           )}
-          <TxLine s={find(/撥轉成功|覆核撥轉/)} label="覆核核准" />
-          {which === "A" && <TxLine s={find(/託管撥付/)} label="次子取得資格後，託管撥付" />}
+          <TxLine s={find(/撥轉成功|覆核撥轉/)} label={which === "B" ? "期間自然結束後，覆核核准" : "覆核核准"} />
+          {which === "A" && <TxLine s={find(/替繼承人領/)} label="股務代理想替次子領託管" />}
+          {which === "A" && <TxLine s={find(/自己領回/)} label="次子取得資格後，用自己的錢包領回託管份額" />}
 
           <h3>股東名簿（目前）</h3>
           <table>
@@ -160,7 +161,7 @@ function TxLine({ s, label }: { s?: Step; label?: string }) {
   const blocked = s.simulated;
   return (
     <p className="tx">
-      <span className={blocked ? "warn" : "sure"}>{blocked ? "被擋下" : "已上鏈"}</span>　{label ?? s.step.replace(/^[AB] /, "")}
+      <span className={blocked ? "warn" : "sure"}>{blocked ? "被擋下（模擬呼叫，未上鏈）" : "已上鏈"}</span>　{label ?? s.step.replace(/^[AB] /, "")}
       {blocked && s.reverted && <small>　合約回覆：{s.reverted}</small>}
       {s.tx && <small>　交易 <code title={s.tx}>{short(s.tx)}</code></small>}
     </p>

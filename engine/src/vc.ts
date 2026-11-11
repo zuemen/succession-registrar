@@ -28,8 +28,8 @@ export const REQUIRED: Record<Kind, string[]> = {
   Kinship: ["relation", "relativeOfDid"],
   Role: ["role", "forGranterDid"],
   Heirship: ["heirs"], // 法定繼承人 ME ID 清單（順序即鏈上順序）
-  TaxClearance: ["certType"], // cleared 繳清｜exempt 免稅｜consent 同意移轉（遺贈稅法 §41）
-  Partition: ["heirs", "bps"], // 全體繼承人同意的分配比例（萬分比，加總 10000）
+  TaxClearance: ["certType"], // cleared 繳清｜exempt 免稅｜excluded 不計入遺產總額｜consent 同意移轉（遺贈稅法 §41）
+  Partition: ["heirs", "bps", "wallets"], // 全體繼承人同意的分配比例（萬分比，加總 10000）與受領錢包
 };
 
 export type Issuer = { did: string; name: string; privateKey: KeyObject; publicJwk: JsonWebKey };

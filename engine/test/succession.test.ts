@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { issue, present, makeMockIssuer, memoryStatusList, verifyPresentation, toAnchor } from "../src/vc.ts";
 import {
   abiEncodeBytes32Array,
-  abiEncodeBytes32AndUint16,
+  abiEncodePartition,
   checkPackage,
   didRef,
   heirshipClaimHash,
@@ -25,6 +25,7 @@ const trusted = [
 const D = "did:me:2611110746176";
 const HEIRS = ["did:me:spouse", "did:me:child1", "did:me:child2"];
 const BPSX = [3334, 3333, 3333];
+const WALLETS = ["0x3AE4B3B259C4A35Cc15aFfD795a14502d8732d75", "0x07eCfd9F7115EA0C29D53C2d8AcF0bf68D149731", "0xcD1bD47b107455504e8f39B84107236c9aC50C6B"];
 
 const pkg = (opts: { tax?: boolean; partition?: boolean; partHeirs?: string[] } = {}) => ({
   Death: present(issue(household, { kind: "Death", subjectDid: D, visible: { deathAfterNewReserveLaw: false }, hidden: { deathDate: "2026-10-03" }, statusIdx: 1 }), []),
@@ -32,7 +33,7 @@ const pkg = (opts: { tax?: boolean; partition?: boolean; partHeirs?: string[] } 
   ...(opts.tax === false ? {} : { TaxClearance: present(issue(tax, { kind: "TaxClearance", subjectDid: D, visible: { certType: "cleared" }, hidden: { caseNo: "模擬-001" }, statusIdx: 3 }), []) }),
   ...(opts.partition === false
     ? {}
-    : { Partition: present(issue(notary, { kind: "Partition", subjectDid: D, visible: { heirs: opts.partHeirs ?? HEIRS, bps: BPSX }, hidden: {}, statusIdx: 4 }), []) }),
+    : { Partition: present(issue(notary, { kind: "Partition", subjectDid: D, visible: { heirs: opts.partHeirs ?? HEIRS, bps: BPSX, wallets: WALLETS }, hidden: {}, statusIdx: 4 }), []) }),
 });
 
 test("abi.encode(bytes32[]) 與 Solidity 相同版型", () => {
@@ -41,14 +42,16 @@ test("abi.encode(bytes32[]) 與 Solidity 相同版型", () => {
   assert.equal(enc, "20".padStart(64, "0") + "1".padStart(64, "0") + "11".repeat(32));
 });
 
-test("abi.encode(bytes32[], uint16[]) 版型：兩個 offset、兩段陣列", () => {
-  const enc = abiEncodeBytes32AndUint16(["0x" + "aa".repeat(32)], [10000]).toString("hex");
+test("abi.encode(bytes32[], uint16[], address[]) 版型：三個 offset、三段陣列", () => {
+  const enc = abiEncodePartition(["0x" + "aa".repeat(32)], [10000], [WALLETS[0]]).toString("hex");
   const words = enc.match(/.{64}/g)!;
-  assert.equal(BigInt("0x" + words[0]), 64n);
-  assert.equal(BigInt("0x" + words[1]), 128n);
-  assert.equal(BigInt("0x" + words[2]), 1n);
-  assert.equal(BigInt("0x" + words[4]), 1n);
-  assert.equal(BigInt("0x" + words[5]), 10000n);
+  assert.equal(BigInt("0x" + words[0]), 96n);
+  assert.equal(BigInt("0x" + words[1]), 160n);
+  assert.equal(BigInt("0x" + words[2]), 224n);
+  assert.equal(BigInt("0x" + words[3]), 1n);
+  assert.equal(BigInt("0x" + words[5]), 1n);
+  assert.equal(BigInt("0x" + words[6]), 10000n);
+  assert.equal(BigInt("0x" + words[8]), BigInt(WALLETS[0]));
 });
 
 test("didRef 是 ME ID 字串的 sha256", () => {
@@ -65,7 +68,7 @@ test("整包憑證：四燈全綠、依分配書過戶，錨點內容綁定清�
   const a = toEvmAnchor(v);
   assert.equal(a.kind, 4);
   assert.equal(a.subject, didRef(D));
-  assert.equal(a.claimHash, partitionClaimHash(HEIRS, BPSX));
+  assert.equal(a.claimHash, partitionClaimHash(HEIRS, BPSX, WALLETS));
   const h = toEvmAnchor(await verifyPresentation(pkg().Heirship, { trusted, status: st.check, expectSubjectDid: D }));
   assert.equal(h.claimHash, heirshipClaimHash(HEIRS));
 });

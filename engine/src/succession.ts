@@ -29,22 +29,25 @@ export function abiEncodeBytes32Array(xs: string[]): Buffer {
   return Buffer.from(word(32) + word(xs.length) + xs.map(word).join(""), "hex");
 }
 
-/** abi.encode(bytes32[], uint16[]) */
-export function abiEncodeBytes32AndUint16(xs: string[], ys: number[]): Buffer {
+/** abi.encode(bytes32[], uint16[], address[]) */
+export function abiEncodePartition(xs: string[], ys: number[], ws: string[]): Buffer {
   const a = word(xs.length) + xs.map(word).join("");
   const b = word(ys.length) + ys.map((y) => word(y)).join("");
-  const offA = 64;
+  const c = word(ws.length) + ws.map((w) => word(w.toLowerCase())).join("");
+  const offA = 96;
   const offB = offA + a.length / 2;
-  return Buffer.from(word(offA) + word(offB) + a + b, "hex");
+  const offC = offB + b.length / 2;
+  return Buffer.from(word(offA) + word(offB) + word(offC) + a + b + c, "hex");
 }
 
 /** 繼承系統表的內容綁定：sha256(abi.encode(heirDidRefs)) */
 export const heirshipClaimHash = (heirDids: string[]) => "0x" + sha256hex(abiEncodeBytes32Array(heirDids.map(didRef)));
 
-/** 分配同意書的內容綁定：sha256(abi.encode(heirDidRefs, bps)) */
-export function partitionClaimHash(heirDids: string[], bps: number[]) {
+/** 分配同意書的內容綁定：sha256(abi.encode(heirDidRefs, bps, wallets))；受領錢包也由全體繼承人同意（審查 v3 P1-2） */
+export function partitionClaimHash(heirDids: string[], bps: number[], wallets: string[]) {
   checkBps(bps, heirDids.length);
-  return "0x" + sha256hex(abiEncodeBytes32AndUint16(heirDids.map(didRef), bps));
+  if (wallets.length !== heirDids.length || wallets.some((w) => !/^0x[0-9a-fA-F]{40}$/.test(w))) throw new Error("受領錢包格式錯誤或數量不符");
+  return "0x" + sha256hex(abiEncodePartition(heirDids.map(didRef), bps, wallets));
 }
 
 export function checkBps(bps: number[], n: number) {
@@ -63,9 +66,9 @@ export function toEvmAnchor(r: VerifyResult): EvmAnchor {
   const c = r.claims;
   let claimHash = "0x" + "0".repeat(64);
   if (r.kind === "Heirship") claimHash = heirshipClaimHash(asStrings(c.heirs));
-  if (r.kind === "Partition") claimHash = partitionClaimHash(asStrings(c.heirs), asNumbers(c.bps));
+  if (r.kind === "Partition") claimHash = partitionClaimHash(asStrings(c.heirs), asNumbers(c.bps), c.wallets as string[]);
   if (r.kind === "TaxClearance") {
-    if (!["cleared", "exempt", "consent"].includes(String(c.certType))) throw new Error("完稅證明種類只能是 cleared／exempt／consent");
+    if (!["cleared", "exempt", "excluded", "consent"].includes(String(c.certType))) throw new Error("完稅證明種類只能是 cleared／exempt／excluded／consent");
     claimHash = "0x" + sha256hex(`tax:${c.certType}`);
   }
   return { vcHash: "0x" + r.vcHash!, kind, subject: didRef(r.subjectDid!), claimHash };
@@ -97,6 +100,7 @@ export type PackageCheck = {
   lamps: Array<{ kind: Kind; label: string; lamp: Lamp; reason: string }>;
   heirs?: string[];
   bps?: number[];
+  wallets?: string[];
   canExecute: boolean;
   route: "依分配書過戶" | "共有託管（未分割）" | "不能撥轉";
   blockers: string[];
@@ -136,6 +140,7 @@ export async function checkPackage(
   const blockers: string[] = [];
   let heirs: string[] | undefined;
   let bps: number[] | undefined;
+  let wallets: string[] | undefined;
   if (!res.Death?.ok) blockers.push("沒有有效的死亡證明：不能受理");
   if (res.Heirship?.ok) heirs = asStrings(res.Heirship.claims!.heirs);
   else blockers.push("沒有有效的繼承系統表：不能送件");
@@ -143,11 +148,12 @@ export async function checkPackage(
   if (res.Partition?.ok) {
     const ph = asStrings(res.Partition.claims!.heirs);
     bps = asNumbers(res.Partition.claims!.bps);
+    wallets = res.Partition.claims!.wallets as string[];
     if (!heirs || ph.join("|") !== heirs.join("|")) blockers.push("分配同意書的繼承人和繼承系統表不一致");
   }
   const canExecute = blockers.length === 0;
   const route = !canExecute ? "不能撥轉" : res.Partition?.ok ? "依分配書過戶" : "共有託管（未分割）";
-  return { lamps, heirs, bps, canExecute, route, blockers };
+  return { lamps, heirs, bps, wallets, canExecute, route, blockers };
 }
 
 // ---------------- 過戶預覽（和合約同一套進位） ----------------

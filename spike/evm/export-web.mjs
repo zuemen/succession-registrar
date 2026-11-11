@@ -22,10 +22,11 @@ export function exportWeb(outFile = resolve(here, "out-testnet-evm.json")) {
     balances: o.balances,
     escrowLeft: o.escrowLeft,
     preview: o.preview,
+    closureB: o.closureB,
     lamps: o.steps.find((s) => s.step === "offchain checkPackage")?.lamps ?? [],
     timeline: {
-      A: pick(/^(A |anchor |股務代理不能)|託管撥付|child2=2/),
-      B: pick(/^B /),
+      A: pick(/^(A |anchor |股務代理不能代發)|託管|child2=2/),
+      B: pick(/^B |乙公司設停止|股務代理不能自己設/),
     },
     eventCount: o.events?.length ?? 0,
     registerChanges: (o.events ?? []).filter((e) => e.event === "RegisterChanged").map((e) => ({ tx: e.tx, ...e.args })),

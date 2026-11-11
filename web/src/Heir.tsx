@@ -2,10 +2,10 @@ import { useState } from "react";
 import { TOKEN_NAME, short, type DemoCase } from "./App";
 
 const CREDS = [
-  { name: "死亡證明", issuer: "模擬戶政", shows: "被繼承人 ME ID、是否在新特留分法施行後", hides: "死亡日期" },
+  { name: "死亡證明", issuer: "模擬戶政", shows: "被繼承人 ME ID", hides: "死亡日期" },
   { name: "繼承系統表", issuer: "模擬戶政", shows: "法定繼承人 ME ID 清單", hides: "姓名" },
   { name: "遺產稅完稅證明", issuer: "模擬國稅局", shows: "繳清", hides: "案號、稅額" },
-  { name: "股份分配同意書", issuer: "模擬公證人", shows: "全體繼承人與比例（各 1/3）", hides: "—" },
+  { name: "股份分配同意書", issuer: "模擬公證人", shows: "全體繼承人、比例（各 1/3）與各自的受領錢包", hides: "—" },
 ];
 
 export function Heir({ d }: { d: DemoCase }) {
@@ -17,7 +17,7 @@ export function Heir({ d }: { d: DemoCase }) {
     return [
       { label: "受理（凍結）", ok: has(/受理/) },
       { label: "送件（憑證通過）", ok: has(/送件|補件/) },
-      { label: k === "A" ? "完稅閘門（先擋、補件後通過）" : "停止過戶期間（先擋、期間結束後通過）", ok: k === "A" ? blocked(/未完稅/) && has(/補件/) : blocked(/停止過戶期間撥轉/) && has(/期間結束/) },
+      { label: k === "A" ? "完稅閘門（先擋、補件後通過）" : "停止過戶期間（期間內受理、到期後才過戶）", ok: k === "A" ? blocked(/未完稅/) && has(/補件/) : blocked(/停止過戶期間撥轉/) && has(/期間結束/) },
       { label: "過戶完成", ok: has(/撥轉/) },
     ];
   };
@@ -28,7 +28,7 @@ export function Heir({ d }: { d: DemoCase }) {
     <section>
       <article>
         <h2>一次出示憑證</h2>
-        <p>你只出示一次。每家股務代理各自在鏈上驗證，不用每家交一套紙本與印鑑證明。</p>
+        <p>你只出示一次憑證包。每家股務代理各自在鏈上驗證，不用每家交一套紙本與印鑑證明。（示範：憑證由模擬機構發行，這裡用按鈕代替手機皮夾。）</p>
         <table>
           <thead>
             <tr><th>憑證</th><th>發行</th><th>出示的內容</th><th>不出示</th></tr>
@@ -75,7 +75,7 @@ export function Heir({ d }: { d: DemoCase }) {
                 <tr key={i}>
                   <td>{r.token.toLowerCase() === d.contracts.tokenA.toLowerCase() ? "甲" : "乙"}</td>
                   <td className="num">{Number(r.amount).toLocaleString()}</td>
-                  <td>{["", "過戶給繼承人", "轉入共有託管", "不合格，轉入託管", "託管撥付"][r.reason]}{r.to.toLowerCase() !== d.contracts.module.toLowerCase() ? `（${short(r.to)}）` : ""}</td>
+                  <td>{["", "過戶給繼承人", "轉入共有託管", "不合格，轉入託管", "繼承人領回託管"][r.reason]}{r.to.toLowerCase() !== d.contracts.module.toLowerCase() ? `（${short(r.to)}）` : ""}</td>
                   <td><code title={r.tx}>{short(r.tx)}</code></td>
                 </tr>
               ))}

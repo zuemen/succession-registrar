@@ -52,7 +52,17 @@ async function deploy(role, name, args, key) {
 
 async function send(role, contract, fn, args, name = `${role}.${fn}`) {
   if (done(name)) return done(name);
-  const hash = await wal(role).writeContract({ address: out.contracts[contract], abi: ABI[contractType(contract)], functionName: fn, args });
+  let hash;
+  for (let i = 0; ; i++) {
+    try {
+      hash = await wal(role).writeContract({ address: out.contracts[contract], abi: ABI[contractType(contract)], functionName: fn, args });
+      break;
+    } catch (e) {
+      // 測試網節點偶爾回舊的 nonce（invalid nonce / sequence），等幾秒重試，最多 3 次
+      if (i >= 3 || !/invalid nonce|sequence/i.test(String(e?.details ?? e?.message))) throw e;
+      await new Promise((r) => setTimeout(r, 4000));
+    }
+  }
   const r = await pub.waitForTransactionReceipt({ hash });
   log(name, r.status === "success", { tx: hash, gasUsed: r.gasUsed, block: r.blockNumber });
   if (r.status !== "success") throw new Error(`交易失敗 ${name}`);
@@ -87,7 +97,7 @@ const fmtMec = (w) => `${Number(w) / 1e16} MEC`;
   const bal = await pub.getBalance({ address: A.deployer });
   console.log("EVM deployer", A.deployer, "餘額", fmtMec(bal));
   if (bal < MEC && process.env.LOCAL_ANVIL) {
-    await pub.request({ method: "anvil_setBalance", params: [A.deployer, "0x56BC75E2D63100000"] }); // 本機演練用，不算證據
+    for (const a of Object.values(A)) await pub.request({ method: "anvil_setBalance", params: [a, "0x56BC75E2D63100000"] }); // 本機演練用（anvil gas 價較高），不算證據
   } else if (bal < MEC) {
     const W = await loadWallets("me");
     const cli = await SigningStargateClient.connectWithSigner(COSMOS_RPC, W.deployer.wallet, { gasPrice: GasPrice.fromString("0.1umec") });
@@ -96,7 +106,7 @@ const fmtMec = (w) => `${Number(w) / 1e16} MEC`;
     log("fund evm deployer (cosmos bank send 2 MEC)", r.code === 0, { tx: r.transactionHash, from: W.deployer.address, to });
     for (let i = 0; i < 20 && (await pub.getBalance({ address: A.deployer })) < MEC; i++) await new Promise((s) => setTimeout(s, 1500));
   }
-  for (const r of ["oracle", "household", "taxOffice", "notary", "issuerA", "issuerB", "opA", "apA", "opB", "apB"]) {
+  for (const r of ["idAgent", "child2", "oracle", "household", "taxOffice", "notary", "issuerA", "issuerB", "opA", "apA", "opB", "apB"]) {
     if ((await pub.getBalance({ address: A[r] })) < MEC / 20n) {
       const hash = await wal("deployer").sendTransaction({ to: A[r], value: MEC / 10n }); // 每個角色 0.1 MEC
       await pub.waitForTransactionReceipt({ hash });
@@ -114,11 +124,12 @@ const tokenA = await deploy("issuerA", "SecurityToken", ["示範甲公司普通�
 const compB = await deploy("issuerB", "Compliance", [registry, true], "compB");
 const tokenB = await deploy("issuerB", "SecurityToken", ["示範乙公司特別股（測試，限專業投資人）", "DEMO-B", registry, compB], "tokenB");
 
-// ---------- 2. 信任清單、身分（oracle 寫入 ME ID KYC 等級作為聲明；demo 角色的等級為模擬值） ----------
+// ---------- 2. 信任清單、身分：身分登記（idAgent）與 KYC 等級聲明（oracle）拆成兩把鑰（審查 v3 P1-2）。
+// 示範角色的 ME ID 與等級是模擬值，oracle 直接寫入；正式版由 oracle 讀 ME 鏈上 didInfo 後寫入。 ----------
 await send("deployer", "anchors", "setIssuer", [A.household, (1n << 1n) | (1n << 2n)], "anchors.setIssuer household");
 await send("deployer", "anchors", "setIssuer", [A.taxOffice, 1n << 3n], "anchors.setIssuer taxOffice");
 await send("deployer", "anchors", "setIssuer", [A.notary, 1n << 4n], "anchors.setIssuer notary");
-await send("deployer", "registry", "setAgent", [A.oracle, true], "registry.setAgent oracle");
+await send("deployer", "registry", "setAgent", [A.idAgent, true], "registry.setAgent idAgent");
 await send("deployer", "registry", "setTrustedIssuer", [1n, A.oracle, true], "registry.trust oracle topic1");
 await send("deployer", "registry", "setTrustedIssuer", [2n, A.oracle, true], "registry.trust oracle topic2");
 
@@ -135,7 +146,7 @@ const people = [
   ["escrow", module_, 2, 1],
 ];
 for (const [who, w, lvl, pro] of people) {
-  await send("oracle", "registry", "registerIdentity", [w, didRef(out.dids[who]), 158], `oracle.registerIdentity ${who}`);
+  await send("idAgent", "registry", "registerIdentity", [w, didRef(out.dids[who]), 158], `idAgent.registerIdentity ${who}`);
   await send("oracle", "registry", "setClaim", [w, 1n, BigInt(lvl)], `oracle.kycLevel ${who}=${lvl}`);
   await send("oracle", "registry", "setClaim", [w, 2n, BigInt(pro)], `oracle.professional ${who}=${pro}`);
 }
@@ -146,6 +157,7 @@ for (const [iss, comp, tok, op, ap, amt] of [["issuerA", "compA", "tokenA", "opA
   await send(iss, tok, "addAgent", [A[iss]], `${iss}.addAgent self`);
   await send(iss, tok, "addAgent", [module_], `${iss}.addAgent module`);
   await send(iss, tok, "mint", [A.deceased, amt], `${iss}.mint deceased ${amt}`);
+  await send(iss, tok, "removeAgent", [A[iss]], `${iss}.removeAgent self（只留模組當 agent，發行公司不能繞過閘門）`);
   await send(iss, "module", "appointRegistrar", [out.contracts[tok], A[op], A[ap]], `${iss}.appointRegistrar`);
 }
 
@@ -164,7 +176,7 @@ const pkg = {
   Death: present(issue(issuers.household, { kind: "Death", subjectDid: D, visible: { deathAfterNewReserveLaw: false }, hidden: { deathDate: "（模擬）" }, statusIdx: 1 }), []),
   Heirship: present(issue(issuers.household, { kind: "Heirship", subjectDid: D, visible: { heirs: HEIRS }, hidden: { names: ["（模擬）"] }, statusIdx: 2 }), []),
   TaxClearance: present(issue(issuers.tax, { kind: "TaxClearance", subjectDid: D, visible: { certType: "cleared" }, hidden: { caseNo: "（模擬）" }, statusIdx: 3 }), []),
-  Partition: present(issue(issuers.notary, { kind: "Partition", subjectDid: D, visible: { heirs: HEIRS, bps: BPSX }, hidden: {}, statusIdx: 4 }), []),
+  Partition: present(issue(issuers.notary, { kind: "Partition", subjectDid: D, visible: { heirs: HEIRS, bps: BPSX, wallets: [A.spouse, A.child1, A.child2] }, hidden: {}, statusIdx: 4 }), []),
 };
 const check = await checkPackage(pkg, { trusted, status: st.check, deceasedDid: D });
 log("offchain checkPackage", check.canExecute, { lamps: check.lamps.map((l) => `${l.label}:${l.lamp}`), route: check.route });
@@ -199,20 +211,32 @@ await expectRevert("opA", "module", "execute", [caseA], "A 經辦不能自己撥
 await send("apA", "module", "execute", [caseA], "A 覆核撥轉（依分配書過戶，不合格者進託管）");
 
 // ---------- 6. 乙公司（股務代理 B，限專業投資人）：同一包憑證、停止過戶期間只受理不撥轉 ----------
-await send("opB", "module", "openCase", [tokenB, A.deceased, VC.Death], "B 受理（同一張死亡證明）");
+// 發行公司乙先設定停止過戶期間（§41 的主體是公司；設定後不能清除，期間到了自然結束）
+if (!done("乙公司設停止過戶期間（股務準則 §41）")) {
+  const blk = await pub.getBlock();
+  out.closureB = { start: (blk.timestamp - 10n).toString(), end: (blk.timestamp + 240n).toString() };
+  await send("issuerB", "module", "setClosurePeriod", [tokenB, BigInt(out.closureB.start), BigInt(out.closureB.end)], "乙公司設停止過戶期間（股務準則 §41）");
+}
+await send("opB", "module", "openCase", [tokenB, A.deceased, VC.Death], "B 停止過戶期間內受理（同一張死亡證明）");
 const caseB = await caseIdOf("tokenB");
 await send("opB", "module", "submitPlan", [caseB, VC.Heirship, VC.TaxClearance, VC.Partition, heirRefs, BPSX, wallets], "B 送件（同一包憑證）");
-if (!done("B 撥轉成功")) {
-  const blk = await pub.getBlock();
-  await send("opB", "module", "setClosurePeriod", [tokenB, blk.timestamp - 10n, blk.timestamp + 3600n], "B 設停止過戶期間（股務準則 §41）");
+if (!done("B 期間結束後撥轉成功")) {
   await expectRevert("apB", "module", "execute", [caseB], "B 停止過戶期間撥轉被擋", "InClosurePeriod");
-  await send("opB", "module", "clearClosurePeriods", [tokenB], "B 停止過戶期間結束（清除）");
-  await send("apB", "module", "execute", [caseB], "B 撥轉成功");
+  await expectRevert("opB", "module", "setClosurePeriod", [tokenB, 0n, 1n], "股務代理不能自己設或解除停止過戶期間", "NotIssuerOwner");
+  for (;;) {
+    const blk = await pub.getBlock();
+    if (blk.timestamp >= BigInt(out.closureB.end)) break;
+    if (process.env.LOCAL_ANVIL) { await pub.request({ method: "evm_increaseTime", params: [300] }); await pub.request({ method: "evm_mine", params: [] }); continue; }
+    console.log("等停止過戶期間結束，剩", (BigInt(out.closureB.end) - blk.timestamp).toString(), "秒");
+    await new Promise((r) => setTimeout(r, 15000));
+  }
+  await send("apB", "module", "execute", [caseB], "B 期間結束後撥轉成功");
 }
 
-// ---------- 7. 託管撥付：child2 取得 KYC 2 級後，A 檔託管份額撥給他 ----------
+// ---------- 7. 託管領回：child2 取得 KYC 2 級後，用自己的錢包領回 A 檔託管份額 ----------
+await expectRevert("apA", "module", "claimEscrow", [caseA], "股務代理不能替繼承人領託管", "NothingEscrowed");
 await send("oracle", "registry", "setClaim", [A.child2, 1n, 2n], "oracle.kycLevel child2=2（取得資格）");
-await send("apA", "module", "releaseEscrow", [caseA, didRef(HEIRS[2]), A.child2], "A 託管撥付給 child2");
+await send("child2", "module", "claimEscrow", [caseA], "A 次子自己領回託管份額");
 
 // ---------- 8. 讀回鏈上狀態，寫前端資料 ----------
 const bal = async (tok, w) => await pub.readContract({ address: out.contracts[tok], abi: ABI.SecurityToken, functionName: "balanceOf", args: [w] });

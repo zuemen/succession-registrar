@@ -7,7 +7,7 @@ pragma solidity 0.8.24;
 ///      為什麼在 EVM 另做錨點、不沿用 CosmWasm 錨點：過戶模組要在同一筆交易裡同步讀錨點，
 ///      ME 測試網 EVM 參數 extra_eips 為空，本次沒有找到 EVM 合約呼叫 CosmWasm 合約的預編譯（推論，未見文件）。
 contract CredentialAnchor {
-    /// 1 死亡證明｜2 繼承系統表（法定繼承人清單）｜3 遺產稅完稅、免稅或同意移轉證明｜4 股份分配同意書（全體繼承人）｜5 法院裁判書
+    /// 1 死亡證明（對應股務準則 §24②(二) 戶口名簿詳細記事的死亡事實）｜2 繼承系統表（法定繼承人清單）｜3 遺產稅繳清、免稅、不計入遺產總額或同意移轉證明（遺贈稅法 §41）｜4 股份分配同意書（全體繼承人）｜5 法院裁判書
     uint8 public constant DEATH = 1;
     uint8 public constant HEIRSHIP = 2;
     uint8 public constant TAX_CLEARANCE = 3;
@@ -18,7 +18,7 @@ contract CredentialAnchor {
         uint8 kind;
         address issuer;
         bytes32 subject; // 被繼承人 ME ID 的雜湊
-        bytes32 claimHash; // 內容綁定：繼承系統表＝sha256(abi.encode(繼承人清單))；分配同意書＝sha256(abi.encode(清單, 比例))
+        bytes32 claimHash; // 內容綁定：繼承系統表＝sha256(abi.encode(繼承人清單))；分配同意書＝sha256(abi.encode(清單, 比例, 受領錢包))
         uint64 anchoredAt;
         bool revoked;
     }

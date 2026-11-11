@@ -78,8 +78,24 @@ contract Handler is Test {
         taxValid = false;
     }
 
+    address issuer;
+    address stranger;
+
+    function setActors(address issuer_, address stranger_) external {
+        issuer = issuer_;
+        stranger = stranger_;
+    }
+
+    /// 有人直接把股份轉進模組地址（不經案件）：模組帳目不能因此被弄亂
+    function strayTransfer(uint8 amt) external {
+        uint256 bal = tok.balanceOf(stranger);
+        if (bal == 0) return;
+        vm.prank(stranger);
+        try tok.transfer(address(mod), bound(amt, 1, bal)) {} catch {}
+    }
+
     function closure(uint32 len) external {
-        vm.prank(op);
+        vm.prank(issuer);
         try mod.setClosurePeriod(address(tok), uint64(block.timestamp), uint64(block.timestamp) + uint64(bound(len, 1, 30 days))) {} catch {}
     }
 
@@ -113,6 +129,7 @@ contract SuccessionInvariantTest is Base {
         _anchorAll(true, true);
         h = new Handler(mod, anchors, tokA, opA, apA, taxOffice, deceased, [DEATH_VC, HEIR_VC, TAX_VC, PART_VC], heirs, bps, wallets);
         holders = [deceased, spouse, child1, child2, address(mod)];
+        h.setActors(issuerA, child1);
         targetContract(address(h));
     }
 
@@ -123,8 +140,9 @@ contract SuccessionInvariantTest is Base {
         assertEq(tokA.totalSupply(), 10_100);
     }
 
+    /// 模組持有量 ≥ 帳上託管總數（外人直接轉入只會多、不會少；託管份額永遠領得出來）
     function invariant_escrowAccounting() public view {
-        assertEq(tokA.balanceOf(address(mod)), mod.heldFor(address(tokA)));
+        assertGe(tokA.balanceOf(address(mod)), mod.heldFor(address(tokA)));
     }
 
     function invariant_unqualifiedNeverReceives() public view {

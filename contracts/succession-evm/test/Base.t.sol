@@ -101,7 +101,7 @@ abstract contract Base is Test {
     }
 
     function _partHash() internal view returns (bytes32) {
-        return sha256(abi.encode(heirs, bps));
+        return sha256(abi.encode(heirs, bps, wallets));
     }
 
     function _kyc(address w, bytes32 did, uint256 level, uint256 pro) internal {

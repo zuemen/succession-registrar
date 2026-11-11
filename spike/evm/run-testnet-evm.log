@@ -1,0 +1,581 @@
+EVM deployer 0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c 餘額 0.999981 MEC
+OK   fund evm deployer (cosmos bank send 2 MEC) {"tx":"E9CAD74E0E6D94B9606C7D6783F91A376D1678853ED718A0E7982E3A04F719F6","from":"me1hswc42v0cpf4p82t0wtptgq3rn9g7d4vk378pz","to":"me10ugq80qmwnzadep6wk75jzuhpzavx5ju88pz2k"}
+OK   fund idAgent {"tx":"0xf5b197de14573037fee35413cd71d5c1f9d35b672200e8e4b4249bdef4ec9268"}
+OK   fund child2 {"tx":"0x52f36e3b62d3bc4f1bc823ff07703b697599043c1ff4603ef60d23ca4bb7e3e2"}
+OK   deploy anchors {"tx":"0x278313aa286c2f574a7a03a17116fd1d84f0cdb9790320af755be52c5cb52cc8","address":"0x07c36be5f88dbc24dbfc5ca3ccd1d7ea16aa932d","gasUsed":"520072","block":"5259410"}
+OK   deploy registry {"tx":"0x4666a8117d7f2d7f677980f658d3c61a44cf3b10de4a07d103aa091be387b21c","address":"0xbf5e18ff71fdf0f35e72d1fcfbd28a3a9a9ba86a","gasUsed":"697375","block":"5259411"}
+OK   deploy module {"tx":"0x98991833c2eb80f04b14d19e5c22456ad9a7bfbb542357a0a35371f91040118a","address":"0x32dca192a4a05bda38a389442ca4490a5a1c48b8","gasUsed":"2869779","block":"5259412"}
+OK   deploy compA {"tx":"0xad6fed1fcc9ad00b9fb1ae52f12923575e4f27672f7eb27d8ba4423b040850aa","address":"0x4b494422574d38a924670e485753444a3833459b","gasUsed":"350306","block":"5259413"}
+OK   deploy tokenA {"tx":"0xabce6557f2889d153f87cf124361a7be28ba88929c1cd361cf0ed47fbf29feb4","address":"0x9e04e9f533e23dae2dd3d72751e9f00514323f8a","gasUsed":"1194967","block":"5259414"}
+OK   deploy compB {"tx":"0xb11109a3961d1c7c706f336902cd850b308e7312086d379b7a9237fcecf45c4d","address":"0xcc5a8a3f067fecac72437e7b531aa8ac4dd6a6a2","gasUsed":"370218","block":"5259415"}
+OK   deploy tokenB {"tx":"0x5d04c3ecf6a466ac069baa7b89e5a50010b020f2ed30d45d277282b056c55525","address":"0x2617885297b3d6457b8a0f72355b9f553e3855dc","gasUsed":"1195219","block":"5259416"}
+OK   anchors.setIssuer household {"tx":"0x5dcb708662332e426802d05686e67f888217dddba7891b5b36ad40b9dbcdd58f","gasUsed":"47733","block":"5259418"}
+OK   anchors.setIssuer taxOffice {"tx":"0xfe9fdc44e4b491888e0aad2b638c1599e32deca6dbbf85f7dbbf876dfc412065","gasUsed":"47733","block":"5259420"}
+OK   anchors.setIssuer notary {"tx":"0x77d009b43df91f628d4544717bb2442b5986b87e5c8f05b9ab1c8371b18faae3","gasUsed":"47733","block":"5259421"}
+OK   registry.setAgent idAgent {"tx":"0xc95b032210ae03ecbee766594c7d886980e0e867e2f060d451ebf08479209217","gasUsed":"47799","block":"5259422"}
+OK   registry.trust oracle topic1 {"tx":"0x02bbb5fd18a7d61c425ed8a3adda5eae1d953186d934cf359d6678f785694263","gasUsed":"48453","block":"5259423"}
+OK   registry.trust oracle topic2 {"tx":"0x6a3ab454d15db56e721c97de403d709e3f8601ed61995c0714fb14781ed0c4fb","gasUsed":"48453","block":"5259425"}
+OK   idAgent.registerIdentity deceased {"tx":"0xddc63311acfa6dedbd87f3393270cf51e28ed95f3c744a74960c69b8f6d590f2","gasUsed":"71066","block":"5259427"}
+OK   oracle.kycLevel deceased=2 {"tx":"0x863d3752a4a3b5cb1f5509ef44d5683f1251a84094f3e53c285c6de6d552938a","gasUsed":"51038","block":"5259429"}
+OK   oracle.professional deceased=1 {"tx":"0xb51af6fbb157ac3b04b84fdfd8d08a1adcbad72a761bccaef760a7823ce5083c","gasUsed":"51038","block":"5259431"}
+OK   idAgent.registerIdentity spouse {"tx":"0x8a7a443fcd9d979828ee99b606e50c379d8a21748a088ea458d323d326402128","gasUsed":"71066","block":"5259433"}
+OK   oracle.kycLevel spouse=2 {"tx":"0xb9c11b20f7ffba84699bab6e08e9f3af0fe7c836f72296498d751d09ffdc4932","gasUsed":"51038","block":"5259434"}
+OK   oracle.professional spouse=1 {"tx":"0xa7348606ae4bf525297057520d1e4f5c7f2d3ca03b784f147cf29a4c75ff47f7","gasUsed":"51038","block":"5259435"}
+OK   idAgent.registerIdentity child1 {"tx":"0x02b6dc9e448ad66755078d2d1cf18abc8a8490a131a7096a32a4dad95fa3f4e9","gasUsed":"71066","block":"5259436"}
+OK   oracle.kycLevel child1=2 {"tx":"0x35f1d8fe8f52b0c880952bbaab97aac0528ac3cfb450f91fa88ada15a1e7a4a2","gasUsed":"51038","block":"5259437"}
+OK   oracle.professional child1=0 {"tx":"0x2251ea15499a398e2edfb63e9873d4c394df0922f49b23daf71ab962c8c36ad2","gasUsed":"31126","block":"5259439"}
+OK   idAgent.registerIdentity child2 {"tx":"0xba2354d57b9124d102522dbda52aaOK   idAgent.registerIdentity child2 {"tx":"0x4c4c89fd57a1903b76da53e87833OK   oracle.kycLevel child2=1 {"tx":"0xf06959e29fb1248a0337214076f45ec02cbb25d314521d71cbc136b7b0da6068","gasUsed":"51038","block":"5259443"}
+OK   oracle.professional child2=0 {"tx":"0x3339763da3a7e73c682db8c52edf0ab87c3b2c2edb9be7a7a16660c32c50c474","gasUsed":"31126","block":"5259445"}
+OK   idAgent.registerIdentity escrow {"tx":"0xbf99508cd666972bd1c7d69681e3d19c2eb50fa48f4c48e12388277276114505","gasUsed":"31266","block":"5259446"}
+OK   oracle.kycLevel escrow=2 {"tx":"0x767accbd791d6050a0e3376495f83e7f88592f869375e540437a87fb1deeb6b4","gasUsed":"31138","block":"5259447"}
+OK   oracle.professional escrow=1 {"tx":"0xa1e75e3073974d616b3c2d0ff3c6e86b5bf03ae7030f3e166e3ed5a910a0e824","gasUsed":"51038","block":"5259448"}
+OK   issuerA.bindToken {"tx":"0xe29fc3e536ed8bc786af67d5891f53cdc22f9e297ce1e9d2ebb27778f14e07ea","gasUsed":"47321","block":"5259449"}
+OK   issuerA.addAgent self {"tx":"0xfdff9705165400a1bb307aefc5260826fb1caeeb0b715474acf560653a6716d9","gasUsed":"47338","block":"5259450"}
+OK   issuerA.addAgent module {"tx":"0x4c8a741d7568e5fceeb04f71cd24b1ff8374e91f0eb2bb9aebfc88449c576fed","gasUsed":"47338","block":"5259451"}
+file:///C:/Users/sanketsu/Desktop/%E7%AB%B6%E8%B3%BD/2026Meta%20Earth%E5%8D%94%E6%9C%83MetaEarth%E9%BB%91%E5%AE%A2%E6%9D%BEBEACON/05_%E7%A8%8B%E5%BC%8F%E7%A2%BC/heirscan/spike/evm/node_modules/viem/_esm/utils/errors/getContractError.js:26
+    return new ContractFunctionExecutionError(cause, {
+           ^
+
+ContractFunctionExecutionError: Missing or invalid parameters.
+Double check you have provided the correct parameters.
+
+URL: http://118.175.0.249:8545
+Request body: {"method":"eth_sendRawTransaction","params":["0x02f8aa8201900c8008830154dc949e04e9f533e23dae2dd3d72751e9f00514323f8a80b84440c10f190000000000000000000000006f7ce74dab98f5c06d3d561d6effaa8eefe80c330000000000000000000000000000000000000000000000000000000000002710c080a05498ef1924cadc1d29f34d52f77c7be076b53928a7c6c23fa5d9feeba6dce615a05d4b938a43e88d06d98de097bd5ac29aee67aefc7dae020db20f36d8011368df"]}
+ 
+Request Arguments:
+  from:  0xaa65fe6c8Ede373843AB30fC6D84101AdBAE435a
+  to:    0x9e04e9f533e23dae2dd3d72751e9f00514323f8a
+  data:  0x40c10f190000000000000000000000006f7ce74dab98f5c06d3d561d6effaa8eefe80c330000000000000000000000000000000000000000000000000000000000002710
+ 
+Contract Call:
+  address:   0x9e04e9f533e23dae2dd3d72751e9f00514323f8a
+  function:  mint(address to, uint256 amount)
+  args:          (0x6F7CE74DaB98f5c06D3d561d6effAA8eeFE80c33, 10000)
+  sender:    0xaa65fe6c8Ede373843AB30fC6D84101AdBAE435a
+
+Docs: https://viem.sh/docs/contract/writeContract
+Details: invalid nonce; got 12, expected 13: invalid sequence: invalid sequence
+Version: viem@2.21.45
+    at getContractError (file:///C:/Users/sanketsu/Desktop/%E7%AB%B6%E8%B3%BD/2026Meta%20Earth%E5%8D%94%E6%9C%83MetaEarth%E9%BB%91%E5%AE%A2%E6%9D%BEBEACON/05_%E7%A8%8B%E5%BC%8F%E7%A2%BC/heirscan/spike/evm/node_modules/viem/_esm/utils/errors/getContractError.js:26:12)
+    at writeContract (file:///C:/Users/sanketsu/Desktop/%E7%AB%B6%E8%B3%BD/2026Meta%20Earth%E5%8D%94%E6%9C%83MetaEarth%E9%BB%91%E5%AE%A2%E6%9D%BEBEACON/05_%E7%A8%8B%E5%BC%8F%E7%A2%BC/heirscan/spike/evm/node_modules/viem/_esm/actions/wallet/writeContract.js:78:15)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async send (file:///C:/Users/sanketsu/Desktop/%E7%AB%B6%E8%B3%BD/2026Meta%20Earth%E5%8D%94%E6%9C%83MetaEarth%E9%BB%91%E5%AE%A2%E6%9D%BEBEACON/05_%E7%A8%8B%E5%BC%8F%E7%A2%BC/heirscan/spike/evm/flow.mjs:55:16)
+    at async file:///C:/Users/sanketsu/Desktop/%E7%AB%B6%E8%B3%BD/2026Meta%20Earth%E5%8D%94%E6%9C%83MetaEarth%E9%BB%91%E5%AE%A2%E6%9D%BEBEACON/05_%E7%A8%8B%E5%BC%8F%E7%A2%BC/heirscan/spike/evm/flow.mjs:149:3 {
+  cause: TransactionExecutionError: Missing or invalid parameters.
+  Double check you have provided the correct parameters.
+  
+  URL: http://118.175.0.249:8545
+  Request body: {"method":"eth_sendRawTransaction","params":["0x02f8aa8201900c8008830154dc949e04e9f533e23dae2dd3d72751e9f00514323f8a80b84440c10f190000000000000000000000006f7ce74dab98f5c06d3d561d6effaa8eefe80c330000000000000000000000000000000000000000000000000000000000002710c080a05498ef1924cadc1d29f34d52f77c7be076b53928a7c6c23fa5d9feeba6dce615a05d4b938a43e88d06d98de097bd5ac29aee67aefc7dae020db20f36d8011368df"]}
+   
+  Request Arguments:
+    from:  0xaa65fe6c8Ede373843AB30fC6D84101AdBAE435a
+    to:    0x9e04e9f533e23dae2dd3d72751e9f00514323f8a
+    data:  0x40c10f190000000000000000000000006f7ce74dab98f5c06d3d561d6effaa8eefe80c330000000000000000000000000000000000000000000000000000000000002710
+  
+  Details: invalid nonce; got 12, expected 13: invalid sequence: invalid sequence
+  Version: viem@2.21.45
+      at getTransactionError (file:///C:/Users/sanketsu/Desktop/%E7%AB%B6%E8%B3%BD/2026Meta%20Earth%E5%8D%94%E6%9C%83MetaEarth%E9%BB%91%E5%AE%A2%E6%9D%BEBEACON/05_%E7%A8%8B%E5%BC%8F%E7%A2%BC/heirscan/spike/evm/node_modules/viem/_esm/utils/errors/getTransactionError.js:11:12)
+      at sendTransaction (file:///C:/Users/sanketsu/Desktop/%E7%AB%B6%E8%B3%BD/2026Meta%20Earth%E5%8D%94%E6%9C%83MetaEarth%E9%BB%91%E5%AE%A2%E6%9D%BEBEACON/05_%E7%A8%8B%E5%BC%8F%E7%A2%BC/heirscan/spike/evm/node_modules/viem/_esm/actions/wallet/sendTransaction.js:201:15)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async writeContract (file:///C:/Users/sanketsu/Desktop/%E7%AB%B6%E8%B3%BD/2026Meta%20Earth%E5%8D%94%E6%9C%83MetaEarth%E9%BB%91%E5%AE%A2%E6%9D%BEBEACON/05_%E7%A8%8B%E5%BC%8F%E7%A2%BC/heirscan/spike/evm/node_modules/viem/_esm/actions/wallet/writeContract.js:70:16)
+      at async send (file:///C:/Users/sanketsu/Desktop/%E7%AB%B6%E8%B3%BD/2026Meta%20Earth%E5%8D%94%E6%9C%83MetaEarth%E9%BB%91%E5%AE%A2%E6%9D%BEBEACON/05_%E7%A8%8B%E5%BC%8F%E7%A2%BC/heirscan/spike/evm/flow.mjs:55:16)
+      at async file:///C:/Users/sanketsu/Desktop/%E7%AB%B6%E8%B3%BD/2026Meta%20Earth%E5%8D%94%E6%9C%83MetaEarth%E9%BB%91%E5%AE%A2%E6%9D%BEBEACON/05_%E7%A8%8B%E5%BC%8F%E7%A2%BC/heirscan/spike/evm/flow.mjs:149:3 {
+    cause: InvalidInputRpcError: Missing or invalid parameters.
+    Double check you have provided the correct parameters.
+    
+    URL: http://118.175.0.249:8545
+    Request body: {"method":"eth_sendRawTransaction","params":["0x02f8aa8201900c8008830154dc949e04e9f533e23dae2dd3d72751e9f00514323f8a80b84440c10f190000000000000000000000006f7ce74dab98f5c06d3d561d6effaa8eefe80c330000000000000000000000000000000000000000000000000000000000002710c080a05498ef1924cadc1d29f34d52f77c7be076b53928a7c6c23fa5d9feeba6dce615a05d4b938a43e88d06d98de097bd5ac29aee67aefc7dae020db20f36d8011368df"]}
+    
+    Details: invalid nonce; got 12, expected 13: invalid sequence: invalid sequence
+    Version: viem@2.21.45
+        at withRetry.delay.count.count (file:///C:/Users/sanketsu/Desktop/%E7%AB%B6%E8%B3%BD/2026Meta%20Earth%E5%8D%94%E6%9C%83MetaEarth%E9%BB%91%E5%AE%A2%E6%9D%BEBEACON/05_%E7%A8%8B%E5%BC%8F%E7%A2%BC/heirscan/spike/evm/node_modules/viem/_esm/utils/buildRequest.js:42:31)
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async attemptRetry (file:///C:/Users/sanketsu/Desktop/%E7%AB%B6%E8%B3%BD/2026Meta%20Earth%E5%8D%94%E6%9C%83MetaEarth%E9%BB%91%E5%AE%A2%E6%9D%BEBEACON/05_%E7%A8%8B%E5%BC%8F%E7%A2%BC/heirscan/spike/evm/node_modules/viem/_esm/utils/promise/withRetry.js:12:30) {
+      details: 'invalid nonce; got 12, expected 13: invalid sequence: invalid sequence',
+      docsPath: undefined,
+      metaMessages: [
+        'URL: http://118.175.0.249:8545',
+        'Request body: {"method":"eth_sendRawTransaction","params":["0x02f8aa8201900c8008830154dc949e04e9f533e23dae2dd3d72751e9f00514323f8a80b84440c10f190000000000000000000000006f7ce74dab98f5c06d3d561d6effaa8eefe80c330000000000000000000000000000000000000000000000000000000000002710c080a05498ef1924cadc1d29f34d52f77c7be076b53928a7c6c23fa5d9feeba6dce615a05d4b938a43e88d06d98de097bd5ac29aee67aefc7dae020db20f36d8011368df"]}'
+      ],
+      shortMessage: 'Missing or invalid parameters.\n' +
+        'Double check you have provided the correct parameters.',
+      version: '2.21.45',
+      code: -32000,
+      [cause]: RpcRequestError: RPC Request failed.
+      
+      URL: http://118.175.0.249:8545
+      Request body: {"method":"eth_sendRawTransaction","params":["0x02f8aa8201900c8008830154dc949e04e9f533e23dae2dd3d72751e9f00514323f8a80b84440c10f190000000000000000000000006f7ce74dab98f5c06d3d561d6effaa8eefe80c330000000000000000000000000000000000000000000000000000000000002710c080a05498ef1924cadc1d29f34d52f77c7be076b53928a7c6c23fa5d9feeba6dce615a05d4b938a43e88d06d98de097bd5ac29aee67aefc7dae020db20f36d8011368df"]}
+      
+      Details: invalid nonce; got 12, expected 13: invalid sequence: invalid sequence
+      Version: viem@2.21.45
+          at request (file:///C:/Users/sanketsu/Desktop/%E7%AB%B6%E8%B3%BD/2026Meta%20Earth%E5%8D%94%E6%9C%83MetaEarth%E9%BB%91%E5%AE%A2%E6%9D%BEBEACON/05_%E7%A8%8B%E5%BC%8F%E7%A2%BC/heirscan/spike/evm/node_modules/viem/_esm/clients/transports/http.js:51:27)
+          at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+          at async withRetry.delay.count.count (file:///C:/Users/sanketsu/Desktop/%E7%AB%B6%E8%B3%BD/2026Meta%20Earth%E5%8D%94%E6%9C%83MetaEarth%E9%BB%91%E5%AE%A2%E6%9D%BEBEACON/05_%E7%A8%8B%E5%BC%8F%E7%A2%BC/heirscan/spike/evm/node_modules/viem/_esm/utils/buildRequest.js:20:24)
+          at async attemptRetry (file:///C:/Users/sanketsu/Desktop/%E7%AB%B6%E8%B3%BD/2026Meta%20Earth%E5%8D%94%E6%9C%83MetaEarth%E9%BB%91%E5%AE%A2%E6%9D%BEBEACON/05_%E7%A8%8B%E5%BC%8F%E7%A2%BC/heirscan/spike/evm/node_modules/viem/_esm/utils/promise/withRetry.js:12:30) {
+        details: 'invalid nonce; got 12, expected 13: invalid sequence: invalid sequence',
+        docsPath: undefined,
+        metaMessages: [
+          'URL: http://118.175.0.249:8545',
+          'Request body: {"method":"eth_sendRawTransaction","params":["0x02f8aa8201900c8008830154dc949e04e9f533e23dae2dd3d72751e9f00514323f8a80b84440c10f190000000000000000000000006f7ce74dab98f5c06d3d561d6effaa8eefe80c330000000000000000000000000000000000000000000000000000000000002710c080a05498ef1924cadc1d29f34d52f77c7be076b53928a7c6c23fa5d9feeba6dce615a05d4b938a43e88d06d98de097bd5ac29aee67aefc7dae020db20f36d8011368df"]}'
+        ],
+        shortMessage: 'RPC Request failed.',
+        version: '2.21.45',
+        code: -32000,
+        [cause]: {
+          code: -32000,
+          message: 'invalid nonce; got 12, expected 13: invalid sequence: invalid sequence'
+        }
+      }
+    },
+    details: 'invalid nonce; got 12, expected 13: invalid sequence: invalid sequence',
+    docsPath: undefined,
+    metaMessages: [
+      'URL: http://118.175.0.249:8545',
+      'Request body: {"method":"eth_sendRawTransaction","params":["0x02f8aa8201900c8008830154dc949e04e9f533e23dae2dd3d72751e9f00514323f8a80b84440c10f190000000000000000000000006f7ce74dab98f5c06d3d561d6effaa8eefe80c330000000000000000000000000000000000000000000000000000000000002710c080a05498ef1924cadc1d29f34d52f77c7be076b53928a7c6c23fa5d9feeba6dce615a05d4b938a43e88d06d98de097bd5ac29aee67aefc7dae020db20f36d8011368df"]}',
+      ' ',
+      'Request Arguments:',
+      '  from:  0xaa65fe6c8Ede373843AB30fC6D84101AdBAE435a\n' +
+        '  to:    0x9e04e9f533e23dae2dd3d72751e9f00514323f8a\n' +
+        '  data:  0x40c10f190000000000000000000000006f7ce74dab98f5c06d3d561d6effaa8eefe80c330000000000000000000000000000000000000000000000000000000000002710'
+    ],
+    shortMessage: 'Missing or invalid parameters.\n' +
+      'Double check you have provided the correct parameters.',
+    version: '2.21.45'
+  },
+  details: 'invalid nonce; got 12, expected 13: invalid sequence: invalid sequence',
+  docsPath: '/docs/contract/writeContract',
+  metaMessages: [
+    'URL: http://118.175.0.249:8545',
+    'Request body: {"method":"eth_sendRawTransaction","params":["0x02f8aa8201900c8008830154dc949e04e9f533e23dae2dd3d72751e9f00514323f8a80b84440c10f190000000000000000000000006f7ce74dab98f5c06d3d561d6effaa8eefe80c330000000000000000000000000000000000000000000000000000000000002710c080a05498ef1924cadc1d29f34d52f77c7be076b53928a7c6c23fa5d9feeba6dce615a05d4b938a43e88d06d98de097bd5ac29aee67aefc7dae020db20f36d8011368df"]}',
+    ' ',
+    'Request Arguments:',
+    '  from:  0xaa65fe6c8Ede373843AB30fC6D84101AdBAE435a\n' +
+      '  to:    0x9e04e9f533e23dae2dd3d72751e9f00514323f8a\n' +
+      '  data:  0x40c10f190000000000000000000000006f7ce74dab98f5c06d3d561d6effaa8eefe80c330000000000000000000000000000000000000000000000000000000000002710',
+    ' ',
+    'Contract Call:',
+    '  address:   0x9e04e9f533e23dae2dd3d72751e9f00514323f8a\n' +
+      '  function:  mint(address to, uint256 amount)\n' +
+      '  args:          (0x6F7CE74DaB98f5c06D3d561d6effAA8eeFE80c33, 10000)\n' +
+      '  sender:    0xaa65fe6c8Ede373843AB30fC6D84101AdBAE435a'
+  ],
+  shortMessage: 'Missing or invalid parameters.\n' +
+    'Double check you have provided the correct parameters.',
+  version: '2.21.45',
+  abi: [
+    {
+      type: 'constructor',
+      inputs: [
+        { name: 'name_', type: 'string', internalType: 'string' },
+        { name: 'symbol_', type: 'string', internalType: 'string' },
+        {
+          name: 'registry_',
+          type: 'address',
+          internalType: 'contract IdentityRegistry'
+        },
+        {
+          name: 'compliance_',
+          type: 'address',
+          internalType: 'contract Compliance'
+        }
+      ],
+      stateMutability: 'nonpayable'
+    },
+    {
+      type: 'function',
+      name: 'addAgent',
+      inputs: [ { name: 'a', type: 'address', internalType: 'address' } ],
+      outputs: [],
+      stateMutability: 'nonpayable'
+    },
+    {
+      type: 'function',
+      name: 'allowance',
+      inputs: [
+        { name: '', type: 'address', internalType: 'address' },
+        { name: '', type: 'address', internalType: 'address' }
+      ],
+      outputs: [ { name: '', type: 'uint256', internalType: 'uint256' } ],
+      stateMutability: 'view'
+    },
+    {
+      type: 'function',
+      name: 'approve',
+      inputs: [
+        { name: 'spender', type: 'address', internalType: 'address' },
+        { name: 'amount', type: 'uint256', internalType: 'uint256' }
+      ],
+      outputs: [ { name: '', type: 'bool', internalType: 'bool' } ],
+      stateMutability: 'nonpayable'
+    },
+    {
+      type: 'function',
+      name: 'balanceOf',
+      inputs: [ { name: '', type: 'address', internalType: 'address' } ],
+      outputs: [ { name: '', type: 'uint256', internalType: 'uint256' } ],
+      stateMutability: 'view'
+    },
+    {
+      type: 'function',
+      name: 'compliance',
+      inputs: [],
+      outputs: [
+        {
+          name: '',
+          type: 'address',
+          internalType: 'contract Compliance'
+        }
+      ],
+      stateMutability: 'view'
+    },
+    {
+      type: 'function',
+      name: 'decimals',
+      inputs: [],
+      outputs: [ { name: '', type: 'uint8', internalType: 'uint8' } ],
+      stateMutability: 'view'
+    },
+    {
+      type: 'function',
+      name: 'forcedTransfer',
+      inputs: [
+        { name: 'from', type: 'address', internalType: 'address' },
+        { name: 'to', type: 'address', internalType: 'address' },
+        { name: 'amount', type: 'uint256', internalType: 'uint256' }
+      ],
+      outputs: [ { name: '', type: 'bool', internalType: 'bool' } ],
+      stateMutability: 'nonpayable'
+    },
+    {
+      type: 'function',
+      name: 'freezePartialTokens',
+      inputs: [
+        { name: 'user', type: 'address', internalType: 'address' },
+        { name: 'amount', type: 'uint256', internalType: 'uint256' }
+      ],
+      outputs: [],
+      stateMutability: 'nonpayable'
+    },
+    {
+      type: 'function',
+      name: 'getFrozenTokens',
+      inputs: [ { name: '', type: 'address', internalType: 'address' } ],
+      outputs: [ { name: '', type: 'uint256', internalType: 'uint256' } ],
+      stateMutability: 'view'
+    },
+    {
+      type: 'function',
+      name: 'identityRegistry',
+      inputs: [],
+      outputs: [
+        {
+          name: '',
+          type: 'address',
+          internalType: 'contract IdentityRegistry'
+        }
+      ],
+      stateMutability: 'view'
+    },
+    {
+      type: 'function',
+      name: 'isAgent',
+      inputs: [ { name: '', type: 'address', internalType: 'address' } ],
+      outputs: [ { name: '', type: 'bool', internalType: 'bool' } ],
+      stateMutability: 'view'
+    },
+    {
+      type: 'function',
+      name: 'isFrozen',
+      inputs: [ { name: '', type: 'address', internalType: 'address' } ],
+      outputs: [ { name: '', type: 'bool', internalType: 'bool' } ],
+      stateMutability: 'view'
+    },
+    {
+      type: 'function',
+      name: 'mint',
+      inputs: [
+        { name: 'to', type: 'address', internalType: 'address' },
+        { name: 'amount', type: 'uint256', internalType: 'uint256' }
+      ],
+      outputs: [],
+      stateMutability: 'nonpayable'
+    },
+    {
+      type: 'function',
+      name: 'name',
+      inputs: [],
+      outputs: [ { name: '', type: 'string', internalType: 'string' } ],
+      stateMutability: 'view'
+    },
+    {
+      type: 'function',
+      name: 'owner',
+      inputs: [],
+      outputs: [ { name: '', type: 'address', internalType: 'address' } ],
+      stateMutability: 'view'
+    },
+    {
+      type: 'function',
+      name: 'pause',
+      inputs: [],
+      outputs: [],
+      stateMutability: 'nonpayable'
+    },
+    {
+      type: 'function',
+      name: 'paused',
+      inputs: [],
+      outputs: [ { name: '', type: 'bool', internalType: 'bool' } ],
+      stateMutability: 'view'
+    },
+    {
+      type: 'function',
+      name: 'removeAgent',
+      inputs: [ { name: 'a', type: 'address', internalType: 'address' } ],
+      outputs: [],
+      stateMutability: 'nonpayable'
+    },
+    {
+      type: 'function',
+      name: 'setAddressFrozen',
+      inputs: [
+        { name: 'user', type: 'address', internalType: 'address' },
+        { name: 'freeze', type: 'bool', internalType: 'bool' }
+      ],
+      outputs: [],
+      stateMutability: 'nonpayable'
+    },
+    {
+      type: 'function',
+      name: 'symbol',
+      inputs: [],
+      outputs: [ { name: '', type: 'string', internalType: 'string' } ],
+      stateMutability: 'view'
+    },
+    {
+      type: 'function',
+      name: 'totalSupply',
+      inputs: [],
+      outputs: [ { name: '', type: 'uint256', internalType: 'uint256' } ],
+      stateMutability: 'view'
+    },
+    {
+      type: 'function',
+      name: 'transfer',
+      inputs: [
+        { name: 'to', type: 'address', internalType: 'address' },
+        { name: 'amount', type: 'uint256', internalType: 'uint256' }
+      ],
+      outputs: [ { name: '', type: 'bool', internalType: 'bool' } ],
+      stateMutability: 'nonpayable'
+    },
+    {
+      type: 'function',
+      name: 'transferFrom',
+      inputs: [
+        { name: 'from', type: 'address', internalType: 'address' },
+        { name: 'to', type: 'address', internalType: 'address' },
+        { name: 'amount', type: 'uint256', internalType: 'uint256' }
+      ],
+      outputs: [ { name: '', type: 'bool', internalType: 'bool' } ],
+      stateMutability: 'nonpayable'
+    },
+    {
+      type: 'function',
+      name: 'unfreezePartialTokens',
+      inputs: [
+        { name: 'user', type: 'address', internalType: 'address' },
+        { name: 'amount', type: 'uint256', internalType: 'uint256' }
+      ],
+      outputs: [],
+      stateMutability: 'nonpayable'
+    },
+    {
+      type: 'function',
+      name: 'unpause',
+      inputs: [],
+      outputs: [],
+      stateMutability: 'nonpayable'
+    },
+    {
+      type: 'event',
+      name: 'AddressFrozen',
+      inputs: [
+        {
+          name: 'userAddress',
+          type: 'address',
+          indexed: true,
+          internalType: 'address'
+        },
+        {
+          name: 'isFrozen',
+          type: 'bool',
+          indexed: true,
+          internalType: 'bool'
+        },
+        {
+          name: 'by',
+          type: 'address',
+          indexed: true,
+          internalType: 'address'
+        }
+      ],
+      anonymous: false
+    },
+    {
+      type: 'event',
+      name: 'AgentAdded',
+      inputs: [
+        {
+          name: 'agent',
+          type: 'address',
+          indexed: true,
+          internalType: 'address'
+        }
+      ],
+      anonymous: false
+    },
+    {
+      type: 'event',
+      name: 'AgentRemoved',
+      inputs: [
+        {
+          name: 'agent',
+          type: 'address',
+          indexed: true,
+          internalType: 'address'
+        }
+      ],
+      anonymous: false
+    },
+    {
+      type: 'event',
+      name: 'Approval',
+      inputs: [
+        {
+          name: 'owner',
+          type: 'address',
+          indexed: true,
+          internalType: 'address'
+        },
+        {
+          name: 'spender',
+          type: 'address',
+          indexed: true,
+          internalType: 'address'
+        },
+        {
+          name: 'value',
+          type: 'uint256',
+          indexed: false,
+          internalType: 'uint256'
+        }
+      ],
+      anonymous: false
+    },
+    {
+      type: 'event',
+      name: 'Paused',
+      inputs: [
+        {
+          name: 'by',
+          type: 'address',
+          indexed: false,
+          internalType: 'address'
+        }
+      ],
+      anonymous: false
+    },
+    {
+      type: 'event',
+      name: 'TokensFrozen',
+      inputs: [
+        {
+          name:OK   issuerA.addAgent module {"tx":"0x0e6ca85ca192f1e1a0657274929644711a1c450343c1a76f3983feeeb78345df","gasUsed":"27438","block":"5259452"}
+OK   issuerA.mint deceased 10000 {"tx":"0x1f2811ad84d9b5c3a5e73dd7fbca2226f307674c9c4211c7f7f7d17e192448b9","gasUsed":"87260","block":"5259453"}
+OK   issuerA.removeAgent self（只留模組當 agent，發行公司不能繞過閘門） {"tx":"0xbf77624dcf3d1353023012e040980eb20e49f72653d46e21a20e8760df6ce10e","gasUsed":"30188","block":"5259454"}
+OK   issuerA.appointRegistrar {"tx":"0xd8b88a5e823f031dffcf057de0652ae8a173a41b23ad66b6d522f385738900df","gasUsed":"74468","block":"5259455"}
+OK   issuerB.bindToken {"tx":"0x4ed95052ca208496cd2ee806abd7538ee778b1a1b8ed00ceb34a545d04f40b72","gasUsed":"30221","block":"5259456"}
+OK   issuerB.addAgent self {"tx":"0x12acd9d05739709d50df9c0650bdf8f6a3e85ccec13f3d6315a85df7bd0e1937","gasUsed":"47338","block":"5259457"}
+OK   issuerB.addAgent module {"tx":"0xf34d4cd9eb27802667cdce3912450b9a867f4df800eaa01c0913b985ef8abb99","gasUsed":"47338","block":"5259458"}
+OK   issuerB.mint deceased 3001 {"tx":"0x1feecf56aff0bc54435654559c779900e540be293f6930a24e7fd424d745553b","gasUsed":"87260","block":"5259459"}
+OK   issuerB.removeAgent self（只留模組當 agent，發行公司不能繞過閘門） {"tx":"0x6cd409002e0f989d42215c8a9a2a2f078eefac8bddac64430f5ebd3c51c2aa4a","gasUsed":"30188","block":"5259460"}
+OK   issuerB.appointRegistrar {"tx":"0x8e1aea4e923456d9f41455aed19ad40ba695db1d457bcd34765d791a5040b7b6","gasUsed":"74480","block":"5259462"}
+OK   offchain checkPackage {"lamps":["死亡證明:green","繼承系統表:green","遺產稅完稅／免稅證明:green","股份分配同意書:green"],"route":"依分配書過戶"}
+OK   anchor Death {"tx":"0xa9324356aee8ae3281d24746282bd650e5466ac57be9bd61eb4f94601e65348c","gasUsed":"97393","block":"5259464"}
+OK   anchor Heirship {"tx":"0x1497d4c2d0890f2ffe5108b92a9b7ba3e9d81b9608cc7acb37463d7b503c784d","gasUsed":"117677","block":"5259466"}
+OK   anchor Partition {"tx":"0xdbcbb6ea7c88d4cf350f56ebad4e2eedcf0078622214b3cde3712838c114182b","gasUsed":"117665","block":"5259467"}
+OK   股務代理不能代發完稅證明錨點 {"simulated":true,"reverted":"NotTrustedIssuer","expected":"NotTrustedIssuer"}
+OK   A 受理（凍結被繼承人地址） {"tx":"0xfb71400f6619ce3cbff5d297cf36e6277b735063450171b0c0a6a595e2a3fb1c","gasUsed":"239578","block":"5259468"}
+OK   A 重複申請被擋 {"simulated":true,"reverted":"CaseAlreadyOpen","expected":"CaseAlreadyOpen"}
+OK   A 送件（尚未附完稅證明） {"tx":"0xd3a7ec8da2752ad4ac8cc2d208ad661e6b0efcc5a320312ca0f5882a685ed0ba","gasUsed":"355255","block":"5259469"}
+OK   A 未完稅撥轉被擋（遺贈稅法 §8、§42） {"simulated":true,"reverted":"TaxClearanceMissing","expected":"TaxClearanceMissing"}
+OK   anchor TaxClearance {"tx":"0x9cd6e761114e92aed3ffc925d165b3265831272360ded22dd3f27691a0a8a632","gasUsed":"117677","block":"5259470"}
+OK   A 補件（附完稅證明） {"tx":"0x5634ff4ad9deb741f2ebfd437380cd29260b8e26daf836f71fee4105f43f626d","gasUsed":"149550","block":"5259471"}
+OK   A 經辦不能自己撥轉（四眼原則） {"simulated":true,"reverted":"NotApprover","expected":"NotApprover"}
+OK   A 覆核撥轉（依分配書過戶，不合格者進託管） {"tx":"0x413ac34dd9d9e06a19bcdf90285086365c881d3ecdc579c8462ad3d6c482b9e8","gasUsed":"337172","block":"5259472"}
+OK   乙公司設停止過戶期間（股務準則 §41） {"tx":"0xe9d0edf7f81f8fb70bc7b53923dd02faf69802e702dd3000326aeb4086891684","gasUsed":"74052","block":"5259473"}
+OK   B 停止過戶期間內受理（同一張死亡證明） {"tx":"0x30b075aa689e280d52f6f36a0dbf093b29d1de303d11416270505a2193cc970b","gasUsed":"222478","block":"5259474"}
+OK   B 送件（同一包憑證） {"tx":"0x92b6736e41032c79aa77b0458ed672d9c85a1e1aa77ad8a6f40f292cb28ace55","gasUsed":"390718","block":"5259476"}
+OK   B 停止過戶期間撥轉被擋 {"simulated":true,"reverted":"InClosurePeriod","expected":"InClosurePeriod"}
+OK   股務代理不能自己設或解除停止過戶期間 {"simulated":true,"reverted":"NotIssuerOwner","expected":"NotIssuerOwner"}
+等停止過戶期間結束，剩 220 秒
+等停止過戶期間結束，剩 201 秒
+等停止過戶期間結束，剩 186 秒
+等停止過戶期間結束，剩 171 秒
+等停止過戶期間結束，剩 156 秒
+等停止過戶期間結束，剩 142 秒
+等停止過戶期間結束，剩 127 秒
+等停止過戶期間結束，剩 112 秒
+等停止過戶期間結束，剩 92 秒
+等停止過戶期間結束，剩 78 秒
+等停止過戶期間結束，剩 63 秒
+等停止過戶期間結束，剩 48 秒
+等停止過戶期間結束，剩 33 秒
+等停止過戶期間結束，剩 19 秒
+等停止過戶期間結束，剩 4 秒
+OK   B 期間結束後撥轉成功 {"tx":"0x32c20d6baef63ecd4fe65f54661b846b996880aa7faedd3d18c8d5991b88ccc1","gasUsed":"350080","block":"5259525"}
+OK   股務代理不能替繼承人領託管 {"simulated":true,"reverted":"NothingEscrowed","expected":"NothingEscrowed"}
+OK   oracle.kycLevel child2=2（取得資格） {"tx":"0xbd75b5c493d13183f439036e741d26962fcdc1fa98b88383e5370e697b9a4c8c","gasUsed":"33938","block":"5259526"}
+OK   A 次子自己領回託管份額 {"tx":"0x4363e35cf9e0cfae5d2557aaa899ee27a0c01b3acfbb351a5583824da3ed4872","gasUsed":"113745","block":"5259527"}
+完成： {
+  "contracts": {
+    "anchors": "0x07c36be5f88dbc24dbfc5ca3ccd1d7ea16aa932d",
+    "registry": "0xbf5e18ff71fdf0f35e72d1fcfbd28a3a9a9ba86a",
+    "module": "0x32dca192a4a05bda38a389442ca4490a5a1c48b8",
+    "compA": "0x4b494422574d38a924670e485753444a3833459b",
+    "tokenA": "0x9e04e9f533e23dae2dd3d72751e9f00514323f8a",
+    "compB": "0xcc5a8a3f067fecac72437e7b531aa8ac4dd6a6a2",
+    "tokenB": "0x2617885297b3d6457b8a0f72355b9f553e3855dc"
+  },
+  "balances": {
+    "tokenA": {
+      "deceased": "0",
+      "spouse": "3334",
+      "child1": "3333",
+      "child2": "3333",
+      "escrow": "0",
+      "frozenDeceased": true
+    },
+    "tokenB": {
+      "deceased": "0",
+      "spouse": "1000",
+      "child1": "0",
+      "child2": "0",
+      "escrow": "2001",
+      "frozenDeceased": true
+    }
+  },
+  "escrowLeft": {
+    "tokenA": {
+      "spouse": "0",
+      "child1": "0",
+      "child2": "0"
+    },
+    "tokenB": {
+      "spouse": "0",
+      "child1": "1000",
+      "child2": "1001"
+    }
+  }
+}

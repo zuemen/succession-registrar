@@ -71,7 +71,6 @@ contract SuccessionModule {
 
     event RegistrarAppointed(address indexed token, address operator, address approver);
     event ClosurePeriodSet(address indexed token, uint64 start, uint64 end);
-    event ClosurePeriodsCleared(address indexed token);
     event CaseOpened(uint256 indexed caseId, address indexed token, address indexed deceased, bytes32 deathVc, address registrar);
     event PlanSubmitted(uint256 indexed caseId, bytes32 heirshipVc, bytes32 taxVc, bytes32 partitionVc, uint256 heirs);
     /// 跨機構共用：同一張憑證在每一檔、每一家股務代理被使用時都留一筆
@@ -115,18 +114,14 @@ contract SuccessionModule {
         emit RegistrarAppointed(token, operator, approver);
     }
 
-    /// 股務準則 §41：股東常會前 60 日、臨時會前 30 日、基準日前 5 日停止過戶
+    /// 股務準則 §41：「公司」於股東常會前 60 日、臨時會前 30 日、分派基準日前 5 日停止過戶。
+    /// 只有發行公司（代幣 owner）能設定；設定後不能清除，期間到了自然結束（審查 v3 P0-2：股務代理不能自己解除閘門）。
+    /// 期間內「仍可受理、不可撥轉」是本作品的設計（§41 只規定停止過戶）。
     function setClosurePeriod(address token, uint64 start, uint64 end) external {
-        _onlyRegistrarAny(token);
+        if (msg.sender != SecurityToken(token).owner()) revert NotIssuerOwner();
         if (end <= start) revert BadPlan();
         _closures[token].push(Period(start, end));
         emit ClosurePeriodSet(token, start, end);
-    }
-
-    function clearClosurePeriods(address token) external {
-        _onlyRegistrarAny(token);
-        delete _closures[token];
-        emit ClosurePeriodsCleared(token);
     }
 
     function inClosure(address token) public view returns (bool) {
@@ -165,7 +160,7 @@ contract SuccessionModule {
     }
 
     /// 送件：繼承系統表（必）、完稅證明（可後補，但撥轉前必須有）、分配同意書或裁判書（可無：無則轉入共有託管）。
-    /// heirDids 的順序與內容必須和繼承系統表錨點綁定的清單完全相同；bps 必須和分配書綁定的比例完全相同。
+    /// heirDids 的順序與內容必須和繼承系統表錨點綁定的清單完全相同；bps 與 wallets 必須和分配書綁定的比例、受領錢包完全相同（sha256(abi.encode(heirDids, bps, wallets))）。
     function submitPlan(
         uint256 caseId,
         bytes32 heirshipVc,
@@ -196,7 +191,7 @@ contract SuccessionModule {
             for (uint256 i = 0; i < n; i++) sum += bps[i];
             if (sum != BPS) revert BadPlan();
             bytes32 p = _requirePartition(partitionVc, c.deceasedDid);
-            if (p != sha256(abi.encode(heirDids, bps))) revert ContentMismatch(anchors.PARTITION());
+            if (p != sha256(abi.encode(heirDids, bps, wallets))) revert ContentMismatch(anchors.PARTITION());
         } else if (bps.length != 0) {
             revert BadPlan(); // 沒有分配書就不能自填比例
         }
@@ -296,20 +291,21 @@ contract SuccessionModule {
         }
     }
 
-    /// 不合格繼承人取得資格後撥付（錢包必須對應同一個 ME ID，且通過身分與本檔合規）
-    function releaseEscrow(uint256 caseId, bytes32 heirDid, address wallet) external {
+    /// 不合格繼承人取得資格後，由繼承人自己的錢包領回託管份額（審查 v3 P1-2、P2-5：錢包由本人簽交易證明控制權，
+    /// 不由股務代理或 oracle 指定）。錢包必須對應同一個 ME ID、通過身分與本檔合規；停止過戶期間不可領。
+    function claimEscrow(uint256 caseId) external {
         Case storage c = _cases[caseId];
-        _onlyApprover(c.token);
         if (inClosure(c.token)) revert InClosurePeriod();
-        uint256 amt = escrowed[caseId][heirDid];
-        if (amt == 0) revert NothingEscrowed();
         SecurityToken t = SecurityToken(c.token);
-        if (!_eligible(t, wallet, heirDid)) revert NotEligible();
+        bytes32 heirDid = t.identityRegistry().identity(msg.sender);
+        uint256 amt = escrowed[caseId][heirDid];
+        if (heirDid == bytes32(0) || amt == 0) revert NothingEscrowed();
+        if (!_eligible(t, msg.sender, heirDid)) revert NotEligible();
         escrowed[caseId][heirDid] = 0;
         heldFor[c.token] -= amt;
-        t.forcedTransfer(address(this), wallet, amt);
-        emit EscrowReleased(caseId, heirDid, wallet, amt);
-        emit RegisterChanged(caseId, c.token, address(this), wallet, amt, heirDid, 4);
+        t.forcedTransfer(address(this), msg.sender, amt);
+        emit EscrowReleased(caseId, heirDid, msg.sender, amt);
+        emit RegisterChanged(caseId, c.token, address(this), msg.sender, amt, heirDid, 4);
     }
 
     // ---------------- 查詢 ----------------
