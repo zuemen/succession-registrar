@@ -5,10 +5,11 @@ use prost::Message;
 
 use crate::error::ContractError;
 use crate::msg::{ExecuteMsg, HeirInput, InstantiateMsg, QueryMsg};
-use crate::state::{Heir, Plan, Status, PLANS};
+use crate::state::{Heir, Plan, Status, KYC_LEVELS, KYC_ORACLE, PLANS};
 
 #[entry_point]
-pub fn instantiate(_deps: DepsMut, _env: Env, _info: MessageInfo, _msg: InstantiateMsg) -> StdResult<Response> {
+pub fn instantiate(deps: DepsMut, _env: Env, _info: MessageInfo, msg: InstantiateMsg) -> StdResult<Response> {
+    KYC_ORACLE.save(deps.storage, &deps.api.addr_validate(&msg.kyc_oracle)?)?;
     Ok(Response::new().add_attribute("action", "instantiate"))
 }
 
@@ -18,8 +19,15 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> R
         ExecuteMsg::Register { heirs, witnesses, threshold, timelock_secs, denom, cap } => {
             register(deps, info, heirs, witnesses, threshold, timelock_secs, denom, cap)
         }
-        ExecuteMsg::Attest { granter, evidence_hash } => attest(deps, env, info, granter, evidence_hash),
+        ExecuteMsg::Attest { granter } => attest(deps, env, info, granter),
         ExecuteMsg::Cancel {} => cancel(deps, info),
+        ExecuteMsg::RecordKyc { address, level } => {
+            if info.sender != KYC_ORACLE.load(deps.storage)? {
+                return Err(ContractError::NotOracle);
+            }
+            KYC_LEVELS.save(deps.storage, &deps.api.addr_validate(&address)?, &level)?;
+            Ok(Response::new().add_attribute("action", "record_kyc").add_attribute("address", address).add_attribute("source", "oracle"))
+        }
         ExecuteMsg::Distribute { granter, amount } => distribute(deps, env, granter, amount),
     }
 }
@@ -76,13 +84,12 @@ fn register(
         denom,
         cap,
         status: Status::Active,
-        evidence_hashes: vec![],
     };
     PLANS.save(deps.storage, &info.sender, &plan)?;
     Ok(Response::new().add_attribute("action", "register").add_attribute("granter", info.sender))
 }
 
-fn attest(deps: DepsMut, env: Env, info: MessageInfo, granter: String, evidence_hash: Option<String>) -> Result<Response, ContractError> {
+fn attest(deps: DepsMut, env: Env, info: MessageInfo, granter: String) -> Result<Response, ContractError> {
     let g = deps.api.addr_validate(&granter)?;
     let mut plan = PLANS.load(deps.storage, &g)?;
     if plan.status != Status::Active {
@@ -95,9 +102,6 @@ fn attest(deps: DepsMut, env: Env, info: MessageInfo, granter: String, evidence_
     if !plan.attested.contains(&info.sender) {
         plan.attested.push(info.sender.clone());
     }
-    if let Some(h) = evidence_hash {
-        plan.evidence_hashes.push(h);
-    }
     if plan.attested.len() as u32 >= plan.threshold {
         plan.status = Status::Pending { unlock_at: env.block.time.seconds() + plan.timelock_secs };
     }
@@ -105,8 +109,8 @@ fn attest(deps: DepsMut, env: Env, info: MessageInfo, granter: String, evidence_
     Ok(Response::new().add_attribute("action", "attest").add_attribute("witness", info.sender))
 }
 
-/// 見證人資格：kycLevel ≥ 2。含 #1491 的鏈用 Stargate 查 `/metaearth.did.Query/Did`；
-/// 測試網未升級前關掉 feature，由後端讀 REST 判斷並在畫面標明（04 深化 1.3、風險 2）。
+/// 見證人資格：kycLevel ≥ 2。含 #1491 的本機鏈（附加示範）用 Stargate 查 `/metaearth.did.Query/Did`；
+/// 測試網（交件主線，兩網都還是 v2.0.17）關掉 feature，讀 oracle 寫入的等級（審查 P0-3）。
 #[cfg(feature = "me-did-query")]
 fn check_witness_kyc(deps: Deps, who: &Addr) -> Result<(), ContractError> {
     // TODO（spike 第 1～2 步）：照 me-hub proto `QueryDidRequest{address}` 編碼後以 QueryRequest::Stargate 查詢，
@@ -115,9 +119,13 @@ fn check_witness_kyc(deps: Deps, who: &Addr) -> Result<(), ContractError> {
     Ok(())
 }
 
+/// 測試網主線：讀 oracle 寫入的等級（來源 ME REST），< 2 就拒絕。
 #[cfg(not(feature = "me-did-query"))]
-fn check_witness_kyc(_deps: Deps, _who: &Addr) -> Result<(), ContractError> {
-    Ok(())
+fn check_witness_kyc(deps: Deps, who: &Addr) -> Result<(), ContractError> {
+    match KYC_LEVELS.may_load(deps.storage, who)? {
+        Some(level) if level >= 2 => Ok(()),
+        _ => Err(ContractError::WitnessKycTooLow),
+    }
 }
 
 fn cancel(deps: DepsMut, info: MessageInfo) -> Result<Response, ContractError> {

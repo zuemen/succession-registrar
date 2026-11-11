@@ -1,6 +1,6 @@
 use cosmwasm_schema::cw_serde;
 use cosmwasm_std::{Addr, Uint128};
-use cw_storage_plus::Map;
+use cw_storage_plus::{Item, Map};
 
 #[cw_serde]
 pub enum Status {
@@ -29,8 +29,9 @@ pub struct Plan {
     pub denom: String,
     pub cap: Uint128,
     pub status: Status,
-    /// 死亡證明只存雜湊（選用），不存任何個資
-    pub evidence_hashes: Vec<String>,
 }
 
 pub const PLANS: Map<&Addr, Plan> = Map::new("plans");
+pub const KYC_ORACLE: Item<Addr> = Item::new("kyc_oracle");
+/// oracle 寫入的 kycLevel（KYC_LEVEL_ONE＝1、KYC_LEVEL_TWO＝2）
+pub const KYC_LEVELS: Map<&Addr, u8> = Map::new("kyc_levels");

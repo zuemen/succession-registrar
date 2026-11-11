@@ -17,6 +17,8 @@ pub enum ContractError {
     BadThreshold,
     #[error("目前狀態不能做這件事：{0}")]
     BadState(String),
+    #[error("只有 kyc oracle 可以寫入等級")]
+    NotOracle,
     #[error("時間鎖還沒到期")]
     TimelockNotExpired,
 }

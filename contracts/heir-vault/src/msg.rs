@@ -2,7 +2,10 @@ use cosmwasm_schema::{cw_serde, QueryResponses};
 use cosmwasm_std::Uint128;
 
 #[cw_serde]
-pub struct InstantiateMsg {}
+pub struct InstantiateMsg {
+    /// 測試網沒有 #1491：由這個後端位址讀 REST `/metaearth/did/did` 後寫入見證人 kycLevel（oracle，畫面標明）
+    pub kyc_oracle: String,
+}
 
 #[cw_serde]
 pub struct HeirInput {
@@ -23,10 +26,12 @@ pub enum ExecuteMsg {
         denom: String,
         cap: Uint128,
     },
-    /// 見證人簽署「本人已過世」；只當觸發條件，不發行、不驗證任何憑證
-    Attest { granter: String, evidence_hash: Option<String> },
+    /// 見證人投票「本人已過世」；只當觸發條件，不收死亡證明、不產生可攜式證明、不發行或驗證任何憑證
+    Attest { granter: String },
     /// 本人在時間鎖內取消（證明自己還在）；也當每年心跳用
     Cancel {},
+    /// oracle 寫入某位址的 kycLevel（0～2），來源是 ME REST
+    RecordKyc { address: String, level: u8 },
     /// 時間鎖到期後任何人可呼叫：合約以 authz grantee 送 MsgExec 分配
     Distribute { granter: String, amount: Uint128 },
 }
