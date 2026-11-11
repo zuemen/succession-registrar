@@ -19,7 +19,7 @@
 **還沒驗證（推論）**：Cloudflare 正式環境的 Functions 對外連線到「IP＋非標準埠（8545／1317）的 http」是否放行。本機 workerd 可以，正式環境要部署後第一步就測（下面第 4 步）。若被擋，備案見最後一節。
 
 ## 部署步驟（本人確認後執行）
-1. 本人登入 Cloudflare（用 112306007@g.nccu.edu.tw 的帳號）：`cd web && npx wrangler@4 login`
+1. 本人登入自己的 Cloudflare 帳號：`cd web && npx wrangler@4 login`
 2. 建置：`npm install && npm run build`
 3. 部署：`npx wrangler@4 pages deploy dist --project-name succession-registrar --branch main`
    - 第一次會問要不要建立專案，選建立。網址是 `https://succession-registrar.pages.dev`（名稱被占用就改 `succession-registrar-demo`，同步改 `wrangler.toml` 的 `name`）。
@@ -32,7 +32,7 @@
 5. 把網址填進 README 第 3 行「線上體驗」、`01_繳交檔案\體驗方式說明.md`、表單草稿。
 
 ## 也可以改用 GitHub 連動自動部署
-Cloudflare 後台 Pages → 連 GitHub `zuemen/succession-registrar`（私人倉庫也可以）→ 根目錄 `web`、建置指令 `npm run build`、輸出 `dist`。每次 push main 自動部署。這需要本人在後台授權 GitHub，對外動作，一樣要本人確認。
+Cloudflare 後台 Pages → 連 GitHub 上本作品的倉庫（私人倉庫也可以）→ 根目錄 `web`、建置指令 `npm run build`、輸出 `dist`。每次 push main 自動部署。這需要本人在後台授權 GitHub，對外動作，一樣要本人確認。
 
 ## 備案：Cloudflare 正式環境連不到測試網節點時
 - 前端照常可用（快照模式），評審仍可看完整流程與交易雜湊；README 附 `cast receipt` 指令讓評審自己查。
