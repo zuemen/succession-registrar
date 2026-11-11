@@ -28,3 +28,4 @@ contracts/succession-evm/out/
 contracts/succession-evm/cache/
 *.tsbuildinfo
 spike/evm/*.log
+.wrangler/

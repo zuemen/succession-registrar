@@ -1,0 +1,9 @@
+# Cloudflare Pages 設定（靜態站＋functions/ 讀鏈代理）。部署步驟見 ../docs/部署_Cloudflare_Pages.md
+# 專案名稱刻意不含學號或個人代號；網域另行規劃。
+name = "succession-registrar"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-10-01"
+
+[vars]
+EVM_RPC = "http://118.175.0.249:8545"
+ME_REST = "http://118.175.0.249:1317"
