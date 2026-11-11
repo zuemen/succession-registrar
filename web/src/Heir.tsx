@@ -1,88 +1,118 @@
 import { useState } from "react";
-import { TOKEN_NAME, short, type DemoCase } from "./App";
+import { R_HEIRS, R_LABEL, S_PEOPLE, balKey, mec, n, short, type DemoCase, type Live, type Step } from "./data";
 
-const CREDS = [
-  { name: "死亡證明", issuer: "模擬戶政", shows: "被繼承人 ME ID", hides: "死亡日期" },
-  { name: "繼承系統表", issuer: "模擬戶政", shows: "法定繼承人 ME ID 清單", hides: "姓名" },
-  { name: "遺產稅完稅證明", issuer: "模擬國稅局", shows: "繳清", hides: "案號、稅額" },
-  { name: "股份分配同意書", issuer: "模擬公證人", shows: "全體繼承人、比例（各 1/3）與各自的受領錢包", hides: "—" },
+type Who = { c: "S" | "R"; k: string };
+const PEOPLE: Array<Who & { label: string }> = [
+  ...Object.entries(S_PEOPLE).map(([k, label]) => ({ c: "S" as const, k, label: `丁公司案｜${label}` })),
+  ...R_HEIRS.map((k) => ({ c: "R" as const, k, label: `丙公司案｜${R_LABEL[k]}` })),
 ];
+const SIGN_RE: Record<string, RegExp> = { spouse: /送出配偶的/, child1: /送出長子的/, child2: /送出次子的/ };
+const NOM_RE: Record<string, RegExp> = { spouse: /配偶推派配偶/, child1: /長子推派配偶/, child2: /次子推派配偶/ };
 
-export function Heir({ d }: { d: DemoCase }) {
-  const [shown, setShown] = useState(false);
-  const status = (k: "A" | "B") => {
-    const tl = d.timeline[k];
-    const has = (re: RegExp) => tl.some((s) => re.test(s.step) && s.ok && !s.simulated);
-    const blocked = (re: RegExp) => tl.some((s) => re.test(s.step) && s.simulated);
-    return [
-      { label: "受理（凍結）", ok: has(/受理/) },
-      { label: "送件（憑證通過）", ok: has(/送件|補件/) },
-      { label: k === "A" ? "完稅閘門（先擋、補件後通過）" : "停止過戶期間（期間內受理、到期後才過戶）", ok: k === "A" ? blocked(/未完稅/) && has(/補件/) : blocked(/停止過戶期間撥轉/) && has(/期間結束/) },
-      { label: "過戶完成", ok: has(/撥轉/) },
-    ];
-  };
-  const tok = { A: "tokenA", B: "tokenB" } as const;
-  const uses = new Set(d.credentialUses.map((u) => u.token.toLowerCase()));
+export function Heir({ d, live }: { d: DemoCase; live: Live | null }) {
+  const [who, setWho] = useState<Who>({ c: "S", k: "child2" });
+  const tl = d.timeline[who.c];
+  const find = (re: RegExp): Step | undefined => tl.find((s) => re.test(s.step));
+  const name = who.c === "S" ? S_PEOPLE[who.k] : `${R_LABEL[who.k]}（ME ID ${who.k}）`;
+
+  // 份額與股利
+  let shares = "", wallet = "", div = "", divState = "", state = "";
+  let escrowed = false;
+  if (who.c === "S") {
+    const h = d.summary.S.holders[who.k];
+    shares = h.shares;
+    wallet = h.address;
+    const got = BigInt(h.nativeWei) - BigInt(d.nativeBeforePartition.S[who.k]);
+    div = mec(got);
+    escrowed = who.k === "child2";
+    divState = escrowed ? "分割時先託管，取得資格後和股份同一筆領回" : "分割時和股份同一筆撥到我的錢包";
+    state = escrowed ? "已領回（原本託管）" : "已撥到我的錢包";
+  } else {
+    const h = d.summary.R.holders[who.k];
+    escrowed = h.escrowedShares !== "0";
+    shares = escrowed ? h.escrowedShares : h.shares;
+    wallet = d.relay[who.k].subAccount;
+    div = mec(escrowed ? h.escrowedDividendWei : "100000000000000");
+    divState = escrowed ? "和股份一起託管中" : "分割時和股份同一筆撥到我的子帳戶錢包";
+    state = escrowed ? "託管中（驗證等級 1 級、沒有子帳戶錢包）" : "已撥到我的子帳戶錢包";
+  }
+  const liveBal = who.c === "S" || !escrowed ? live?.balances[balKey(who.c === "S" ? d.contracts.tokenS : d.contracts.tokenR, wallet)] : undefined;
+  const sign = who.c === "S" ? find(SIGN_RE[who.k]) : undefined;
+  const nom = who.c === "S" ? find(NOM_RE[who.k]) : undefined;
+  const eip = who.c === "S" ? d.eip712[who.k] : undefined;
+  const deposits = tl.filter((s) => /存入.*股利|再存股利/.test(s.step) && s.tx);
+  const total = who.c === "S" ? "0.05" : "0.03";
 
   return (
-    <section>
-      <article>
-        <h2>一次出示憑證</h2>
-        <p>你只出示一次憑證包。每家股務代理各自在鏈上驗證，不用每家交一套紙本與印鑑證明。（示範：憑證由模擬機構發行，這裡用按鈕代替手機皮夾。）</p>
-        <table>
-          <thead>
-            <tr><th>憑證</th><th>發行</th><th>出示的內容</th><th>不出示</th></tr>
-          </thead>
-          <tbody>
-            {CREDS.map((c) => (
-              <tr key={c.name}><td>{c.name}</td><td>{c.issuer}</td><td>{c.shows}</td><td>{c.hides}</td></tr>
-            ))}
-          </tbody>
-        </table>
-        <div className="row">
-          <button onClick={() => setShown(true)} disabled={shown}>{shown ? "已出示給 2 家股務代理" : "出示給所有持股公司的股務代理"}</button>
-        </div>
-      </article>
+    <section className="heir">
+      <label className="pick">
+        <span>我是</span>
+        <select value={`${who.c}:${who.k}`} onChange={(e) => { const [c, k] = e.target.value.split(":"); setWho({ c: c as "S" | "R", k }); }}>
+          {PEOPLE.map((p) => <option key={`${p.c}:${p.k}`} value={`${p.c}:${p.k}`}>{p.label}</option>)}
+        </select>
+      </label>
 
-      {shown && (
-        <article>
-          <h2>各機構進度</h2>
-          <p>同一包憑證在 {uses.size} 家發行公司的案件被使用（鏈上留有 {d.credentialUses.length} 筆使用紀錄）。</p>
-          <table>
-            <thead>
-              <tr><th>機構</th>{status("A").map((s, i) => <th key={i}>步驟 {i + 1}</th>)}<th>你名下（長子）</th></tr>
-            </thead>
-            <tbody>
-              {(["A", "B"] as const).map((k) => (
-                <tr key={k}>
-                  <td>{TOKEN_NAME[k]}</td>
-                  {status(k).map((s) => (
-                    <td key={s.label} className={s.ok ? "sure" : "muted"}>{s.ok ? "完成" : "未完成"}<br /><small>{s.label}</small></td>
-                  ))}
-                  <td>
-                    {Number(d.balances[tok[k]].child1).toLocaleString()} 股
-                    {d.escrowLeft[tok[k]].child1 !== "0" && <><br /><small className="warn">另 {Number(d.escrowLeft[tok[k]].child1).toLocaleString()} 股託管中：乙檔限專業投資人，取得資格後撥付</small></>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <h3>股東名簿異動（鏈上事件）</h3>
-          <table>
-            <thead><tr><th>檔</th><th>股數</th><th>去向</th><th>交易</th></tr></thead>
-            <tbody>
-              {d.registerChanges.map((r, i) => (
-                <tr key={i}>
-                  <td>{r.token.toLowerCase() === d.contracts.tokenA.toLowerCase() ? "甲" : "乙"}</td>
-                  <td className="num">{Number(r.amount).toLocaleString()}</td>
-                  <td>{["", "過戶給繼承人", "轉入共有託管", "不合格，轉入託管", "繼承人領回託管"][r.reason]}{r.to.toLowerCase() !== d.contracts.module.toLowerCase() ? `（${short(r.to)}）` : ""}</td>
-                  <td><code title={r.tx}>{short(r.tx)}</code></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </article>
-      )}
+      <h2>{name}</h2>
+
+      <div className="grid">
+        <div className="card">
+          <h3>我的份額</h3>
+          <p className="huge">{n(shares)} <small>股</small></p>
+          <p>應繼分 1/3（全部份數 3 份中的 1 份）｜{state}</p>
+          <p className="hint">收股錢包 <code>{short(wallet)}</code>{liveBal !== undefined && <span className="sure">　鏈上讀回持有 {n(liveBal)} 股</span>}</p>
+        </div>
+
+        <div className="card">
+          <h3>簽署狀態</h3>
+          {who.c === "S" ? (
+            <>
+              <p className="sure">✓ 已用自己的錢包簽分割同意</p>
+              <p className="hint">簽的內容包含案號、這檔股票、被繼承人與我的身分、分割內容與提案序號；同一張簽名重送、拿去別的案件、拿來冒充別人，都會被合約擋下。錢包算出的摘要和合約一致：{eip?.digestMatchesWallet ? "是" : "否"}</p>
+              {sign?.tx && <p className="hint">交易 <code title={sign.tx}>{short(sign.tx, 10)}</code>（區塊 {Number(sign.block).toLocaleString()}）</p>}
+            </>
+          ) : (
+            <p>這一案用模擬法院裁判書代替全體簽名：這些是測試網上別人的 ME ID，我們沒有私鑰，不能替他們簽。</p>
+          )}
+        </div>
+
+        <div className="card">
+          <h3>推派的代表</h3>
+          {who.c === "S" ? (
+            <>
+              <p>我推派了 <b>母親</b>。三人都推派後她才成為代表，替這 9,000 股在股東會投票；她不能移轉、領取或分割股份。</p>
+              {nom?.tx && <p className="hint">我的推派交易 <code title={nom.tx}>{short(nom.tx, 10)}</code></p>}
+            </>
+          ) : (
+            <p className="muted">本案沒有推派代表（同上，沒有私鑰）。</p>
+          )}
+        </div>
+
+        <div className="card">
+          <h3>股利共有帳</h3>
+          <p>共有期間公司存進來的股利共 <b>{total} MEC</b>：</p>
+          <ul className="plain">
+            {deposits.map((s) => (
+              <li key={s.tx}>{s.step.replace(/^[RS] /, "")}<br /><small>交易 <code title={s.tx}>{short(s.tx)}</code></small></li>
+            ))}
+          </ul>
+          <p>我的那一份：<b>{div} MEC</b>｜{divState}</p>
+          {who.c === "S" && <p className="hint">0.05 MEC 三人分不整除，加上 ME 原生幣最小單位的尾差，實際到帳略少於三分之一；合約已修，下一輪上鏈驗證。</p>}
+        </div>
+
+        <div className="card">
+          <h3>我的 ME ID</h3>
+          {who.c === "R" ? (
+            <>
+              <p>驗證等級 <b>{d.relay[who.k].kycLevel} 級</b>（kycLevel）{live?.did[who.k] && <span className="sure">　鏈上讀回 {live.did[who.k].kycLevel} 級</span>}</p>
+              <p>子帳戶錢包（sub_account）：{d.relay[who.k].subAccountMe ? <code>{short(d.relay[who.k].subAccountMe, 10)}</code> : <span className="warn">沒有</span>}</p>
+              <p className="hint">從 ME 鏈上讀回的資料（ME 高度 {d.relay[who.k].meHeight.toLocaleString()}）。測試網上既有的測試帳號，不是真人。</p>
+            </>
+          ) : (
+            <p>模擬身分，驗證等級{who.k === "child2" ? " 1 級，分割後升到 2 級" : " 2 級"}（模擬值）。</p>
+          )}
+          {escrowed && <p className="warn">● 份額託管中或曾經託管：只有本人錢包能領回，股務代理不能代領。</p>}
+        </div>
+      </div>
     </section>
   );
 }

@@ -1,80 +1,108 @@
 import { useEffect, useState } from "react";
+import { Demo } from "./Demo";
 import { Registrar } from "./Registrar";
 import { Heir } from "./Heir";
-import { Lifetime } from "./Lifetime";
+import { readLive, type DemoCase, type Live } from "./data";
 
-// 繼承過戶所：股務代理工作台、繼承人頁、生前指定（v2）。
-// 資料來源：ME 測試網 EVM 的實測紀錄（/demo-case.json），可按「重新讀取鏈上餘額」直接查測試網。
+// 繼承過戶所：Demo 主線、股務代理工作台、繼承人頁。
+// 資料：ME 測試網 EVM 第 4 輪實測紀錄（/demo-case-v4.json）；按「即時讀鏈」從測試網讀回，讀不到就退回快照並標示。
 
-export type Step = { step: string; ok: boolean; tx?: string; simulated?: boolean; reverted?: string };
-export type PreviewRow = { heir: string; amount: string; to: string; why: string };
-export type DemoCase = {
-  note: string;
-  generatedAt: string;
-  chainId: number;
-  contracts: Record<string, string>;
-  addresses: Record<string, string>;
-  vc: Record<string, string>;
-  cases: { A: string; B: string };
-  balances: Record<"tokenA" | "tokenB", Record<string, string | boolean>>;
-  escrowLeft: Record<"tokenA" | "tokenB", Record<string, string>>;
-  preview: { A: PreviewRow[]; B: PreviewRow[] };
-  lamps: string[];
-  timeline: { A: Step[]; B: Step[] };
-  registerChanges: Array<{ tx: string; caseId: string; token: string; from: string; to: string; amount: string; heirDid: string; reason: number }>;
-  credentialUses: Array<{ tx: string; vcHash: string; caseId: string; token: string; registrar: string }>;
-};
+type Tab = "demo" | "registrar" | "heir";
+const TABS: Array<[Tab, string]> = [
+  ["demo", "一分鐘看懂"],
+  ["registrar", "股務代理工作台"],
+  ["heir", "繼承人頁"],
+];
 
-type Tab = "registrar" | "heir" | "lifetime";
+function tabFromHash(): Tab {
+  const h = location.hash.replace("#", "");
+  return (TABS.find(([k]) => k === h)?.[0] ?? "demo") as Tab;
+}
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>("registrar");
-  const [data, setData] = useState<DemoCase | null>(null);
+  const [tab, setTab] = useState<Tab>(tabFromHash);
+  const [d, setD] = useState<DemoCase | null>(null);
   const [err, setErr] = useState("");
+  const [live, setLive] = useState<Live | null>(null);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    fetch("/demo-case.json")
+    fetch("/demo-case-v4.json")
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`讀不到實測資料（${r.status}）`))))
-      .then(setData)
+      .then(setD)
       .catch((e) => setErr(String(e.message ?? e)));
+    const on = () => setTab(tabFromHash());
+    addEventListener("hashchange", on);
+    return () => removeEventListener("hashchange", on);
   }, []);
 
+  async function goLive() {
+    if (!d) return;
+    setBusy(true);
+    try {
+      setLive(await readLive(d));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <main>
-      <header>
-        <h1>繼承過戶所</h1>
-        <p className="lead">股務代理辦繼承過戶：繼承人出示一包可驗證憑證，各家股務代理在鏈上用同一套規則驗證、依分配同意書拆分過戶，不合格者份額先託管，股東名簿即時更新。</p>
-        <nav>
-          <button className={tab === "registrar" ? "on" : ""} onClick={() => setTab("registrar")}>股務代理工作台</button>
-          <button className={tab === "heir" ? "on" : ""} onClick={() => setTab("heir")}>繼承人頁</button>
-          <button className={tab === "lifetime" ? "on" : ""} onClick={() => setTab("lifetime")}>生前指定（另一條路）</button>
-        </nav>
+    <>
+      <header className="top">
+        <div className="wrap">
+          <div className="brand">
+            <span className="mark" aria-hidden>繼</span>
+            <div>
+              <h1>繼承過戶所</h1>
+              <p className="sub">證券型代幣的未分割遺產狀態機：從過世到分割，股份怎麼凍結、誰投票、股利放哪、什麼時候能分</p>
+            </div>
+          </div>
+          <nav aria-label="頁面">
+            {TABS.map(([k, label]) => (
+              <a key={k} href={`#${k}`} className={tab === k ? "on" : ""} aria-current={tab === k ? "page" : undefined}>
+                {label}
+              </a>
+            ))}
+          </nav>
+        </div>
       </header>
-      {err && <p className="err">{err}</p>}
-      {tab === "registrar" && data && <Registrar d={data} />}
-      {tab === "heir" && data && <Heir d={data} />}
-      {tab === "lifetime" && <Lifetime />}
-      <footer className="note">
-        ME 測試網示範：人物、憑證發行機構（戶政、國稅局、公證人）、KYC 等級都是模擬；不是正式申報或過戶，也不代表主管機關已認可。
-        {data && <> 紀錄產生時間：{new Date(data.generatedAt).toLocaleString("zh-TW", { hour12: false })}（台灣時間）。</>}
-      </footer>
-    </main>
+
+      <div className="wrap">
+        <LiveBar d={d} live={live} busy={busy} onRead={goLive} />
+        {err && <p className="err">{err}</p>}
+        {d && tab === "demo" && <Demo d={d} />}
+        {d && tab === "registrar" && <Registrar d={d} live={live} />}
+        {d && tab === "heir" && <Heir d={d} live={live} />}
+
+        <footer className="foot">
+          <p>
+            這是 ME 測試網上的示範，不是正式申報或過戶。示範人物、戶政、國稅局、法院都是模擬；丙公司案的 ME ID 是測試網上既有的測試帳號，不是真人。
+            鏈上的股東名簿是同步用的副本，法定名簿仍是公司或股務代理的名簿；本作品不代表主管機關已認可。
+          </p>
+          {d && (
+            <p>
+              實測時間 {new Date(d.stats.finishedAt).toLocaleString("zh-TW", { hour12: false })}（台灣時間）｜ME 測試網 EVM（鏈編號 {d.chainId}）區塊 {d.stats.fromBlock.toLocaleString()}～{d.stats.toBlock.toLocaleString()}｜{d.stats.tx} 筆交易成功、{d.stats.simulated} 種違規動作被合約擋下
+            </p>
+          )}
+        </footer>
+      </div>
+    </>
   );
 }
 
-export const short = (h?: string) => (h ? `${h.slice(0, 10)}…${h.slice(-6)}` : "");
-export const TOKEN_NAME: Record<"A" | "B", string> = { A: "甲公司普通股（股務代理 A）", B: "乙公司特別股，限專業投資人（股務代理 B）" };
-export const PEOPLE: Record<string, string> = { deceased: "被繼承人（父）", spouse: "配偶（母）", child1: "長子", child2: "次子", escrow: "託管（股務代理）" };
-
-/** 直接查測試網：balanceOf(address)。開發時走代理 /evm，避免瀏覽器混合內容。 */
-export async function readBalance(token: string, holder: string): Promise<string> {
-  const data = "0x70a08231" + holder.replace(/^0x/, "").toLowerCase().padStart(64, "0");
-  const r = await fetch("/evm", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: token, data }, "latest"] }),
-  });
-  const j = await r.json();
-  if (!j.result) throw new Error(j.error?.message ?? "查詢失敗");
-  return BigInt(j.result).toString();
+function LiveBar({ d, live, busy, onRead }: { d: DemoCase | null; live: Live | null; busy: boolean; onRead: () => void }) {
+  let state: "snap" | "ok" | "part" | "fail" = "snap";
+  if (live) state = live.ok ? "ok" : live.chainId ? "part" : "fail";
+  return (
+    <div className={`livebar ${state}`} role="status">
+      <span className="dot" aria-hidden />
+      <span className="msg">
+        {state === "snap" && "目前顯示：測試網實測快照。按右邊按鈕，可直接從 ME 測試網讀回交易、持股與 ME ID 資料。"}
+        {state === "ok" && `已從 ME 測試網即時讀回（目前區塊 ${live!.block?.toLocaleString()}，${new Date(live!.at).toLocaleTimeString("zh-TW", { hour12: false })}）。標「鏈上讀回」的數字是剛剛查到的。`}
+        {state === "part" && `部分讀回（區塊 ${live!.block?.toLocaleString()}）：${live!.error}。`}
+        {state === "fail" && `讀鏈失敗（${live!.error}），以下仍是測試網實測快照。`}
+      </span>
+      <button onClick={onRead} disabled={!d || busy}>{busy ? "讀取中…" : live ? "再讀一次" : "即時讀鏈"}</button>
+    </div>
+  );
 }
