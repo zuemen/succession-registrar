@@ -31,9 +31,12 @@ abstract contract Base is Test {
     address court = makeAddr("court");
 
     address deceased = makeAddr("deceased");
-    address spouse = makeAddr("spouse");
-    address child1 = makeAddr("child1");
-    address child2 = makeAddr("child2"); // KYC 只有 1 級 → 不合格
+    address spouse;
+    address child1;
+    address child2; // KYC 只有 1 級 → 不合格
+    uint256 spouseKey;
+    uint256 child1Key;
+    uint256 child2Key;
 
     bytes32 dDid = keccak256("did:me:deceased");
     bytes32 sDid = keccak256("did:me:spouse");
@@ -51,13 +54,16 @@ abstract contract Base is Test {
 
     function setUp() public virtual {
         vm.warp(1_800_000_000);
+        (spouse, spouseKey) = makeAddrAndKey("spouse");
+        (child1, child1Key) = makeAddrAndKey("child1");
+        (child2, child2Key) = makeAddrAndKey("child2");
         anchors = new CredentialAnchor();
         anchors.setIssuer(household, (1 << 1) | (1 << 2));
         anchors.setIssuer(taxOffice, 1 << 3);
         anchors.setIssuer(notary, 1 << 4);
         anchors.setIssuer(court, 1 << 5);
 
-        reg = new IdentityRegistry();
+        reg = new IdentityRegistry(true); // 示範註冊表（手動登記）；ME 原生路徑另見 MeGate.t.sol
         reg.setAgent(oracle, true);
         reg.setTrustedIssuer(1, oracle, true);
         reg.setTrustedIssuer(2, oracle, true);
@@ -67,7 +73,7 @@ abstract contract Base is Test {
         _kyc(spouse, sDid, 2, 1);
         _kyc(child1, c1Did, 2, 0);
         _kyc(child2, c2Did, 1, 0);
-        _kyc(address(mod), keccak256("escrow:succession-registrar"), 2, 1);
+        reg.setCustodian(address(mod), true);
 
         vm.startPrank(issuerA);
         compA = new Compliance(reg, false);
@@ -100,7 +106,7 @@ abstract contract Base is Test {
         return sha256(abi.encode(heirs));
     }
 
-    function _partHash() internal view returns (bytes32) {
+    function _courtHash() internal view returns (bytes32) {
         return sha256(abi.encode(heirs, bps, wallets));
     }
 
@@ -112,7 +118,7 @@ abstract contract Base is Test {
         vm.stopPrank();
     }
 
-    function _anchorAll(bool withTax, bool withPartition) internal {
+    function _anchorAll(bool withTax) internal {
         vm.prank(household);
         anchors.anchor(DEATH_VC, 1, dDid, bytes32(0));
         bytes32 hh = _heirHash();
@@ -122,11 +128,6 @@ abstract contract Base is Test {
             vm.prank(taxOffice);
             anchors.anchor(TAX_VC, 3, dDid, keccak256("cleared"));
         }
-        if (withPartition) {
-            bytes32 ph = _partHash();
-            vm.prank(notary);
-            anchors.anchor(PART_VC, 4, dDid, ph);
-        }
     }
 
     function _open(SecurityToken t, address op) internal returns (uint256 id) {
@@ -134,9 +135,48 @@ abstract contract Base is Test {
         id = mod.openCase(address(t), deceased, DEATH_VC);
     }
 
-    function _plan(uint256 id, address op, bytes32 tax, bytes32 part) internal {
-        uint16[] memory b = part == bytes32(0) ? new uint16[](0) : bps;
+    function _plan(uint256 id, address op) internal {
         vm.prank(op);
-        mod.submitPlan(id, HEIR_VC, tax, part, heirs, b, wallets);
+        mod.submitPlan(id, HEIR_VC, heirs, wallets);
+    }
+
+    function _tax(uint256 id, address op) internal {
+        vm.prank(op);
+        mod.attachTaxClearance(id, TAX_VC);
+    }
+
+    /// 受理 → 送件 → 補完稅 → 覆核登記公同共有
+    function _toCommon(SecurityToken t, address op, address ap) internal returns (uint256 id) {
+        id = _open(t, op);
+        _plan(id, op);
+        _tax(id, op);
+        vm.prank(ap);
+        mod.holdInCommon(id);
+    }
+
+    function _propose(uint256 id, address op) internal {
+        uint16[] memory b = bps;
+        vm.prank(op);
+        mod.proposePartition(id, b);
+    }
+
+    function _sign(uint256 key, uint256 id, uint256 idx) internal view returns (bytes memory) {
+        (uint8 v, bytes32 r, bytes32 s_) = vm.sign(key, mod.consentDigest(id, idx));
+        return abi.encodePacked(r, s_, v);
+    }
+
+    function _consentAll(uint256 id) internal {
+        mod.submitConsent(id, 0, _sign(spouseKey, id, 0));
+        mod.submitConsent(id, 1, _sign(child1Key, id, 1));
+        mod.submitConsent(id, 2, _sign(child2Key, id, 2));
+    }
+
+    /// 完整分割：登記共有 → 提案 → 全體簽 → 覆核分割
+    function _fullPartition(SecurityToken t, address op, address ap) internal returns (uint256 id) {
+        id = _toCommon(t, op, ap);
+        _propose(id, op);
+        _consentAll(id);
+        vm.prank(ap);
+        mod.executePartition(id, bytes32(0));
     }
 }

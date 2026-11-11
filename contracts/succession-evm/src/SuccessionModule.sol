@@ -3,27 +3,28 @@ pragma solidity 0.8.24;
 
 import {CredentialAnchor} from "./CredentialAnchor.sol";
 import {IdentityRegistry} from "./IdentityRegistry.sol";
-import {Compliance} from "./Compliance.sol";
 import {SecurityToken} from "./SecurityToken.sol";
 
-/// @title 繼承過戶模組 Succession Registrar
-/// @notice 股務代理機構（發行公司依股務準則 §3 委任）在鏈上辦理繼承過戶（股務準則 §24）的模組：
-///         受理 → 凍結被繼承人地址 → 驗繼承憑證錨點 → 檢查各繼承人身分與資格 → 依分配同意書批次 forcedTransfer
-///         → 不合格者份額進託管 → 發出股東名簿異動事件。
-///   合約規則（對應條文，說明見計畫文件）：
-///   - 遺贈稅法 §8、§42：沒有有效的完稅／免稅／同意移轉證明錨點，一律不撥轉（只能受理與凍結）。
-///   - 股務準則 §41：停止過戶期間只受理、不撥轉。
-///   - 民法 §1151：沒有分配同意書或法院裁判書前，股份整筆轉入「共有託管」，記在全體繼承人名下，不能單獨撥出。
-///   - 股務準則 §24②(四)：分配比例要有全體繼承人股份分配同意書或法院裁判書（錨點內容綁定繼承人清單＋比例）。
-///   - 角色控管（四眼原則）：每檔代幣的股務代理設「經辦」與「覆核」兩個不同位址；經辦受理與送件，覆核才能撥轉。
-/// @dev 本模組必須是代幣的 agent，而且本身要在身分註冊表登記為託管帳戶（forcedTransfer 要求收款方已驗證）。
+/// @title 繼承過戶所 Succession Registrar（v4：證券型代幣的未分割遺產狀態機）
+/// @notice 從死亡到遺產分割之間的「公同共有」做成狀態機：
+///   Opened（受理、凍結）→ Planned（繼承系統表到齊；共有期間開始）→ HeldInCommon（完稅後登記為公同共有）→ Executed（分割）
+///   合約規則（對應條文；股務準則對證券型代幣是類推設計，不是法規要求）：
+///   - 遺贈稅法 §8、§42：沒有有效完稅／免稅／同意移轉證明錨點，一股不動（不能登記共有、不能分割）。
+///   - 民法 §1151、§828Ⅲ：分割要全體繼承人同意 → 每位繼承人用自己的錢包簽 EIP-712 分割同意（綁案號、鏈 ID、本合約、分割內容、提案序號），
+///     全體到齊才可分割；法院裁判書錨點可替代。沒到齊就留在共有。
+///   - 公司法 §160Ⅰ、民法 §1152：共有期間由繼承人推派一人行使股東權 → nominateRepresentative（門檻是參數，預設全體同意），
+///     代表只能表決（castVote），不能動股份（本合約沒有任何讓代表移轉股份的路徑）。
+///   - 共有期間發行公司發的 MEC 股利進共有帳，分割時和股份同一筆依比例撥付；不合格繼承人的股份與股利一起託管、取得資格後由本人錢包一起領回。
+///   - 股務準則 §41（類推）：停止過戶期間只有發行公司能設，期間內不撥轉。
+///   - 四眼原則：經辦（operator）受理、送件、提分割案；覆核（approver）登記共有與分割。
+/// @dev 本模組必須是代幣的 agent，且在身分註冊表是系統託管帳戶（forcedTransfer 要求收款方已驗證）。
 contract SuccessionModule {
     enum Status {
         None,
-        Opened, // 已受理、已凍結
-        Planned, // 已送齊繼承人清單（與分配書，若有）
-        HeldInCommon, // 未分割：整筆在共有託管（§1151）
-        Executed, // 已依比例過戶完成
+        Opened, // 已受理、已凍結被繼承人地址
+        Planned, // 繼承系統表到齊（未分割；可推派代表、可收股利、可收分割同意）
+        HeldInCommon, // 完稅後，股份整筆登記在共有帳（§1151）
+        Executed, // 已分割
         Cancelled
     }
 
@@ -42,46 +43,85 @@ contract SuccessionModule {
         address deceased;
         bytes32 deceasedDid;
         Status status;
-        bool fromCommon; // 這次分配的來源是共有託管
         uint64 openedAt;
         address openedBy;
         bytes32 deathVc;
         bytes32 heirshipVc;
-        bytes32 taxVc;
-        bytes32 partitionVc; // 0＝尚未提出分配同意書／裁判書
-        uint256 commonPool;
-        bytes32[] heirDids;
-        uint16[] bps;
-        address[] wallets;
+        bytes32 taxVc; // 0＝尚未附完稅證明
+        bytes32 courtVc; // 分割時若用法院裁判書，記在這裡
+        uint256 commonPool; // 共有帳股數
+        uint256 commonDividend; // 共有帳 MEC 股利（wei）
+        bytes32[] heirDids; // 繼承人 ME ID 雜湊（與繼承系統表綁定）
+        address[] wallets; // 各繼承人自己的錢包（簽同意、推派、受領都用這個）
+        uint16[] bps; // 目前分割提案的比例（萬分比）
+        uint32 proposalNonce; // 分割提案序號（換提案，舊簽章全部作廢）
+        bytes32 planHash; // keccak256(abi.encode(heirDids, bps, wallets))
+        uint32 consentCount;
+        uint8 repIdx; // 代表＝heirDids[repIdx-1]；0＝尚未推派
     }
 
     uint256 public constant BPS = 10_000;
+    uint16 public constant DEFAULT_REP_QUORUM = 10_000; // 推派代表預設全體同意
+    bytes32 public constant DOMAIN_TYPEHASH =
+        keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)");
+    bytes32 public constant CONSENT_TYPEHASH = keccak256(
+        "PartitionConsent(uint256 caseId,address token,bytes32 deceasedDid,bytes32 heirDid,bytes32 planHash,uint32 proposalNonce)"
+    );
+    bytes32 private constant NAME_HASH = keccak256("SuccessionRegistrar");
+    bytes32 private constant VERSION_HASH = keccak256("4");
+    uint256 private constant SECP256K1_HALF_N = 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0;
 
     CredentialAnchor public immutable anchors;
     mapping(address => Registrar) public registrarOf;
     mapping(address => Period[]) private _closures;
+    /// 代幣 → 推派代表門檻（萬分比，以人數計；0＝預設全體同意）
+    mapping(address => uint16) public repQuorumBps;
     mapping(uint256 => Case) private _cases;
     uint256 public caseCount;
-    /// 代幣 → 被繼承人地址 → 進行中的案號（防重複申請）
     mapping(address => mapping(address => uint256)) public activeCase;
-    /// 案號 → 繼承人 ME ID 雜湊 → 託管中的股數（不合格者）
+    /// 案號 → 提案序號 → 繼承人序號 → 是否已簽
+    mapping(uint256 => mapping(uint32 => mapping(uint256 => bool))) public consented;
+    /// 案號 → 繼承人序號 → 推派給誰（候選人序號＋1；0＝未表態）
+    mapping(uint256 => mapping(uint256 => uint256)) public repVoteOf;
+    /// 案號 → 股東會議案 → 代表的表決（support＋1；0＝未表決）
+    mapping(uint256 => mapping(bytes32 => uint8)) public voteOf;
+    /// 不合格繼承人託管：股數與 MEC 股利
     mapping(uint256 => mapping(bytes32 => uint256)) public escrowed;
-    /// 代幣 → 本模組代管總數（共有託管＋不合格託管）；不變量：= 代幣在本模組地址的餘額
+    mapping(uint256 => mapping(bytes32 => uint256)) public escrowedDividend;
+    /// 代幣 → 本模組代管股數（共有帳＋託管）；不變量：≤ 代幣在本模組地址的餘額
     mapping(address => uint256) public heldFor;
+    /// 本模組欠的 MEC 總額（共有帳＋託管＋撥付失敗待領）；不變量：≤ address(this).balance
+    uint256 public dividendHeld;
+    /// 撥付失敗（收款方拒收）時改為待領
+    mapping(address => uint256) public unpaidDividend;
+    uint256 private _lock = 1;
 
     event RegistrarAppointed(address indexed token, address operator, address approver);
     event ClosurePeriodSet(address indexed token, uint64 start, uint64 end);
+    event RepQuorumSet(address indexed token, uint16 quorumBps);
     event CaseOpened(uint256 indexed caseId, address indexed token, address indexed deceased, bytes32 deathVc, address registrar);
-    event PlanSubmitted(uint256 indexed caseId, bytes32 heirshipVc, bytes32 taxVc, bytes32 partitionVc, uint256 heirs);
-    /// 跨機構共用：同一張憑證在每一檔、每一家股務代理被使用時都留一筆
+    event PlanSubmitted(uint256 indexed caseId, bytes32 heirshipVc, uint256 heirs);
+    event TaxClearanceAttached(uint256 indexed caseId, bytes32 taxVc);
     event CredentialUsed(bytes32 indexed vcHash, uint256 indexed caseId, address indexed token, address registrar);
-    /// 鏈上股東名簿異動（reason：1 依分配書過戶給繼承人｜2 轉入共有託管 §1151｜3 不合格轉入託管｜4 託管撥付）
+    /// 鏈上股東名簿異動（reason：1 分割撥給繼承人｜2 登記公同共有 §1151｜3 不合格轉入託管｜4 託管領回）
     event RegisterChanged(
         uint256 indexed caseId, address indexed token, address from, address to, uint256 amount, bytes32 heirDid, uint8 reason
     );
-    event Escrowed(uint256 indexed caseId, bytes32 indexed heirDid, uint256 amount);
-    event EscrowReleased(uint256 indexed caseId, bytes32 indexed heirDid, address wallet, uint256 amount);
-    event CaseExecuted(uint256 indexed caseId, address indexed token, address approver, uint256 total, Status status);
+    event RepresentativeNominated(uint256 indexed caseId, bytes32 indexed voterDid, bytes32 candidateDid);
+    event RepresentativeChanged(uint256 indexed caseId, bytes32 repDid, address repWallet, uint256 support, uint256 heirs);
+    /// 代表行使表決權：shares＝這一票代表的共有股數
+    event RepresentativeVoted(
+        uint256 indexed caseId, address indexed token, bytes32 indexed proposal, bytes32 repDid, address voter, uint256 shares, uint8 support
+    );
+    event DividendDeposited(uint256 indexed caseId, address indexed token, address from, uint256 amount, uint256 commonDividend);
+    event PartitionProposed(uint256 indexed caseId, uint32 proposalNonce, bytes32 planHash, uint16[] bps);
+    event ConsentGiven(uint256 indexed caseId, uint32 indexed proposalNonce, bytes32 indexed heirDid, address signer);
+    event DividendPaid(uint256 indexed caseId, bytes32 indexed heirDid, address wallet, uint256 amount);
+    event DividendUnpaid(uint256 indexed caseId, bytes32 indexed heirDid, address wallet, uint256 amount);
+    event Escrowed(uint256 indexed caseId, bytes32 indexed heirDid, uint256 amount, uint256 dividend);
+    event EscrowReleased(uint256 indexed caseId, bytes32 indexed heirDid, address wallet, uint256 amount, uint256 dividend);
+    event HeldInCommon(uint256 indexed caseId, address indexed token, address approver, uint256 shares);
+    event Partitioned(uint256 indexed caseId, address indexed token, address approver, uint256 shares, uint256 dividend, bool byCourt);
     event CaseCancelled(uint256 indexed caseId, address by);
 
     error NotIssuerOwner();
@@ -99,29 +139,51 @@ contract SuccessionModule {
     error TaxClearanceMissing();
     error NothingEscrowed();
     error NotEligible();
+    error NotHeir();
+    error NotRepresentative();
+    error AlreadyVoted();
+    error NoProposal();
+    error BadSignature();
+    error AlreadyConsented();
+    error ConsentsIncomplete(uint256 have, uint256 need);
+    error BadQuorum();
+    error Reentrancy();
+    error NothingToWithdraw();
+
+    modifier nonReentrant() {
+        if (_lock != 1) revert Reentrancy();
+        _lock = 2;
+        _;
+        _lock = 1;
+    }
 
     constructor(CredentialAnchor anchors_) {
         anchors = anchors_;
     }
 
-    // ---------------- 發行公司委任股務代理、設定停止過戶期間 ----------------
+    // ---------------- 發行公司：委任股務代理、停止過戶期間、推派代表門檻 ----------------
 
-    /// 只有代幣的發行公司（owner）可以委任；經辦與覆核必須是不同位址
     function appointRegistrar(address token, address operator, address approver) external {
-        if (msg.sender != SecurityToken(token).owner()) revert NotIssuerOwner();
+        _onlyIssuer(token);
         if (operator == approver || operator == address(0) || approver == address(0)) revert SameOperatorApprover();
         registrarOf[token] = Registrar(operator, approver);
         emit RegistrarAppointed(token, operator, approver);
     }
 
-    /// 股務準則 §41：「公司」於股東常會前 60 日、臨時會前 30 日、分派基準日前 5 日停止過戶。
-    /// 只有發行公司（代幣 owner）能設定；設定後不能清除，期間到了自然結束（審查 v3 P0-2：股務代理不能自己解除閘門）。
-    /// 期間內「仍可受理、不可撥轉」是本作品的設計（§41 只規定停止過戶）。
+    /// 股務準則 §41（類推）：只有發行公司能設定，設定後不能清除，期間到了自然結束。期間內可受理、不可撥轉。
     function setClosurePeriod(address token, uint64 start, uint64 end) external {
-        if (msg.sender != SecurityToken(token).owner()) revert NotIssuerOwner();
+        _onlyIssuer(token);
         if (end <= start) revert BadPlan();
         _closures[token].push(Period(start, end));
         emit ClosurePeriodSet(token, start, end);
+    }
+
+    /// 推派代表門檻（以人數計，萬分比）。實務對全體同意或多數決見解分歧，所以做成參數；必須過半，避免同時有兩位代表。
+    function setRepresentativeQuorum(address token, uint16 quorumBps) external {
+        _onlyIssuer(token);
+        if (quorumBps <= BPS / 2 || quorumBps > BPS) revert BadQuorum();
+        repQuorumBps[token] = quorumBps;
+        emit RepQuorumSet(token, quorumBps);
     }
 
     function inClosure(address token) public view returns (bool) {
@@ -132,7 +194,7 @@ contract SuccessionModule {
         return false;
     }
 
-    // ---------------- 受理（經辦） ----------------
+    // ---------------- 受理、送件（經辦） ----------------
 
     /// 受理：驗死亡證明錨點 → 凍結被繼承人地址。停止過戶期間也可受理。
     function openCase(address token, address deceased, bytes32 deathVc) external returns (uint256 caseId) {
@@ -159,182 +221,248 @@ contract SuccessionModule {
         emit CredentialUsed(deathVc, caseId, token, msg.sender);
     }
 
-    /// 送件：繼承系統表（必）、完稅證明（可後補，但撥轉前必須有）、分配同意書或裁判書（可無：無則轉入共有託管）。
-    /// heirDids 的順序與內容必須和繼承系統表錨點綁定的清單完全相同；bps 與 wallets 必須和分配書綁定的比例、受領錢包完全相同（sha256(abi.encode(heirDids, bps, wallets))）。
-    function submitPlan(
-        uint256 caseId,
-        bytes32 heirshipVc,
-        bytes32 taxVc,
-        bytes32 partitionVc,
-        bytes32[] calldata heirDids,
-        uint16[] calldata bps,
-        address[] calldata wallets
-    ) external {
+    /// 送件：繼承系統表（必）＋各繼承人自己的錢包。heirDids 必須與繼承系統表錨點綁定的清單完全相同（sha256(abi.encode(heirDids))）。
+    /// 錢包由經辦登打，但之後每一步（推派、同意、受領）都要該錢包本人簽，而且註冊表裡這個錢包必須對應同一個 ME ID。
+    function submitPlan(uint256 caseId, bytes32 heirshipVc, bytes32[] calldata heirDids, address[] calldata wallets) external {
         Case storage c = _cases[caseId];
         _onlyOperator(c.token);
-        if (c.status != Status.Opened && c.status != Status.HeldInCommon && c.status != Status.Planned) revert WrongStatus();
-        // 已在共有託管的案件，重送一定要附分配書（否則沒有意義）
-        if (c.status == Status.HeldInCommon && partitionVc == bytes32(0)) revert BadPlan();
-        // 已在共有託管後重送時，若之前就是 Planned（來自共有）也維持來源
-        bool fromCommon = c.status == Status.HeldInCommon || (c.status == Status.Planned && c.fromCommon);
+        if (c.status != Status.Opened) revert WrongStatus();
         uint256 n = heirDids.length;
         if (n == 0 || n != wallets.length || n > 32) revert BadPlan();
-        if (fromCommon) {
-            // 繼承人清單已在進入共有託管時固定，不能換
-            if (keccak256(abi.encode(heirDids)) != keccak256(abi.encode(c.heirDids))) revert BadPlan();
-        }
         bytes32 h = _requireValid(heirshipVc, anchors.HEIRSHIP(), c.deceasedDid);
         if (h != sha256(abi.encode(heirDids))) revert ContentMismatch(anchors.HEIRSHIP());
-        if (partitionVc != bytes32(0)) {
-            if (bps.length != n) revert BadPlan();
-            uint256 sum;
-            for (uint256 i = 0; i < n; i++) sum += bps[i];
-            if (sum != BPS) revert BadPlan();
-            bytes32 p = _requirePartition(partitionVc, c.deceasedDid);
-            if (p != sha256(abi.encode(heirDids, bps, wallets))) revert ContentMismatch(anchors.PARTITION());
-        } else if (bps.length != 0) {
-            revert BadPlan(); // 沒有分配書就不能自填比例
-        }
-        if (taxVc != bytes32(0)) _requireValid(taxVc, anchors.TAX_CLEARANCE(), c.deceasedDid);
-
         c.heirshipVc = heirshipVc;
-        c.taxVc = taxVc;
-        c.partitionVc = partitionVc;
         c.heirDids = heirDids;
-        c.bps = bps;
         c.wallets = wallets;
-        c.fromCommon = fromCommon;
         c.status = Status.Planned;
-        emit PlanSubmitted(caseId, heirshipVc, taxVc, partitionVc, n);
+        emit PlanSubmitted(caseId, heirshipVc, n);
         emit CredentialUsed(heirshipVc, caseId, c.token, msg.sender);
-        if (taxVc != bytes32(0)) emit CredentialUsed(taxVc, caseId, c.token, msg.sender);
-        if (partitionVc != bytes32(0)) emit CredentialUsed(partitionVc, caseId, c.token, msg.sender);
     }
 
-    /// 撤件（未撥轉前）：解除凍結、釋放防重複鎖。共有託管後不能撤（股份已在託管）。
+    /// 補完稅／免稅／同意移轉證明（遺贈稅法 §8、§42）。可在未分割期間任何時候補。
+    function attachTaxClearance(uint256 caseId, bytes32 taxVc) external {
+        Case storage c = _cases[caseId];
+        _onlyOperator(c.token);
+        if (c.status != Status.Planned && c.status != Status.HeldInCommon) revert WrongStatus();
+        _requireValid(taxVc, anchors.TAX_CLEARANCE(), c.deceasedDid);
+        c.taxVc = taxVc;
+        emit TaxClearanceAttached(caseId, taxVc);
+        emit CredentialUsed(taxVc, caseId, c.token, msg.sender);
+    }
+
+    /// 撤件：只在股份還沒動、也還沒收股利時可撤（解除凍結、釋放防重複鎖）
     function cancelCase(uint256 caseId) external {
         Case storage c = _cases[caseId];
         _onlyRegistrarAny(c.token);
-        if (c.status != Status.Opened && !(c.status == Status.Planned && !c.fromCommon)) revert WrongStatus();
+        if (c.status != Status.Opened && c.status != Status.Planned) revert WrongStatus();
+        if (c.commonDividend != 0) revert WrongStatus();
         c.status = Status.Cancelled;
         activeCase[c.token][c.deceased] = 0;
         SecurityToken(c.token).setAddressFrozen(c.deceased, false);
         emit CaseCancelled(caseId, msg.sender);
     }
 
-    // ---------------- 覆核撥轉 ----------------
+    // ---------------- 覆核：完稅後登記為公同共有 ----------------
 
-    function execute(uint256 caseId) external {
+    function holdInCommon(uint256 caseId) external nonReentrant {
         Case storage c = _cases[caseId];
         _onlyApprover(c.token);
         if (c.status != Status.Planned) revert WrongStatus();
-        address token = c.token;
-        if (inClosure(token)) revert InClosurePeriod();
-        // 撥轉前重新檢查所有錨點（期間被撤銷就擋）
-        _requireValid(c.deathVc, anchors.DEATH(), c.deceasedDid);
-        _requireValid(c.heirshipVc, anchors.HEIRSHIP(), c.deceasedDid);
-        if (c.taxVc == bytes32(0)) revert TaxClearanceMissing();
-        (bool taxOk,) = anchors.isValid(c.taxVc, anchors.TAX_CLEARANCE(), c.deceasedDid);
-        if (!taxOk) revert TaxClearanceMissing();
-
-        SecurityToken t = SecurityToken(token);
-        if (c.partitionVc == bytes32(0)) {
-            // §1151：未分割 → 整筆進共有託管
-            uint256 bal = t.balanceOf(c.deceased);
-            c.commonPool = bal;
-            heldFor[token] += bal;
-            if (bal > 0) t.forcedTransfer(c.deceased, address(this), bal);
-            c.status = Status.HeldInCommon;
-            emit RegisterChanged(caseId, token, c.deceased, address(this), bal, bytes32(0), 2);
-            emit CaseExecuted(caseId, token, msg.sender, bal, Status.HeldInCommon);
-            return;
-        }
-        _requirePartition(c.partitionVc, c.deceasedDid);
-
-        address source = c.fromCommon ? address(this) : c.deceased;
-        uint256 total = c.fromCommon ? c.commonPool : t.balanceOf(c.deceased);
-        if (c.fromCommon) {
-            heldFor[token] -= total;
-            c.commonPool = 0;
-        }
-        _distribute(caseId, c, t, source, total);
-        c.status = Status.Executed;
-        emit CaseExecuted(caseId, token, msg.sender, total, Status.Executed);
+        if (inClosure(c.token)) revert InClosurePeriod();
+        _recheck(c);
+        SecurityToken t = SecurityToken(c.token);
+        uint256 bal = t.balanceOf(c.deceased);
+        c.commonPool = bal;
+        heldFor[c.token] += bal;
+        c.status = Status.HeldInCommon;
+        if (bal > 0) t.forcedTransfer(c.deceased, address(this), bal);
+        emit RegisterChanged(caseId, c.token, c.deceased, address(this), bal, bytes32(0), 2);
+        emit HeldInCommon(caseId, c.token, msg.sender, bal);
     }
 
-    function _distribute(uint256 caseId, Case storage c, SecurityToken t, address source, uint256 total) internal {
+    // ---------------- 共有期間：推派代表、代表表決、股利入共有帳 ----------------
+
+    /// 繼承人用自己的錢包推派代表（公司法 §160Ⅰ、民法 §1152）。達門檻（預設全體）即成為代表；改投使支持不足時代表解除。
+    function nominateRepresentative(uint256 caseId, uint256 candidateIdx) external {
+        Case storage c = _cases[caseId];
+        if (c.status != Status.Planned && c.status != Status.HeldInCommon) revert WrongStatus();
         uint256 n = c.heirDids.length;
-        uint256 given;
+        if (candidateIdx >= n) revert BadPlan();
+        uint256 voter = _heirIndexOf(c, msg.sender);
+        repVoteOf[caseId][voter] = candidateIdx + 1;
+        emit RepresentativeNominated(caseId, c.heirDids[voter], c.heirDids[candidateIdx]);
+
+        uint16 q = repQuorumBps[c.token];
+        if (q == 0) q = DEFAULT_REP_QUORUM;
+        // 重新計算：候選人與現任代表的支持數
+        uint256 support = _supportOf(caseId, n, candidateIdx + 1);
+        if (support * BPS >= uint256(q) * n) {
+            if (c.repIdx != candidateIdx + 1) {
+                c.repIdx = uint8(candidateIdx + 1);
+                emit RepresentativeChanged(caseId, c.heirDids[candidateIdx], c.wallets[candidateIdx], support, n);
+            }
+        } else if (c.repIdx != 0) {
+            uint256 cur = _supportOf(caseId, n, c.repIdx);
+            if (cur * BPS < uint256(q) * n) {
+                c.repIdx = 0;
+                emit RepresentativeChanged(caseId, bytes32(0), address(0), cur, n);
+            }
+        }
+    }
+
+    /// 代表行使表決權（最小介面：每個議案一票，事件帶這一票代表的共有股數）。代表不能移轉、領取或分割股份。
+    function castVote(uint256 caseId, bytes32 proposal, uint8 support) external {
+        Case storage c = _cases[caseId];
+        if (c.status != Status.Planned && c.status != Status.HeldInCommon) revert WrongStatus();
+        if (c.repIdx == 0) revert NotRepresentative();
+        uint256 r = c.repIdx - 1;
+        if (msg.sender != c.wallets[r] || _registry(c).identity(msg.sender) != c.heirDids[r]) revert NotRepresentative();
+        if (support > 2) revert BadPlan(); // 0 反對｜1 贊成｜2 棄權
+        if (voteOf[caseId][proposal] != 0) revert AlreadyVoted();
+        voteOf[caseId][proposal] = support + 1;
+        uint256 shares = c.status == Status.HeldInCommon ? c.commonPool : SecurityToken(c.token).balanceOf(c.deceased);
+        emit RepresentativeVoted(caseId, c.token, proposal, c.heirDids[r], msg.sender, shares, support);
+    }
+
+    /// 發行公司把共有股份的 MEC 股利存進共有帳（ME EVM 原生幣）
+    function depositDividend(uint256 caseId) external payable {
+        Case storage c = _cases[caseId];
+        _onlyIssuer(c.token);
+        if (c.status != Status.Planned && c.status != Status.HeldInCommon) revert WrongStatus();
+        if (msg.value == 0) revert BadPlan();
+        c.commonDividend += msg.value;
+        dividendHeld += msg.value;
+        emit DividendDeposited(caseId, c.token, msg.sender, msg.value, c.commonDividend);
+    }
+
+    // ---------------- 分割：提案 → 全體逐人簽 EIP-712（或法院裁判書）→ 覆核撥轉 ----------------
+
+    /// 經辦提出分割案（比例）。換提案時序號加 1，之前的簽章全部作廢。
+    function proposePartition(uint256 caseId, uint16[] calldata bps) external {
+        Case storage c = _cases[caseId];
+        _onlyOperator(c.token);
+        if (c.status != Status.Planned && c.status != Status.HeldInCommon) revert WrongStatus();
+        uint256 n = c.heirDids.length;
+        if (bps.length != n) revert BadPlan();
+        uint256 sum;
+        for (uint256 i = 0; i < n; i++) sum += bps[i];
+        if (sum != BPS) revert BadPlan();
+        c.bps = bps;
+        c.proposalNonce += 1;
+        c.planHash = keccak256(abi.encode(c.heirDids, bps, c.wallets));
+        c.consentCount = 0;
+        emit PartitionProposed(caseId, c.proposalNonce, c.planHash, bps);
+    }
+
+    function domainSeparator() public view returns (bytes32) {
+        return keccak256(abi.encode(DOMAIN_TYPEHASH, NAME_HASH, VERSION_HASH, block.chainid, address(this)));
+    }
+
+    /// 給前端與測試：某位繼承人要簽的 EIP-712 摘要
+    function consentDigest(uint256 caseId, uint256 heirIdx) public view returns (bytes32) {
+        Case storage c = _cases[caseId];
+        bytes32 structHash = keccak256(
+            abi.encode(CONSENT_TYPEHASH, caseId, c.token, c.deceasedDid, c.heirDids[heirIdx], c.planHash, c.proposalNonce)
+        );
+        return keccak256(abi.encodePacked("\x19\x01", domainSeparator(), structHash));
+    }
+
+    /// 任何人都可以代送簽章，但簽章人必須是該繼承人登記的錢包，而且註冊表裡這個錢包對應同一個 ME ID。
+    function submitConsent(uint256 caseId, uint256 heirIdx, bytes calldata sig) external {
+        Case storage c = _cases[caseId];
+        if (c.status != Status.Planned && c.status != Status.HeldInCommon) revert WrongStatus();
+        if (c.planHash == bytes32(0)) revert NoProposal();
+        if (heirIdx >= c.heirDids.length) revert NotHeir();
+        uint32 nonce = c.proposalNonce;
+        if (consented[caseId][nonce][heirIdx]) revert AlreadyConsented();
+        address signer = _recover(consentDigest(caseId, heirIdx), sig);
+        if (signer == address(0) || signer != c.wallets[heirIdx] || _registry(c).identity(signer) != c.heirDids[heirIdx]) {
+            revert BadSignature();
+        }
+        consented[caseId][nonce][heirIdx] = true;
+        c.consentCount += 1;
+        emit ConsentGiven(caseId, nonce, c.heirDids[heirIdx], signer);
+    }
+
+    /// 覆核分割：全體同意到齊（或 courtVc 為有效法院裁判書，內容綁定 sha256(abi.encode(heirDids, bps, wallets))）。
+    /// 股份與共有帳股利同一筆依比例撥付；不合格者兩者一起進託管。
+    function executePartition(uint256 caseId, bytes32 courtVc) external nonReentrant {
+        Case storage c = _cases[caseId];
+        _onlyApprover(c.token);
+        if (c.status != Status.HeldInCommon) revert WrongStatus();
+        if (inClosure(c.token)) revert InClosurePeriod();
+        if (c.planHash == bytes32(0)) revert NoProposal();
+        _recheck(c);
+        uint256 n = c.heirDids.length;
+        bool byCourt = courtVc != bytes32(0);
+        if (byCourt) {
+            (bool ok, bytes32 ch) = anchors.isValid(courtVc, anchors.COURT_RULING(), c.deceasedDid);
+            if (!ok) revert InvalidCredential(anchors.COURT_RULING());
+            if (ch != sha256(abi.encode(c.heirDids, c.bps, c.wallets))) revert ContentMismatch(anchors.COURT_RULING());
+            c.courtVc = courtVc;
+            emit CredentialUsed(courtVc, caseId, c.token, msg.sender);
+        } else if (c.consentCount != n) {
+            revert ConsentsIncomplete(c.consentCount, n);
+        }
+
+        uint256 total = c.commonPool;
+        uint256 div = c.commonDividend;
+        c.commonPool = 0;
+        c.commonDividend = 0;
+        heldFor[c.token] -= total;
+        dividendHeld -= div;
+        c.status = Status.Executed;
+
+        SecurityToken t = SecurityToken(c.token);
+        uint256 givenS;
+        uint256 givenD;
         for (uint256 i = 0; i < n; i++) {
-            // 最後一位拿餘數，總數守恆
-            uint256 amt = i == n - 1 ? total - given : (total * c.bps[i]) / BPS;
-            given += amt;
-            if (amt > 0) _payOne(caseId, t, source, c.heirDids[i], c.wallets[i], amt);
+            // 最後一位拿餘數，股數與股利都守恆
+            uint256 s = i == n - 1 ? total - givenS : (total * c.bps[i]) / BPS;
+            uint256 d = i == n - 1 ? div - givenD : (div * c.bps[i]) / BPS;
+            givenS += s;
+            givenD += d;
+            _payOne(caseId, t, c.heirDids[i], c.wallets[i], s, d);
         }
+        emit Partitioned(caseId, c.token, msg.sender, total, div, byCourt);
     }
 
-    function _eligible(SecurityToken t, address w, bytes32 did) internal view returns (bool) {
-        return w != address(0) && t.identityRegistry().identity(w) == did && t.identityRegistry().isVerified(w)
-            && t.compliance().isEligible(w);
-    }
-
-    function _payOne(uint256 caseId, SecurityToken t, address source, bytes32 did, address w, uint256 amt) internal {
-        if (_eligible(t, w, did)) {
-            t.forcedTransfer(source, w, amt);
-            emit RegisterChanged(caseId, address(t), source, w, amt, did, 1);
-        } else {
-            if (source != address(this)) t.forcedTransfer(source, address(this), amt);
-            escrowed[caseId][did] += amt;
-            heldFor[address(t)] += amt;
-            emit Escrowed(caseId, did, amt);
-            emit RegisterChanged(caseId, address(t), source, address(this), amt, did, 3);
-        }
-    }
-
-    /// 不合格繼承人取得資格後，由繼承人自己的錢包領回託管份額（審查 v3 P1-2、P2-5：錢包由本人簽交易證明控制權，
-    /// 不由股務代理或 oracle 指定）。錢包必須對應同一個 ME ID、通過身分與本檔合規；停止過戶期間不可領。
-    function claimEscrow(uint256 caseId) external {
+    /// 不合格繼承人取得資格後，由本人錢包把託管的股份與股利一起領回（股務代理不能代領）。停止過戶期間不可領。
+    function claimEscrow(uint256 caseId) external nonReentrant {
         Case storage c = _cases[caseId];
         if (inClosure(c.token)) revert InClosurePeriod();
         SecurityToken t = SecurityToken(c.token);
         bytes32 heirDid = t.identityRegistry().identity(msg.sender);
         uint256 amt = escrowed[caseId][heirDid];
-        if (heirDid == bytes32(0) || amt == 0) revert NothingEscrowed();
+        uint256 d = escrowedDividend[caseId][heirDid];
+        if (heirDid == bytes32(0) || (amt == 0 && d == 0)) revert NothingEscrowed();
         if (!_eligible(t, msg.sender, heirDid)) revert NotEligible();
         escrowed[caseId][heirDid] = 0;
+        escrowedDividend[caseId][heirDid] = 0;
         heldFor[c.token] -= amt;
-        t.forcedTransfer(address(this), msg.sender, amt);
-        emit EscrowReleased(caseId, heirDid, msg.sender, amt);
-        emit RegisterChanged(caseId, c.token, address(this), msg.sender, amt, heirDid, 4);
+        dividendHeld -= d;
+        if (amt > 0) {
+            t.forcedTransfer(address(this), msg.sender, amt);
+            emit RegisterChanged(caseId, c.token, address(this), msg.sender, amt, heirDid, 4);
+        }
+        emit EscrowReleased(caseId, heirDid, msg.sender, amt, d);
+        if (d > 0) _sendDividend(caseId, heirDid, msg.sender, d);
+    }
+
+    /// 股利撥付時收款方拒收 → 之後自己來領
+    function withdrawUnpaidDividend() external nonReentrant {
+        uint256 d = unpaidDividend[msg.sender];
+        if (d == 0) revert NothingToWithdraw();
+        unpaidDividend[msg.sender] = 0;
+        dividendHeld -= d;
+        (bool ok,) = msg.sender.call{value: d}("");
+        if (!ok) revert NothingToWithdraw();
     }
 
     // ---------------- 查詢 ----------------
 
-    function getCase(uint256 caseId)
-        external
-        view
-        returns (
-            address token,
-            address deceased,
-            Status status,
-            bytes32[4] memory vcs,
-            uint256 commonPool,
-            bytes32[] memory heirDids,
-            uint16[] memory bps,
-            address[] memory wallets
-        )
-    {
-        Case storage c = _cases[caseId];
-        return (
-            c.token,
-            c.deceased,
-            c.status,
-            [c.deathVc, c.heirshipVc, c.taxVc, c.partitionVc],
-            c.commonPool,
-            c.heirDids,
-            c.bps,
-            c.wallets
-        );
+    function getCase(uint256 caseId) external view returns (Case memory) {
+        return _cases[caseId];
     }
 
     function closurePeriods(address token) external view returns (Period[] memory) {
@@ -343,18 +471,86 @@ contract SuccessionModule {
 
     // ---------------- 內部 ----------------
 
+    function _payOne(uint256 caseId, SecurityToken t, bytes32 did, address w, uint256 s, uint256 d) internal {
+        if (_eligible(t, w, did)) {
+            if (s > 0) {
+                t.forcedTransfer(address(this), w, s);
+                emit RegisterChanged(caseId, address(t), address(this), w, s, did, 1);
+            }
+            if (d > 0) _sendDividend(caseId, did, w, d);
+        } else {
+            escrowed[caseId][did] += s;
+            escrowedDividend[caseId][did] += d;
+            heldFor[address(t)] += s;
+            dividendHeld += d;
+            emit Escrowed(caseId, did, s, d);
+            emit RegisterChanged(caseId, address(t), address(this), address(this), s, did, 3);
+        }
+    }
+
+    /// 呼叫前 dividendHeld 已扣掉 d；失敗時記成待領並加回
+    function _sendDividend(uint256 caseId, bytes32 did, address w, uint256 d) internal {
+        (bool ok,) = w.call{value: d, gas: 50_000}("");
+        if (ok) {
+            emit DividendPaid(caseId, did, w, d);
+        } else {
+            unpaidDividend[w] += d;
+            dividendHeld += d;
+            emit DividendUnpaid(caseId, did, w, d);
+        }
+    }
+
+    function _recheck(Case storage c) internal view {
+        _requireValid(c.deathVc, anchors.DEATH(), c.deceasedDid);
+        _requireValid(c.heirshipVc, anchors.HEIRSHIP(), c.deceasedDid);
+        if (c.taxVc == bytes32(0)) revert TaxClearanceMissing();
+        (bool taxOk,) = anchors.isValid(c.taxVc, anchors.TAX_CLEARANCE(), c.deceasedDid);
+        if (!taxOk) revert TaxClearanceMissing();
+    }
+
+    function _supportOf(uint256 caseId, uint256 n, uint256 candPlus1) internal view returns (uint256 s) {
+        for (uint256 i = 0; i < n; i++) {
+            if (repVoteOf[caseId][i] == candPlus1) s++;
+        }
+    }
+
+    function _heirIndexOf(Case storage c, address w) internal view returns (uint256) {
+        bytes32 did = _registry(c).identity(w);
+        uint256 n = c.heirDids.length;
+        for (uint256 i = 0; i < n; i++) {
+            if (c.wallets[i] == w && c.heirDids[i] == did && did != bytes32(0)) return i;
+        }
+        revert NotHeir();
+    }
+
+    function _registry(Case storage c) internal view returns (IdentityRegistry) {
+        return SecurityToken(c.token).identityRegistry();
+    }
+
+    function _eligible(SecurityToken t, address w, bytes32 did) internal view returns (bool) {
+        return w != address(0) && t.identityRegistry().identity(w) == did && t.identityRegistry().isVerified(w)
+            && t.compliance().isEligible(w);
+    }
+
+    function _recover(bytes32 digest, bytes calldata sig) internal pure returns (address) {
+        if (sig.length != 65) return address(0);
+        bytes32 r = bytes32(sig[0:32]);
+        bytes32 s = bytes32(sig[32:64]);
+        uint8 v = uint8(sig[64]);
+        if (v < 27) v += 27;
+        if (v != 27 && v != 28) return address(0);
+        if (uint256(s) > SECP256K1_HALF_N) return address(0); // 擋可塑簽章
+        return ecrecover(digest, v, r, s);
+    }
+
     function _requireValid(bytes32 vc, uint8 kind, bytes32 subject) internal view returns (bytes32 claimHash) {
         bool ok;
         (ok, claimHash) = anchors.isValid(vc, kind, subject);
         if (!ok) revert InvalidCredential(kind);
     }
 
-    /// 分配同意書或法院裁判書擇一
-    function _requirePartition(bytes32 vc, bytes32 subject) internal view returns (bytes32 claimHash) {
-        bool ok;
-        (ok, claimHash) = anchors.isValid(vc, anchors.PARTITION(), subject);
-        if (!ok) (ok, claimHash) = anchors.isValid(vc, anchors.COURT_RULING(), subject);
-        if (!ok) revert InvalidCredential(anchors.PARTITION());
+    function _onlyIssuer(address token) internal view {
+        if (msg.sender != SecurityToken(token).owner()) revert NotIssuerOwner();
     }
 
     function _onlyOperator(address token) internal view {
