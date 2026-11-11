@@ -1,7 +1,7 @@
 # 繼承過戶所 Succession Registrar：證券型代幣的未分割遺產狀態機（從死亡到分割）
 
 > 比賽：MetaEarth Hackathon 2026: BEACON 台灣站｜賽道 3 鏈上金融與交易｜交件：2026-12-06 23:59（台灣時間）｜線上體驗：<部署後補>｜影片：<補>
-> 狀態：**v4（2026-11-11）**：共有期間狀態機（逐人 EIP-712 分割同意、推派代表只能表決、MEC 股利入共有帳同筆撥付）與 ME DidInfo 中繼閘門已在 ME 測試網 EVM 跑完第 3 輪（91 步、75 筆交易、失敗 0）。示範人物、機構與憑證都是模擬；案件 R 的 ME ID 是測試網上真實存在的樣本（唯讀，不是真人遺產）。
+> 狀態：**v4（2026-11-11）**：共有期間狀態機（逐人 EIP-712 分割同意、推派代表只能表決、MEC 股利入共有帳同筆撥付）與 ME DidInfo 中繼閘門已在 ME 測試網 EVM 跑完第 4 輪（審查修正後重新部署；89 步、73 筆交易、失敗 0；9,000 股三人均分各 3,000）。示範人物、機構與憑證都是模擬；案件 R 的 ME ID 是測試網上真實存在的樣本（唯讀，不是真人遺產）。
 > 程式資料夾名 `heirscan` 沿用舊名。
 
 SettleMint 把已故股東的過戶寫成一步人工 forced transfer，BaseLots 等 90 天就轉給指定受益人。台灣法律在死亡到遺產分割之間還有一段「公同共有」，我們把這一段做成 ME Network 上證券型代幣的狀態機：**稅沒繳清，一股不動；全體繼承人都簽了才分割；分割前由推派的代表行使股東權；MEC 股利先進共有帳；繼承人資格看 ME ID。**
@@ -60,35 +60,36 @@ cd ../../web && npm install && npm run dev                # 前端 http://localh
 
 # 重跑測試網一輪（要 .secrets 裡的拋棄式測試鑰；會花少量測試幣）
 cd ../contracts/succession-evm && forge build
-cd ../../spike/evm && npm install && node flow-v4.mjs     # v4 第 3 輪；結果寫 out-testnet-evm-v4.json（flow.mjs 是 v3 第 2 輪，對應舊合約）
+cd ../../spike/evm && npm install && OUT=out-testnet-evm-v4-r4.json node flow-v4.mjs     # v4 第 4 輪（預設檔名是第 3 輪紀錄，不帶 OUT 會整輪跳過）；node export-web.mjs --v4 out-testnet-evm-v4-r4.json 4 產生 web/public/demo-case-v4.json（flow.mjs 是 v3 第 2 輪，對應舊合約）
 #   本機演練：anvil --chain-id 400 --port 8645，然後 LOCAL_ANVIL=1 EVM_RPC=http://127.0.0.1:8645 OUT=out-local-v4.json node flow-v4.mjs
 ```
 
 ## ME 使用證據
-完整紀錄：`spike/結果_2026-11-12.md`（「v4 … 第 3 輪」段落）、`spike/evm/out-testnet-evm-v4.json`。ME 測試網 EVM 目前沒有找到公開區塊瀏覽器，請用 RPC 查：`cast receipt <交易雜湊> --rpc-url http://118.175.0.249:8545`。
+完整紀錄：`spike/結果_2026-11-12.md`（「第 4 輪（v4 審查修正後）」段落）、`spike/evm/out-testnet-evm-v4-r4.json`。ME 測試網 EVM 目前沒有找到公開區塊瀏覽器，請用 RPC 查：`cast receipt <交易雜湊> --rpc-url http://118.175.0.249:8545`。
 
-| 類 | 內容（ME 測試網 EVM，chain id 400；2026-11-11 第 3 輪：91 步、75 筆交易、模擬被擋 16 種、失敗 0） |
+| 類 | 內容（ME 測試網 EVM，chain id 400；2026-11-11 第 4 輪，tag `testnet-r4`：89 步、73 筆交易、模擬被擋 16 種、失敗 0；區塊 5264096～5264169） |
 |---|---|
-| SuccessionModule v4 | `0x92ce7050ce1ad23d4d6f747c9c574cf42918206b` |
-| 正式身分註冊表（只收 ME DidInfo 中繼） | `0x5f7aa36f58e58ee0e6c5131d6b8f526fd31de54c` |
-| 示範身分註冊表（案件 S 模擬身分） | `0xa5e3f4cb02865132eb8042cb922d56a173ad74d2` |
-| 憑證錨點 | `0x0d9fdc414c5b7cc4d803bc665a76da18b39ee8b5` |
-| 丙公司代幣 DEMO-R（ME 原生身分）／丁公司代幣 DEMO-S | `0x9673f77684feb29a5fef438afd37d3aee7eecbee`／`0x248aa076e5a9a2ad13a7ee209cc31136f30927b0` |
-| ME 中繼 DidInfo（1788228745701／702／703／2602273538161，ME 高度 5263407～5263410） | `0xdc452bd8651e391f65f842161655bdcf42e6afbd9290cd8a49ebbbe844e1d5b8`、`0xbb41a068ab1b8b2fe79b7b74850a043af254aa9d9f3be3075bd679d8d2e3dcff`、`0xceb755f74dbf30ad79afcde928c0a176158c79eb8d4c4b5f2f1b161d4d0fe8e9`、`0x301b6d856a3617c1a73fdf492db0688c7e967a4cc2755b47a08275d3710f85db` |
-| R：完稅後登記公同共有 | `0xc825e23a88592b1572b3eff512fed561f1ebadab67cea6cca8bdf82ddc8f1594` |
-| R：丙公司存共有期間股利 0.03 MEC | `0x7c9e0428fcf610aa2c793ec5e3579d5d96ff3b2ade8e956407537c44108fcef9` |
-| R：法院裁判書替代同意 → 股份＋股利同筆撥到 sub_account、KYC 一級者託管 | `0x4735a58ce5b5904f3cdeb80a973649b49cc2e07a3d03f40e660aaff9e2669e71` |
-| S：全體推派代表成立（第三人） | `0x37d3e3d23e55bb9f36cf679c48537873831f9c9753e24d19c965b37321887c89` |
-| S：代表就 9,000 股表決 | `0x17c67b70ce7eb4b20e5fff7e17583b79b9d01d1c8e6c91f1e719f4d3c7bd7805` |
-| S：三人 EIP-712 簽章送出 | `0xbb2626b21623bd3ba9d2f94e404f9e585785f3cd8cd8c3edf6a1b2393798e646`、`0x7d3a5524c492c3b0dd772adc1b57951a8f38d7d3dea2fae6de51c2564010b4b7`、`0x830430f2f464edc2ca66605bebe5cfa2757072f21f391bdbe8dddc73ce42831b` |
-| S：全體到齊 → 9,000 股＋0.05 MEC 同筆撥付、次子託管 | `0x0613615840192862ff71ad44b1c96c57a7a2a72318da078a21951511337276c4` |
-| S：次子取得資格後自己領回股份＋股利 | `0x794a24d8053cbe57f805e4bd8622f609ea800223fadb5687aea8a70f3ea56440` |
-| 被擋下的動作（eth_call 模擬，未上鏈） | 手動綁定／手填等級 `ManualIdentityDisabled`、舊高度 `StaleMeHeight`、未完稅登記共有 `TaxClearanceMissing`、缺簽分割 `ConsentsIncomplete`、重送 `AlreadyConsented`、冒名 `BadSignature`、2/3 時表決與非代表表決 `NotRepresentative`、代表提分割 `NotOperator`、代表分割 `NotApprover`、代領 `NothingEscrowed`、未合格領 `NotEligible` |
+| SuccessionModule v4（份數版） | `0x7d90626e9ed475ee3865c6c57dd173a3b7b7d0e4` |
+| 正式身分註冊表（只收 ME DidInfo 中繼） | `0xdbe994f24debb5ed3cf80b9e8274428a50942301` |
+| 示範身分註冊表（案件 S 模擬身分） | `0x55b689976fa0a0cb234980d0bfa113843d274c94` |
+| 憑證錨點 | `0x0b175dbfc2f7a8b6d33123cb964aedb82f8deb3c` |
+| 丙公司代幣 DEMO-R（ME 原生身分）／丁公司代幣 DEMO-S | `0x97475c829dce0783d5b5fd9bad0d1dbe25eafe5d`／`0x5935fed2cf037f63aba919b9c040061381fa1fee` |
+| ME 中繼 DidInfo（1788228745701／702／703／2602273538161，ME 高度 5264111～5264114） | `0x7173e767cd9978c2499d512687174e1a0e0dadbb2f3a979f94d6415b3fa95a20`、`0xe3cec7ff9f4e04203c74543ea55156db47a551e41d20c1dcf61aab23add4f0f7`、`0x1becbc2e4751c8ce34444a03ff5c94c2fd7ea445fb63eb5d89b980e9adfdd59b`、`0x4b3a957e59b243e2f78954c1ba7d8a586080a4de8ae362d4045125adb10d4258` |
+| R：完稅後登記公同共有 | `0x97697fac8dd4903129f9b04afbcaa681ac348ca023ae23b2107fc6f1d073df64` |
+| R：丙公司存共有期間股利 0.03 MEC | `0x63cf448726b6f7df4a0955838d21705f2e2b671e7debcb91cdca01b039c22b0a` |
+| R：法院裁判書替代同意 → 10,000 股分成 3,333／3,333／3,334（餘數給最後一位）、股利各 0.01 MEC 同筆撥到 sub_account、KYC 一級者託管 | `0x60256e78f967217acf170e19ef06c4b9a524f929c11378df0df41d90a9ba72de` |
+| S：全體推派配偶為代表（三人到齊才成立） | `0x3d6da5558c96a2d95e0a5789beedb9ed60d9e9fd4b87a4bf24db0a21326b0313` |
+| S：代表就 9,000 股表決 | `0x7bbec86d23d2d13c2b341353e50db2ba62c6e86266667e0bfdea8e16ecf5abc9` |
+| S：三人 EIP-712 簽章送出 | `0x7d7e4123324c07d08186f78f609a62c95c1c1efe3bdfad880755a315f05757ea`、`0xba5cc798acea7707711c903139832597a510496019a6bd0b5b2f32bc4a3ebf97`、`0x0665af7b57ef0b2132d6ebebf37e6c54da76c99b228ac76f86e78dbaca8a319e` |
+| S：全體到齊 → 9,000 股分成 **3,000／3,000／3,000**＋0.05 MEC 同筆撥付、次子託管 | `0x4a8a5f322b8d38247aeb16cdafe8318c53871ab75c805586805d42dcac0f8296` |
+| S：次子取得資格後自己領回股份＋股利 | `0x5e8a213104b56c98ce426c58b3f229ab939bee73b56125436cb2170151d0c611` |
+| 被擋下的動作（eth_call 模擬，未上鏈） | 手動綁定／手填等級 `ManualIdentityDisabled`、舊高度 `StaleMeHeight`、未完稅登記共有 `TaxClearanceMissing`、缺簽分割 `ConsentsIncomplete`、重送 `AlreadyConsented`、冒名 `BadSignature`、跨案 `WrongStatus`、2/3 時表決與非代表表決 `NotRepresentative`、代表提分割 `NotOperator`、代表分割 `NotApprover`、代領 `NothingEscrowed`、未合格領 `NotEligible` |
 
 誠實界線：
 - 案件 R 的身分是真鏈上資料，但我們沒有那些 ME ID 的私鑰，所以 R 走法院裁判書；案件 S 能示範逐人簽與代表，但身分是模擬。要合一需隊員用自己的 ME ID 建子帳戶當繼承人。
 - 案件 R 的 4 個 ME ID 是測試網上既有的紀錄，不是真人：1788228745701～703 是連號的測試帳號（主帳戶與子帳戶在鏈上 auth 模組登記的是同一把公鑰，獨立審查 2026-11-11 唯讀複核），2602273538161 是一個交易很頻繁的服務帳號（KYC 一級、沒有子帳戶）。
-- **第 3 輪對應的程式是 tag `testnet-r3`**（獨立審查用該版本建置，7 支合約的鏈上位元組碼與本機建置一致）。第 3 輪的分割比例用萬分比 `[3334,3333,3333]`，所以案件 S 的 9,000 股分成 3,000／2,999／3,001、案件 R 的股利是 0.010002／0.009999／0.009999 MEC。獨立審查後合約改成份數（`[1,1,1]`），本機演練（anvil，不算證據）已是 3,000／3,000／3,000；**測試網要再跑一輪（第 4 輪，重新部署）才有新版的鏈上證據**，在那之前上表的位址與交易對應的是 `testnet-r3`。
+- ME EVM 原生幣最小單位是 1e10 wei：S 案 0.05 MEC 三人均分時事件記 166,666,666,666,666 wei，實際到帳 166,660,000,000,000 wei，模組餘額比帳上託管股利少 1e10 wei（第 4 輪實測；原因是推論，合約還沒對齊，見結果檔第 4 輪「新發現」）。
+- 第 3 輪（tag `testnet-r3`，模組 `0x92ce7050ce1ad23d4d6f747c9c574cf42918206b`）已被第 4 輪取代：當時比例用萬分比 `[3334,3333,3333]`，S 案 9,000 股分成 3,000／2,999／3,001；紀錄保留在 `spike/evm/out-testnet-evm-v4.json` 與結果檔第 3 輪段落，不當作證據。
 
 v3 第 2 輪（舊合約：一包憑證跨兩家股務代理、停止過戶期間 240 秒）紀錄仍在 `spike/evm/out-testnet-evm.json` 與結果檔第 2 輪段落，模組 `0x32dca192a4a05bda38a389442ca4490a5a1c48b8`。
 第 1 輪（審查前版本）的合約與交易保留在 `spike/evm/out-testnet-evm_第1輪_已被取代.json`，不當作證據。
