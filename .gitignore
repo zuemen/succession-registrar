@@ -22,3 +22,7 @@ web/dist/
 
 # spike 測試網拋棄式金鑰（2026-11-12）
 .secrets/
+
+# v3 EVM（Foundry 產物）
+contracts/succession-evm/out/
+contracts/succession-evm/cache/
