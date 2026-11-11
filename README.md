@@ -1,6 +1,6 @@
 # 繼承過戶所 Succession Registrar：證券型代幣的未分割遺產狀態機（從死亡到分割）
 
-> 比賽：MetaEarth Hackathon 2026: BEACON 台灣站｜賽道 3 鏈上金融與交易｜交件：2026-12-06 23:59（台灣時間）｜線上體驗：<部署後補>｜影片：<補>
+> 比賽：MetaEarth Hackathon 2026: BEACON 台灣站｜賽道 3 鏈上金融與交易｜交件：2026-12-06 23:59（台灣時間）｜線上體驗：<部署後補網址>｜影片：<補>｜指定 commit：見下方「指定 commit」
 > 狀態：**v4（2026-11-11）**：共有期間狀態機（逐人 EIP-712 分割同意、推派代表只能表決、MEC 股利入共有帳同筆撥付）與 ME DidInfo 中繼閘門已在 ME 測試網 EVM 跑完第 4 輪（審查修正後重新部署；89 步、73 筆交易、失敗 0；9,000 股三人均分各 3,000）。示範人物、機構與憑證都是模擬；案件 R 的 ME ID 是測試網上真實存在的樣本（唯讀，不是真人遺產）。
 > 程式資料夾名 `heirscan` 沿用舊名。
 
@@ -43,20 +43,28 @@ SettleMint 把已故股東的過戶寫成一步人工 forced transfer，BaseLots
 - **ME 測試網 CosmWasm＋authz（v2 生前指定）**：生前授權合約 code id 15、`MsgExec` 分配已實測。
 
 ## 體驗方式
-- 線上：<部署後補網址；部署時要加讀鏈代理，RPC 掛掉退回快照資料>。不用錢包：股務代理工作台按 1～4 步重播測試網實測紀錄（每步附交易雜湊），按「重新讀取鏈上餘額」直接從測試網讀回股東名簿；繼承人頁看兩家機構進度與名簿異動事件。
+- **線上**：<部署後補網址>（Cloudflare Pages 靜態站＋唯讀讀鏈代理；部署步驟 `docs/部署_Cloudflare_Pages.md`）。不用錢包、不用登入：
+  1. **一分鐘看懂**：按「自動播放」，左邊現有做法、右邊本作品在測試網的實測，第 5 步看「缺一人簽，9,000 股一股都沒動」，第 6 步看「最後一人簽完，股份和股利同筆分好」。
+  2. **股務代理工作台**：兩個案件 × 8 個關卡（受理、稅閘、共有、推派代表、逐人簽署、分割、託管、領回），每步附交易雜湊；丙公司案列出從 ME 鏈上讀回的驗證等級與子帳戶錢包。
+  3. **繼承人頁**：選一位繼承人，看份額、簽署狀態、推派的代表、股利共有帳、ME ID。
+  4. **即時讀鏈**：從 ME 測試網讀回主要交易收據、持股與 ME ID 資料；測試網連不上時退回實測快照並標示。
+- 截圖：`docs/screenshots/`（桌機與手機各 6 張，2026-11-11）。
 - 本機：見「啟動步驟」。
 
 ## 啟動步驟
 ```bash
 # 需要 Node 23.6 以上（引擎直接跑 .ts）、Foundry（forge）；Rust 測試用 Docker
+git clone <倉庫連結> succession-registrar && cd succession-registrar
 cd engine && node --test                                  # 39 項：憑證、憑證包檢查、拆分預覽、應繼分（份數）、特留分、ME DidInfo 中繼
 
-cd ../contracts/succession-evm && forge test              # 53 項：單元 44＋模糊 1＋不變量 8
+cd ../contracts/succession-evm && forge test              # 58 項：單元 47＋模糊 2＋不變量 9
 #   Docker 版：docker run --rm -e FOUNDRY_OFFLINE=false -v "$PWD":/w -w /w --entrypoint forge ghcr.io/foundry-rs/foundry:v1.0.0 test
 
 cd ../heir-vault && docker run --rm -v "$PWD":/code -w /code rust:1.81 cargo test   # v2 生前授權合約 14 項
 
-cd ../../web && npm install && npm run dev                # 前端 http://localhost:5173（開發代理接測試網 RPC）
+cd ../../web && npm install && npm run dev                # 前端 http://localhost:5173（開發代理接測試網，三頁與「即時讀鏈」都可用）
+npm test                                                  # 讀鏈代理 5 項（只放行唯讀方法）
+npm run build && npx wrangler@4 pages dev dist            # 和線上相同的環境（含讀鏈代理、安全標頭）http://127.0.0.1:8788
 
 # 重跑測試網一輪（要 .secrets 裡的拋棄式測試鑰；會花少量測試幣）
 cd ../contracts/succession-evm && forge build
@@ -95,7 +103,9 @@ v3 第 2 輪（舊合約：一包憑證跨兩家股務代理、停止過戶期�
 第 1 輪（審查前版本）的合約與交易保留在 `spike/evm/out-testnet-evm_第1輪_已被取代.json`，不當作證據。
 
 ## 指定 commit
-<交件時補：commit 雜湊與 tag `submission-BEACON2026-<日期>`>
+<交件時補：commit 雜湊與 tag `submission-BEACON2026-<日期>`；評審請以這個 commit 為準>
+
+開發中的版本點：`beacon-start`（起手）→ `testnet-r3`（第 3 輪，已被取代）→ `testnet-r4`（第 4 輪證據對應的合約版本）→ 前端 v4 與讀鏈代理（11/11）。
 
 ## 11 月新增
 本作品在賽期內（2026-11-11 起）開始寫。起手骨架 commit 打 tag `beacon-start`；`git log beacon-start..` 可看完整新增紀錄。
@@ -106,6 +116,7 @@ v3 第 2 輪（舊合約：一包憑證跨兩家股務代理、停止過戶期�
 | v3 憑證包檢查與拆分預覽 `engine/src/succession.ts`、`vc.ts` 新增三種憑證 | 新寫 | 只用 Node 內建 crypto |
 | v3 測試網流程 `spike/evm/flow.mjs`、前端工作台與繼承人頁 | 新寫 | — |
 | v4 共有期間狀態機（EIP-712 逐人同意、推派代表與表決、MEC 股利共有帳）、ME DidInfo 中繼閘門 `engine/src/relay.ts`、`MeGate.t.sol`、`spike/evm/flow-v4.mjs` | 新寫（2026-11-11） | — |
+| v4 前端（一分鐘看懂、股務代理工作台、繼承人頁，讀第 4 輪實測資料）、唯讀讀鏈代理 `web/functions`、`web/server/proxy.js` | 新寫（2026-11-11） | Cloudflare Pages Functions；只放行唯讀 RPC 與 ME ID 資料查詢 |
 | v2 生前授權合約 heir-vault、應繼分與特留分、清點引擎 | 新寫 | 11 月起 |
 | SD-JWT 選擇性揭露與驗證流程的設計 | **既有（設計參考，未搬程式碼）** | 作者先前作品 ChainTrust 的 issuer-verifier |
 | 撤銷「只有發行方能撤」的規則 | **既有（概念移植）** | ChainTrust 的 RevocationRegistry；本作品重寫 |
@@ -120,7 +131,6 @@ v3 第 2 輪（舊合約：一包憑證跨兩家股務代理、停止過戶期�
 - 完稅證明沒有綁到「哪幾檔股票」；已撥轉後的更正（繼承系統表錯）沒有做成功能。
 - 繼承人的錢包在送件時就固定：送件當時沒有子帳戶的繼承人之後不能簽分割同意、也不能推派代表（這種案件目前只能走法院裁判書；他的份額會託管，建了子帳戶、等級夠了可以自己領回）。
 - 已存進共有帳的股利沒有退回發行公司的路徑（案件卡在未完稅時會一直留在共有帳）；分割後才發的股利、託管中的股份之後的股利都沒有處理。
-- 前端仍讀第 2 輪資料，還沒改接 v4 流程。
 - 鏈上公開繼承人人數、比例、錢包位址與過戶紀錄（隱私代價）；姓名、日期、證號、案號不上鏈。
 - 前端目前重播測試網紀錄並即時讀餘額，不從瀏覽器送交易。
 - AI 不觸發任何過戶或分配。
