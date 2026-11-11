@@ -1,0 +1,13 @@
+{
+  "name": "heirscan-spike-testnet",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "第一天 spike：拋棄式 demo 金鑰、store／instantiate、登記／見證／分配一輪（同一支可打測試網或本機鏈）",
+  "dependencies": {
+    "@cosmjs/cosmwasm-stargate": "0.32.4",
+    "@cosmjs/proto-signing": "0.32.4",
+    "@cosmjs/stargate": "0.32.4",
+    "cosmjs-types": "0.9.0"
+  }
+}

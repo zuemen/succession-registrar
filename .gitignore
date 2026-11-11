@@ -19,3 +19,6 @@ target/
 artifacts/
 *.wasm
 web/dist/
+
+# spike 測試網拋棄式金鑰（2026-11-12）
+.secrets/

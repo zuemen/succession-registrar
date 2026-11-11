@@ -2,6 +2,7 @@
 name = "heir-vault"
 version = "0.1.0"
 edition = "2021"
+rust-version = "1.78"
 description = "身後清點 HeirScan 生前授權合約 v2：死因贈與的鏈上履行（登記、允受、心跳、死亡證明憑證錨點、見證、時間鎖、特留分檢查、authz MsgExec 分配，不託管）"
 license = "MIT"
 
