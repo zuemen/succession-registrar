@@ -35,3 +35,23 @@ test("測試網掛掉時回 502（前端據此退回快照）", async () => {
   const r = await proxyEvm(post({ jsonrpc: "2.0", id: 1, method: "eth_chainId", params: [] }), { EVM_RPC: "http://127.0.0.1:9" });
   assert.equal(r.status, 502);
 });
+test("直連失敗時轉送備援代理（連不上備援就略過）", async (t) => {
+  const env = { EVM_RPC: "http://127.0.0.1:9", ME_REST: "http://127.0.0.1:9", FALLBACK_PROXY: "https://succession-registrar-proxy.vercel.app" };
+  const r = await proxyEvm(post({ jsonrpc: "2.0", id: 1, method: "eth_chainId", params: [] }), env);
+  if (r.status === 502) return t.skip("備援代理連不上");
+  assert.equal(r.headers.get("x-upstream"), "fallback");
+  assert.equal((await r.json()).result, "0x190");
+  const m = await proxyMe(new Request("https://x.example/api/me/metaearth/did/didInfo?did=1788228745702"), env);
+  assert.equal(m.headers.get("x-upstream"), "fallback");
+  assert.equal((await m.json()).info.kycLevel, "KYC_LEVEL_TWO");
+  assert.ok(Number(m.headers.get("grpc-metadata-x-cosmos-block-height")) > 5264000);
+  // 寫入方法在轉送前就擋掉
+  assert.equal((await proxyEvm(post({ jsonrpc: "2.0", id: 1, method: "eth_sendRawTransaction", params: [] }), env)).status, 403);
+});
+test("Vercel 代理的 lib/proxy.js 與本檔一致", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const norm = (s) => s.replace(/\r\n/g, "\n");
+  const a = norm(await readFile(new URL("../server/proxy.js", import.meta.url), "utf8"));
+  const b = norm(await readFile(new URL("../../proxy-vercel/lib/proxy.js", import.meta.url), "utf8"));
+  assert.equal(a, b, "改了 web/server/proxy.js 要複製到 proxy-vercel/lib/proxy.js 並重新部署 Vercel");
+});

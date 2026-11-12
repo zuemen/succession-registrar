@@ -7,3 +7,5 @@ compatibility_date = "2026-10-01"
 [vars]
 EVM_RPC = "http://118.175.0.249:8545"
 ME_REST = "http://118.175.0.249:1317"
+# 直連測試網失敗時的備援代理（Vercel，唯讀白名單相同）。Cloudflare 正式環境連不到 http 裸 IP，實際都走這條。
+FALLBACK_PROXY = "https://succession-registrar-proxy.vercel.app"
