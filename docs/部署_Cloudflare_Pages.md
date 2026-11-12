@@ -75,3 +75,33 @@ Cloudflare 後台 Pages → 連 GitHub 上本作品的倉庫（私人倉庫也�
 
 ## 前端在測試網連不上時
 - 前端照常可用（快照模式），評審仍可看完整流程與交易雜湊；README 附 `cast receipt` 指令讓評審自己查。
+
+## 「自己簽一次（真交易）」上線步驟（2026-11-12 分支 wallet-sign；本機已實測，尚未部署）
+評審用自己的瀏覽器錢包只做鏈下 EIP-712 簽名；交易由 Pages Function `/api/try/*`（`web/server/try.js`）用拋棄式測試鑰代送。
+Cloudflare 連不到測試網裸 IP，所以伺服器送交易經 Vercel 代理：Vercel 端只有請求帶對 `x-relay-token` 才放行 `eth_sendRawTransaction`，公開的 `/api/evm` 照樣只讀。
+
+金鑰值在本機 `heirscan/.secrets/try-keys.json`（不進版控）。**以下指令會互動式要你貼上值；不要把值寫進任何檔案、指令列歷史或對話。**
+
+1. 先產生一段隨機字串當中繼通行碼（兩邊同一個值），例如 `node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"`。
+2. Vercel 備援代理加環境變數並重新部署（`lib/proxy.js` 這次也改了：錢包需要的唯讀方法、OPTIONS／CORS、中繼送交易）：
+   - `cd proxy-vercel && npx vercel env add RELAY_TOKEN production`（貼第 1 步的值）
+   - `npx vercel deploy --prod --yes`
+3. Cloudflare Pages secret（`cd web`，每一個都會提示貼上值）：
+
+   | 名稱 | 值從哪裡來 | 用途 |
+   |---|---|---|
+   | `TRY_RELAY_KEY` | try-keys.json 的 `tryRelay.privateKey` | 中繼／出資；示範註冊表登記員、KYC 模擬發證者、代送評審簽章 |
+   | `TRY_OP_KEY` | `tryOp.privateKey` | 體驗案件的經辦 |
+   | `TRY_AP_KEY` | `tryAp.privateKey` | 體驗案件的覆核 |
+   | `TRY_HEIR_SEED` | `heirSeed.privateKey` | 推導每件體驗案件前兩位繼承人的測試鑰 |
+   | `TRY_RPC_TOKEN` | 第 1 步的值 | 經 Vercel 代理送交易的通行碼 |
+
+   指令：`npx wrangler@4 pages secret put TRY_RELAY_KEY --project-name succession-registrar`（其餘四個同樣）。`tryIssuer` 只在本機備案件用，**不要**放上 Cloudflare。
+4. （建議）每日上限跨機器準確：建 KV `npx wrangler@4 kv namespace create TRY_KV`，在 Pages 專案設定綁定名稱 `TRY_KV`（或在 `wrangler.toml` 加 `[[kv_namespaces]] binding = "TRY_KV" id = "<建立時回的 id>"`）。沒綁定也能用，但每日計數只在單一執行個體記憶體，上限不精確（另有「每位址 1 件」與「體驗案件池用完」兩道鏈上限制）。
+5. 建置、部署：`npm run build && npx wrangler@4 pages deploy dist --project-name succession-registrar --branch main`
+6. 部署後驗證：
+   - `curl -s https://<網址>/api/try/info` 應回 `"chainId":400`、`"open":true`（`NOT_CONFIGURED` 表示 secret 沒設齊；`KEY_MISMATCH` 表示鑰和 `web/server/try-pool.json` 對不上）
+   - `curl -s https://<網址>/api/try/stats` 回外部錢包真簽次數（從鏈上 ConsentGiven 事件數）
+   - 用真的 MetaMask 走一次「自己簽一次（真交易）」分頁，確認加網路、簽名、收到 3,000 股。
+   - 本機重跑端到端：`cd web && npx wrangler@4 pages dev dist --port 8788 --ip 127.0.0.1`（`.dev.vars` 放上表五個值＋`TRY_RPC=http://118.175.0.249:8545`，`.dev.vars` 已 gitignore）→ `python test/e2e_try_wallet.py`
+7. 補體驗案件（池用完時）：`cd spike/evm && timeout 900 node make-try-pool.mjs 80`（補到 80 件，會重寫 `web/server/try-pool.json`），然後重新建置部署。目前 40 件（案號 8～47），本機實測用掉 8、9。

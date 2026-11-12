@@ -57,6 +57,11 @@ SettleMint 把已故股東的過戶寫成一步人工 forced transfer，BaseLots
   4. **股務代理工作台**：兩個案件 × 8 個關卡（受理、稅閘、共有、推派代表、逐人簽署、分割、託管、領回），每步附交易雜湊；丙公司案列出 4 位繼承人從 ME 鏈上讀回的驗證等級、收股錢包來源與結果（隊員那一格只顯示代號與結果）。
   5. **繼承人頁**：選一位繼承人，看份額、簽署狀態、推派的代表、股利共有帳、ME ID。
   6. **即時讀鏈**：從 ME 測試網讀回主要交易收據、持股與 ME ID 資料；測試網連不上時退回實測快照並標示。
+  7. **自己簽一次（真交易）**（分頁 `#try`）：用自己的瀏覽器錢包（目前請用 MetaMask；沒有錢包可按「用一次性測試錢包體驗」）當一件遺產案的第 3 位繼承人。
+     連錢包時會請你加入「ME 測試網 EVM（鏈編號 400）」→ 按「開案」（伺服器在示範身分註冊表把你的位址登記成模擬 ME ID、送件、代送前兩位的簽章，停在 2/3）
+     → 按「用錢包簽名」（eth_signTypedData_v4，只是鏈下簽名，不花錢）→ 伺服器代送你的簽章並覆核分割，**3,000 股真的撥到你的錢包**，頁面從鏈上讀回持股並附交易雜湊，可按「把代幣加到錢包」。
+     不需要 MEC；每個位址限 1 次、全站每天上限 50 件。簽名人必須是案件登記的那個錢包（換錢包簽會被拒絕）。頁首顯示「外部錢包真簽 N 次／N 個不同位址」，從鏈上 ConsentGiven 事件數。
+     本機實測（2026-11-12，wrangler pages dev＋Playwright 注入拋棄鑰錢包，打 ME 測試網）：案號 8、9 分割成功，評審位址各收 3,000 股；紀錄 `spike/evm/out-testnet-evm-try-e2e.json`、截圖 `docs/screenshots/try/`。部署前要設 secret，見 `docs/部署_Cloudflare_Pages.md`。
 - 截圖：`docs/screenshots/live/r5b_*`（第 5b 輪正式站畫面，2026-11-12 22:25 重拍（修正頁尾為 15 種錯誤並重新部署後），桌機 1440＋手機 390，Playwright 真實瀏覽器，常駐案件與「即時讀鏈」皆為當下從測試網讀回；26 張）；第 5 輪 `docs/screenshots/live/r5_*` 與 `docs/screenshots/r5/`、舊版 `docs/screenshots/`（2026-11-11）保留。
 - 本機：見「啟動步驟」；本機示範模式（真的在遊樂場案件上按最後一個簽名結案）只在開發伺服器出現。
 
@@ -74,7 +79,7 @@ cd ../heir-vault && docker run --rm -v "$PWD":/code -w /code rust:1.81 cargo tes
 cd ../../web && npm install && npm run dev                # 前端 http://localhost:5173（開發代理接測試網，三頁、常駐案件、「自己按」與「即時讀鏈」都可用）
 #   本機示範模式：開發伺服器才有「按最後一個簽名（本機示範）」，真的在遊樂場案件 Q2／Q3 上送第 3 個簽名並分割（每件只能一次；常駐案件 P 一律拒絕）。
 #   要 .secrets 裡的拋棄式測試鑰；正式建置（npm run build）不含這一段。本機 anvil 演練：EVM_RPC=http://127.0.0.1:8646 HEARTH_LOCAL_OUT=out-local-v5-standing-p4.json npm run dev
-npm test                                                  # 12 項：讀鏈代理（只放行唯讀方法）、錯誤選擇器與 caseStatus 解碼、呼叫編碼、standing.json 不含金鑰、本機示範端點只收遊樂場
+npm test                                                  # 22 項（含 test/try.test.mjs「自己簽一次」API）：讀鏈代理（只放行唯讀方法）、錯誤選擇器與 caseStatus 解碼、呼叫編碼、standing.json 不含金鑰、本機示範端點只收遊樂場
 npm run build && npx wrangler@4 pages dev dist            # 和線上相同的環境（含讀鏈代理、安全標頭）http://127.0.0.1:8788
 
 # 重查第 5b 輪（任何人，不用金鑰、不送交易）
