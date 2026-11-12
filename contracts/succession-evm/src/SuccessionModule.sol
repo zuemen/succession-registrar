@@ -17,7 +17,10 @@ import {SecurityToken} from "./SecurityToken.sol";
 ///   - 共有期間發行公司發的 MEC 股利進共有帳，分割時和股份同一筆依比例撥付；不合格繼承人的股份與股利一起託管、取得資格後由本人錢包一起領回。
 ///   - 股務準則 §41（類推）：停止過戶期間只有發行公司能設，期間內不撥轉。
 ///   - 四眼原則：經辦（operator）受理、送件、提分割案；覆核（approver）登記共有與分割。
-/// @dev 本模組必須是代幣的 agent，且在身分註冊表是系統託管帳戶（forcedTransfer 要求收款方已驗證）。
+///   - 繼承鎖：代幣用 setSuccessionModule 綁定本模組後，案件 Opened／Planned／HeldInCommon 期間被繼承人地址、以及本模組代管的
+///     股份（共有帳、託管）只有本模組能動（isLocked）——發行公司也不能單方過戶；撤件後解鎖。
+/// @dev 本模組必須是代幣的 agent（正式做法：代幣 setSuccessionModule，設一次、不能移除），且在身分註冊表是系統託管帳戶
+///      （forcedTransfer 要求收款方已驗證）。
 contract SuccessionModule {
     enum Status {
         None,
@@ -227,6 +230,9 @@ contract SuccessionModule {
 
     /// 送件：繼承系統表（必）＋各繼承人自己的錢包。heirDids 必須與繼承系統表錨點綁定的清單完全相同（sha256(abi.encode(heirDids))）。
     /// 錢包由經辦登打，但之後每一步（推派、同意、受領）都要該錢包本人簽，而且註冊表裡這個錢包必須對應同一個 ME ID。
+    /// wallets 由經辦照註冊表（IdentityRegistry.walletOf／meDid）填：有錢包填錢包；沒有錢包但主帳戶型別未登記（mainKeyType 0）
+    /// 填主帳戶 0x（分割時進託管，主帳戶 proveMainAccount 自證後自己 claimEscrow）；Cosmos 型主帳戶且沒有子帳戶填零位址
+    /// （該份進託管，等本人綁定子帳戶）。
     function submitPlan(uint256 caseId, bytes32 heirshipVc, bytes32[] calldata heirDids, address[] calldata wallets) external {
         Case storage c = _cases[caseId];
         _onlyOperator(c.token);
@@ -460,6 +466,33 @@ contract SuccessionModule {
     }
 
     // ---------------- 查詢 ----------------
+
+    /// 繼承鎖（代幣的 _checkSuccessionLock 呼叫）：本模組自己的地址（共有帳與託管）永遠鎖；
+    /// 被繼承人地址在案件 Opened／Planned／HeldInCommon 期間鎖；撤件（Cancelled）或分割完成（Executed）後解鎖。
+    function isLocked(address token, address holder) external view returns (bool) {
+        if (holder == address(this)) return true;
+        uint256 id = activeCase[token][holder];
+        if (id == 0) return false;
+        Status s = _cases[id].status;
+        return s == Status.Opened || s == Status.Planned || s == Status.HeldInCommon;
+    }
+
+    /// 扁平查詢（給前端與 cast 直接讀）：status 是 Status 的序號（0 None｜1 Opened｜2 Planned｜3 HeldInCommon｜4 Executed｜5 Cancelled）
+    function caseStatus(uint256 caseId)
+        external
+        view
+        returns (
+            uint8 status,
+            uint32 consentCount,
+            uint256 heirs,
+            uint256 commonPool,
+            uint256 commonDividend,
+            uint32 proposalNonce
+        )
+    {
+        Case storage c = _cases[caseId];
+        return (uint8(c.status), c.consentCount, c.heirDids.length, c.commonPool, c.commonDividend, c.proposalNonce);
+    }
 
     function getCase(uint256 caseId) external view returns (Case memory) {
         return _cases[caseId];

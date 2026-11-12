@@ -43,6 +43,8 @@ contract Handler is Test {
     uint256 public holds; // 登記共有成功次數
     uint256 public partitions; // 分割成功次數
     uint256 public partitionsBlocked; // 已登記共有、已有提案，覆核按分割卻被擋的次數
+    bool public lockBypassed; // 繼承鎖鎖住時發行公司強轉成功 → 不變量失敗
+    uint256 public issuerForceTries; // 鎖住時發行公司試圖強轉的次數
 
     constructor(Cfg memory c, bytes32[] memory h, address[] memory w, uint256[] memory k) {
         cfg = c;
@@ -198,6 +200,24 @@ contract Handler is Test {
         }
     }
 
+    /// 發行公司把自己移除再加回 agent，然後強轉被繼承人或模組（共有帳＋託管）的股份。
+    /// 鎖住時必須失敗；沒鎖（沒有案件、已撤件、已分割）時對被繼承人地址照 EIP-3643 原樣可轉。
+    function issuerForce(bool fromModule, uint16 amt) external {
+        address from = fromModule ? address(cfg.mod) : cfg.deceased;
+        uint256 bal = cfg.tok.balanceOf(from);
+        if (bal == 0) return;
+        uint256 a = bound(amt, 1, bal);
+        bool locked = cfg.mod.isLocked(address(cfg.tok), from);
+        if (locked) issuerForceTries++;
+        vm.startPrank(cfg.issuer);
+        cfg.tok.removeAgent(cfg.issuer);
+        cfg.tok.addAgent(cfg.issuer);
+        try cfg.tok.forcedTransfer(from, cfg.stranger, a) {
+            if (locked) lockBypassed = true;
+        } catch {}
+        vm.stopPrank();
+    }
+
     function strayTransfer(uint8 amt) external {
         uint256 bal = cfg.tok.balanceOf(cfg.stranger);
         if (bal == 0) return;
@@ -290,5 +310,10 @@ contract SuccessionInvariantTest is Base {
 
     function invariant_representativeCannotMoveShares() public view {
         assertFalse(h.repMovedShares());
+    }
+
+    /// 繼承鎖：案件進行中與託管股份，發行公司（就算加回 agent）也強轉不動
+    function invariant_issuerCannotBypassSuccessionLock() public view {
+        assertFalse(h.lockBypassed());
     }
 }

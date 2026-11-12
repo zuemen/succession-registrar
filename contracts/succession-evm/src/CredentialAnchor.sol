@@ -3,7 +3,7 @@ pragma solidity 0.8.24;
 
 /// @title 繼承憑證錨點（EVM 版）
 /// @notice 鏈上只放憑證雜湊、種類、發行方、主體代碼（被繼承人 ME ID 的雜湊）與內容綁定雜湊；不放姓名、日期、證號、憑證本體。
-/// @dev 憑證本體是 SD-JWT VC（engine/src/vc.ts），留在繼承人皮夾與股務代理機構。
+/// @dev 憑證本體是 SD-JWT VC（engine/src/vc.ts），由發證機關簽發、股務代理機構存檔，鏈上只錨雜湊。
 ///      為什麼在 EVM 另做錨點、不沿用 CosmWasm 錨點：過戶模組要在同一筆交易裡同步讀錨點，
 ///      ME 測試網 EVM 參數 extra_eips 為空，本次沒有找到 EVM 合約呼叫 CosmWasm 合約的預編譯（推論，未見文件）。
 contract CredentialAnchor {

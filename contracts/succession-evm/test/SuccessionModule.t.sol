@@ -593,12 +593,20 @@ contract SuccessionModuleTest is Base {
     }
 
     function test_moduleMustBeAgent() public {
+        // 綁了繼承模組的代幣不能移除模組 agent（繼承鎖）；沒綁、也沒加模組為 agent 的代幣不能受理
         vm.prank(issuerA);
+        vm.expectRevert(SecurityToken.CannotRemoveSuccessionModule.selector);
         tokA.removeAgent(address(mod));
+        vm.startPrank(issuerA);
+        SecurityToken bare = new SecurityToken("BARE", "BARE", reg, compA);
+        bare.addAgent(issuerA);
+        bare.mint(deceased, 10);
+        mod.appointRegistrar(address(bare), opA, apA);
+        vm.stopPrank();
         _anchorAll(true);
         vm.prank(opA);
         vm.expectRevert(SuccessionModule.NotAgentOfToken.selector);
-        mod.openCase(address(tokA), deceased, DEATH_VC);
+        mod.openCase(address(bare), deceased, DEATH_VC);
     }
 
     // ---------- ME EVM 原生幣精度：1 umec＝1e10 wei（第 4 輪實測的帳實差 1e10 wei） ----------

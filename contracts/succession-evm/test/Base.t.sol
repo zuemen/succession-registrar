@@ -80,7 +80,7 @@ abstract contract Base is Test {
         tokA = new SecurityToken(unicode"示範甲公司普通股", "DEMO-A", reg, compA);
         compA.bindToken(address(tokA));
         tokA.addAgent(issuerA);
-        tokA.addAgent(address(mod));
+        tokA.setSuccessionModule(address(mod)); // 繼承鎖：設一次、模組同時成為 agent
         tokA.mint(deceased, 10_000);
         tokA.mint(child1, 100);
         mod.appointRegistrar(address(tokA), opA, apA);
@@ -91,7 +91,7 @@ abstract contract Base is Test {
         tokB = new SecurityToken(unicode"示範乙公司特別股", "DEMO-B", reg, compB);
         compB.bindToken(address(tokB));
         tokB.addAgent(issuerB);
-        tokB.addAgent(address(mod));
+        tokB.setSuccessionModule(address(mod));
         tokB.mint(deceased, 3_001);
         mod.appointRegistrar(address(tokB), opB, apB);
         vm.stopPrank();
