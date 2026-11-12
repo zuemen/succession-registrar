@@ -1,6 +1,6 @@
 import { useState } from "react";
 import {
-  CASES, R_DECEASED, R_HEIRS, R_LABEL, S_PEOPLE, STAGES, STAGE_NOTE, balKey, mec, n, plainRevert, plainStep, short, stageOf,
+  CASES, MEMBER, R_DECEASED, R_HEIRS, R_LABEL, S_PEOPLE, STAGES, STAGE_NOTE, WALLET_SOURCE, balKey, isTestDid, mec, n, plainRevert, plainStep, rPaid, short, stageOf,
   type CaseKey, type DemoCase, type Live, type Stage, type Step,
 } from "./data";
 
@@ -45,8 +45,8 @@ export function Registrar({ d, live }: { d: DemoCase; live: Live | null }) {
           {stage === "受理" && <Identity d={d} c={c} live={live} />}
           {cur.length === 0 && stage !== "託管" && (
             <p className="muted">
-              {c === "R" && stage === "推派代表" && "丙公司案的繼承人是測試網上別人的 ME ID，我們沒有私鑰，所以這一案沒有推派代表與錢包簽名，改走法院裁判書。推派與簽名請看丁公司案。"}
-              {c === "R" && stage === "領回" && "繼承人三的 ME ID 驗證等級 1 級、沒有子帳戶錢包，他那份還在託管；要等他建好子帳戶、升到 2 級才能自己領回（這是測試網上別人的帳號，不由我們操作）。"}
+              {c === "R" && stage === "推派代表" && "丙公司案的繼承人是測試網上別人的 ME ID 與隊員本人的 ME ID：別人的我們沒有私鑰，隊員的也不拿來簽任何東西，所以這一案沒有推派代表與錢包簽名，改走法院裁判書。推派與簽名請看丁公司案。"}
+              {c === "R" && stage === "領回" && "兩格還在託管：繼承人三（隊員）的主帳戶公鑰還沒上鏈，要等本人用主帳戶自證後才能自己領回；繼承人四的 ME ID 驗證等級 1 級、沒有子帳戶錢包，要等他建好子帳戶、升到 2 級（這是測試網上別人的帳號，不由我們操作）。"}
             </p>
           )}
           <ul className="steps">
@@ -104,24 +104,32 @@ function Identity({ d, c, live }: { d: DemoCase; c: CaseKey; live: Live | null }
   return (
     <div className="card">
       <h3>從 ME 鏈上讀回的 ME ID 資料</h3>
-      <p className="muted">身分註冊表只收照 ME 鏈上 ME ID 資料寫入的驗證等級、狀態與子帳戶錢包，並記下查詢時的 ME 區塊高度；手動登記、手填等級都會被合約擋下。收股錢包就是該 ME ID 的子帳戶錢包。</p>
+      <p className="muted">身分註冊表只收照 ME 鏈上 ME ID 資料寫入的驗證等級、狀態、子帳戶與主帳戶公鑰型別，並記下查詢時的 ME 區塊高度；手動登記、手填等級都會被合約擋下。收股錢包由合約依這些資料判定，來源寫在「收股錢包」欄。</p>
       <table className="did">
         <thead>
-          <tr><th>角色／ME ID</th><th>驗證等級<small>（kycLevel）</small></th><th>子帳戶錢包<small>（sub_account）</small></th><th>寫入</th></tr>
+          <tr><th>角色／ME ID</th><th>驗證等級<small>（kycLevel）</small></th><th>收股錢包<small>（來源）</small></th><th>寫入</th></tr>
         </thead>
         <tbody>
           {[R_DECEASED, ...R_HEIRS].map((id) => {
             const r = d.relay[id];
-            const l = live?.did[id];
-            const same = l && l.kycLevel === r.kycLevel && l.subAccountMe === r.subAccountMe;
+            const member = id === MEMBER;
+            const l = isTestDid(id) ? live?.did[id] : undefined;
+            const same = l && l.kycLevel === r.kycLevel && l.subAccountMe === (r.subAccountMe ?? "");
+            const src = WALLET_SOURCE[r.walletSource] ?? "—";
             return (
               <tr key={id}>
-                <td><b>{R_LABEL[id]}</b><br /><code>{id}</code></td>
+                <td><b>{R_LABEL[id]}</b><br />{member ? <span>{MEMBER}</span> : <code>{id}</code>}</td>
                 <td>
                   {r.kycLevel} 級{r.kycLevel < 2 && <span className="warn">（不到 2 級，不能收股）</span>}
                   {l && <><br /><span className={same ? "sure" : "warn"}>鏈上讀回 {l.kycLevel} 級{same ? "，一致" : "，和寫入時不同"}</span></>}
+                  {member && <><br /><small className="muted">真人帳號：只在實測時唯讀查詢一次，頁面不即時查</small></>}
                 </td>
-                <td>{r.subAccountMe ? <code>{short(r.subAccountMe, 10)}</code> : <span className="warn">沒有子帳戶</span>}</td>
+                <td>
+                  <span className={r.walletSource === 0 ? "warn" : "sure"}>{src}</span>
+                  {r.walletSource === 1 && r.subAccount && <><br /><code>{short(r.subAccount)}</code></>}
+                  {member && <><br /><small className="muted">主帳戶公鑰還沒上鏈，看不出帳戶型別 → 先託管，本人用主帳戶自證後才能領</small></>}
+                  {!member && r.walletSource === 0 && id !== R_DECEASED && <><br /><small className="muted">沒有子帳戶錢包</small></>}
+                </td>
                 <td>
                   <small>ME 高度 {r.meHeight.toLocaleString()}<br />交易 <code title={r.tx}>{short(r.tx)}</code></small>
                   {l?.height && <><br /><small className="sure">現在 ME 高度 {l.height.toLocaleString()}</small></>}
@@ -131,7 +139,7 @@ function Identity({ d, c, live }: { d: DemoCase; c: CaseKey; live: Live | null }
           })}
         </tbody>
       </table>
-      <p className="hint">任何人都可以用同一個網址查回這些資料：<code>{d.meRest}/metaearth/did/didInfo?did=&lt;ME ID&gt;</code></p>
+      <p className="hint">任何人都可以用同一個網址查回測試帳號的資料：<code>{d.meRest}/metaearth/did/didInfo?did=&lt;ME ID&gt;</code>（隊員那一格不公開號碼）</p>
     </div>
   );
 }
@@ -145,18 +153,28 @@ function Escrow({ d, c, live }: { d: DemoCase; c: CaseKey; live: Live | null }) 
       </div>
     );
   }
-  const h = d.summary.R.holders["2602273538161"];
   const lv = live?.balances[balKey(d.contracts.tokenR, d.contracts.module)];
+  const esc = R_HEIRS.filter((x) => d.summary.R.holders[x].escrowedShares !== "0");
   return (
     <div className="card">
-      <h3>繼承人三的託管（ME 鏈上驗證等級 1 級、沒有子帳戶錢包）</h3>
+      <h3>丙公司案的託管（{esc.length} 位）</h3>
       <table>
+        <thead><tr><th>繼承人</th><th className="num">託管股份</th><th className="num">託管股利</th><th>為什麼託管</th></tr></thead>
         <tbody>
-          <tr><td>託管股份</td><td className="num">{n(h.escrowedShares)} 股{lv !== undefined && <span className="sure">（鏈上讀回託管帳戶持有 {n(lv)} 股）</span>}</td></tr>
-          <tr><td>託管股利</td><td className="num">{mec(h.escrowedDividendWei)} MEC</td></tr>
-          <tr><td>為什麼是 3,334 股</td><td>10,000 股三人均分除不盡，餘數 1 股給最後一位</td></tr>
+          {esc.map((x) => {
+            const h = d.summary.R.holders[x];
+            return (
+              <tr key={x}>
+                <td>{R_LABEL[x]}</td>
+                <td className="num">{n(h.escrowedShares)} 股</td>
+                <td className="num">{mec(h.escrowedDividendWei)} MEC</td>
+                <td>{x === MEMBER ? "主帳戶公鑰還沒上鏈，帳戶型別證明不了（無錢包．託管）" : "驗證等級 1 級、沒有子帳戶錢包（無錢包．託管）"}</td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
+      <p className="hint">託管帳戶持有 {n(d.summary.moduleShares.R)} 股（實測快照）{lv !== undefined && <span className="sure">　鏈上讀回 {n(lv)} 股</span>}。10,000 股四人各 1 份，剛好每人 2,500 股；0.03 MEC 股利每人 0.0075 MEC。</p>
     </div>
   );
 }
@@ -169,8 +187,8 @@ function Register({ d, c, live }: { d: DemoCase; c: CaseKey; live: Live | null }
           { label: "託管帳戶", addr: d.contracts.module, snap: d.summary.moduleShares.S },
         ]
       : [
-          ...R_HEIRS.slice(0, 2).map((id) => ({ label: `${R_LABEL[id]}（${id}）`, addr: d.relay[id].subAccount, snap: d.summary.R.holders[id].shares })),
-          { label: "託管帳戶（繼承人三的份額）", addr: d.contracts.module, snap: d.summary.moduleShares.R },
+          ...rPaid(d).map((id) => ({ label: `${R_LABEL[id]}（${id}）`, addr: d.summary.R.holders[id].planWallet, snap: d.summary.R.holders[id].shares })),
+          { label: "託管帳戶（繼承人三（隊員）與繼承人四的份額）", addr: d.contracts.module, snap: d.summary.moduleShares.R },
         ];
   const tok = c === "S" ? d.contracts.tokenS : d.contracts.tokenR;
   return (

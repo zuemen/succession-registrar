@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { R_HEIRS, R_LABEL, S_PEOPLE, balKey, mec, n, short, type DemoCase, type Live, type Step } from "./data";
+import { MEMBER, R_HEIRS, R_LABEL, S_PEOPLE, WALLET_SOURCE, balKey, isTestDid, mec, n, sDividend, short, type DemoCase, type Live, type Step } from "./data";
 
 type Who = { c: "S" | "R"; k: string };
 const PEOPLE: Array<Who & { label: string }> = [
@@ -13,7 +13,8 @@ export function Heir({ d, live }: { d: DemoCase; live: Live | null }) {
   const [who, setWho] = useState<Who>({ c: "S", k: "child2" });
   const tl = d.timeline[who.c];
   const find = (re: RegExp): Step | undefined => tl.find((s) => re.test(s.step));
-  const name = who.c === "S" ? S_PEOPLE[who.k] : `${R_LABEL[who.k]}（ME ID ${who.k}）`;
+  const isMember = who.c === "R" && who.k === MEMBER;
+  const name = who.c === "S" ? S_PEOPLE[who.k] : isMember ? `${R_LABEL[who.k]}：${MEMBER}` : `${R_LABEL[who.k]}（ME ID ${who.k}）`;
 
   // 份額與股利
   let shares = "", wallet = "", div = "", divState = "", state = "";
@@ -22,8 +23,7 @@ export function Heir({ d, live }: { d: DemoCase; live: Live | null }) {
     const h = d.summary.S.holders[who.k];
     shares = h.shares;
     wallet = h.address;
-    const got = BigInt(h.nativeWei) - BigInt(d.nativeBeforePartition.S[who.k]);
-    div = mec(got);
+    div = mec(sDividend(d, who.k));
     escrowed = who.k === "child2";
     divState = escrowed ? "分割時先託管，取得資格後和股份同一筆領回" : "分割時和股份同一筆撥到我的錢包";
     state = escrowed ? "已領回（原本託管）" : "已撥到我的錢包";
@@ -31,12 +31,13 @@ export function Heir({ d, live }: { d: DemoCase; live: Live | null }) {
     const h = d.summary.R.holders[who.k];
     escrowed = h.escrowedShares !== "0";
     shares = escrowed ? h.escrowedShares : h.shares;
-    wallet = d.relay[who.k].subAccount;
-    div = mec(escrowed ? h.escrowedDividendWei : "100000000000000");
+    wallet = escrowed ? "" : h.planWallet;
+    div = mec(escrowed ? h.escrowedDividendWei : h.nativeDeltaAtPartitionWei ?? "0");
     divState = escrowed ? "和股份一起託管中" : "分割時和股份同一筆撥到我的子帳戶錢包";
-    state = escrowed ? "託管中（驗證等級 1 級、沒有子帳戶錢包）" : "已撥到我的子帳戶錢包";
+    state = !escrowed ? "已撥到我的子帳戶錢包" : isMember ? "託管中（主帳戶公鑰還沒上鏈，自證後本人領回）" : "託管中（驗證等級 1 級、沒有子帳戶錢包）";
   }
-  const liveBal = who.c === "S" || !escrowed ? live?.balances[balKey(who.c === "S" ? d.contracts.tokenS : d.contracts.tokenR, wallet)] : undefined;
+  const source = who.c === "R" ? WALLET_SOURCE[d.summary.R.holders[who.k].walletSource] : "示範錢包（模擬身分）";
+  const liveBal = wallet && (who.c === "S" || !escrowed) ? live?.balances[balKey(who.c === "S" ? d.contracts.tokenS : d.contracts.tokenR, wallet)] : undefined;
   const sign = who.c === "S" ? find(SIGN_RE[who.k]) : undefined;
   const nom = who.c === "S" ? find(NOM_RE[who.k]) : undefined;
   const eip = who.c === "S" ? d.eip712[who.k] : undefined;
@@ -58,8 +59,8 @@ export function Heir({ d, live }: { d: DemoCase; live: Live | null }) {
         <div className="card">
           <h3>我的份額</h3>
           <p className="huge">{n(shares)} <small>股</small></p>
-          <p>應繼分 1/3（全部份數 3 份中的 1 份）｜{state}</p>
-          <p className="hint">收股錢包 <code>{short(wallet)}</code>{liveBal !== undefined && <span className="sure">　鏈上讀回持有 {n(liveBal)} 股</span>}</p>
+          <p>應繼分 {who.c === "S" ? "1/3（全部份數 3 份中的 1 份）" : "1/4（全部份數 4 份中的 1 份）"}｜{state}</p>
+          <p className="hint">收股錢包：{source}{wallet && <>　<code>{short(wallet)}</code></>}{liveBal !== undefined && <span className="sure">　鏈上讀回持有 {n(liveBal)} 股</span>}</p>
         </div>
 
         <div className="card">
@@ -71,7 +72,7 @@ export function Heir({ d, live }: { d: DemoCase; live: Live | null }) {
               {sign?.tx && <p className="hint">交易 <code title={sign.tx}>{short(sign.tx, 10)}</code>（區塊 {Number(sign.block).toLocaleString()}）</p>}
             </>
           ) : (
-            <p>這一案用模擬法院裁判書代替全體簽名：這些是測試網上別人的 ME ID，我們沒有私鑰，不能替他們簽。</p>
+            <p>{isMember ? "這一案用模擬法院裁判書代替全體簽名：隊員本人的 ME ID 只做唯讀查詢，沒有簽任何東西、沒有用它送交易。" : "這一案用模擬法院裁判書代替全體簽名：這些是測試網上別人的 ME ID，我們沒有私鑰，不能替他們簽。"}</p>
           )}
         </div>
 
@@ -96,16 +97,20 @@ export function Heir({ d, live }: { d: DemoCase; live: Live | null }) {
             ))}
           </ul>
           <p>我的那一份：<b>{div} MEC</b>｜{divState}</p>
-          {who.c === "S" && <p className="hint">0.05 MEC 三人分不整除，加上 ME 原生幣最小單位的尾差，實際到帳略少於三分之一；合約已修，下一輪上鏈驗證。</p>}
+          {who.c === "S" && <p className="hint">0.05 MEC 三人分不整除：合約依 ME 原生幣最小單位整數分配，母親、長子各 0.016666 MEC，尾數給最後一位（次子 0.016668 MEC）；事件金額＝實際到帳（第 5 輪實測）。</p>}
         </div>
 
         <div className="card">
           <h3>我的 ME ID</h3>
           {who.c === "R" ? (
             <>
-              <p>驗證等級 <b>{d.relay[who.k].kycLevel} 級</b>（kycLevel）{live?.did[who.k] && <span className="sure">　鏈上讀回 {live.did[who.k].kycLevel} 級</span>}</p>
+              <p>驗證等級 <b>{d.relay[who.k].kycLevel} 級</b>（kycLevel）{isTestDid(who.k) && live?.did[who.k] && <span className="sure">　鏈上讀回 {live.did[who.k].kycLevel} 級</span>}</p>
               <p>子帳戶錢包（sub_account）：{d.relay[who.k].subAccountMe ? <code>{short(d.relay[who.k].subAccountMe, 10)}</code> : <span className="warn">沒有</span>}</p>
-              <p className="hint">從 ME 鏈上讀回的資料（ME 高度 {d.relay[who.k].meHeight.toLocaleString()}）。測試網上既有的測試帳號，不是真人。</p>
+              <p>收股錢包來源：<b>{source}</b></p>
+              <p className="hint">
+                從 ME 鏈上讀回的資料（ME 高度 {d.relay[who.k].meHeight.toLocaleString()}）。
+                {isMember ? "隊員本人的 ME ID（真人）：只在實測時唯讀查詢一次，頁面不顯示號碼與位址、也不即時查詢。" : "測試網上既有的測試帳號，不是真人。"}
+              </p>
             </>
           ) : (
             <p>模擬身分，驗證等級{who.k === "child2" ? " 1 級，分割後升到 2 級" : " 2 級"}（模擬值）。</p>

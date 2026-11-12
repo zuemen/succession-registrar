@@ -145,7 +145,94 @@ export function exportWebV5(outFile = resolve(here, "out-testnet-evm-v5.json")) 
   return JSON.parse(text);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url) && process.argv[2] === "--v5") {
+// 第 5 輪常駐案件（standing-v5.mjs 的紀錄檔）→ web/public/standing.json，給 Demo 頁最上方的「常駐案件即時狀態」與唯讀版「自己按」。
+// 只挑公開資料：位址、案號、三個模擬呼叫的 to／from／calldata、錯誤選擇器對照、快照值、對照組 tx、重查指令。
+// 不帶任何金鑰、不帶遊樂場案件（遊樂場只給本機示範模式用，那邊直接讀紀錄檔）、不帶寫有金鑰檔名的說明文字。
+const SEL = { caseStatus: "0xffaad7f2", consented: "0x2a225b63", balanceOf: "0x70a08231" }; // cast sig 算出（見 web/src/chain.ts）
+const word = (x) => BigInt(x).toString(16).padStart(64, "0");
+
+export function buildStanding(o) {
+  const P = o.cases.P;
+  const C = o.control;
+  const S = o.summary.P;
+  const rpc = o.rpc;
+  const sims = {};
+  for (const [k, v] of Object.entries(P.simulations)) sims[k] = { to: v.to, from: v.from, fn: v.fn, calldata: v.calldata, expected: v.expected };
+  const caseStatusData = SEL.caseStatus + word(P.caseId);
+  const ep = sims.executePartition;
+  const data = {
+    note: "ME 測試網 EVM（chain id 400）第 5 輪常駐案件 P（卡在 2/3 簽名、永遠不結案）與對照組 C（一般 ERC-3643 forcedTransfer）。所有身分都是模擬身分；示範代幣不是真股票；第三位繼承人的私鑰產生後即丟棄。",
+    round: o.round,
+    source: "out-testnet-evm-v5-standing.json",
+    generatedAt: new Date().toISOString(),
+    chainId: o.chainId,
+    rpc,
+    module: o.contracts.module,
+    token: P.token,
+    caseId: P.caseId,
+    proposalNonce: P.proposalNonce,
+    shares: 9000,
+    addresses: { ...P.addresses, impostor: P.impostor.signer },
+    consentTxs: [P.consents.heir1, P.consents.heir2].map((c) => ({ signer: c.signer, tx: c.tx, block: c.block })),
+    addAgentTx: P.addAgentTx,
+    completedBlock: P.completedBlock,
+    selectors: SEL,
+    simulations: sims,
+    errorSelectors: o.errorSelectors,
+    snapshot: {
+      block: o.stats.toBlock,
+      at: o.stats.finishedAt,
+      status: S.status,
+      consentCount: S.consentCount,
+      heirs: Number(S.heirs),
+      commonPool: S.commonPool,
+      commonDividendWei: S.commonDividend,
+      proposalNonce: S.proposalNonce,
+      consented: S.consented,
+      heirBalances: [S.balances.heirP1, S.balances.heirP2, S.balances.heirP3],
+      moduleBalance: S.balances.module,
+      deceasedBalance: S.balances.deceased,
+    },
+    control: {
+      token: C.token, agent: C.agent, deceased: C.deceased, heir1: C.heir1,
+      tx: C.tx, block: C.block, gasUsed: C.gasUsed, status: C.status,
+      measures: C.measures, balancesAfter: C.balancesAfter, positioning: C.positioning,
+    },
+    recheck: {
+      rpc,
+      cast: [
+        `R=${rpc}; M=${o.contracts.module}; T=${P.token}`,
+        `cast call --rpc-url $R $M "caseStatus(uint256)(uint8,uint32,uint256,uint256,uint256,uint32)" ${P.caseId}`,
+        `cast call --rpc-url $R $M "consented(uint256,uint32,uint256)(bool)" ${P.caseId} ${P.proposalNonce} 2`,
+        `cast call --rpc-url $R $T "balanceOf(address)(uint256)" ${P.addresses.heirs[2]}`,
+        `cast call --rpc-url $R --from ${ep.from} $M "executePartition(uint256,bytes32)" ${P.caseId} 0x${"0".repeat(64)}`,
+        `cast call --rpc-url $R --from ${sims.forcedTransferByIssuer.from} $T "forcedTransfer(address,address,uint256)(bool)" $M ${P.addresses.heirs[0]} 9000`,
+        `cast call --rpc-url $R ${C.token} "balanceOf(address)(uint256)" ${C.heir1}`,
+      ],
+      curl: [
+        `curl -s --max-time 20 -X POST -H 'content-type: application/json' ${rpc} --data '{"jsonrpc":"2.0","id":1,"method":"eth_call","params":[{"to":"${o.contracts.module}","data":"${caseStatusData}"},"latest"]}'`,
+        `curl -s --max-time 20 -X POST -H 'content-type: application/json' ${rpc} --data '{"jsonrpc":"2.0","id":1,"method":"eth_call","params":[{"from":"${ep.from}","to":"${ep.to}","data":"${ep.calldata}"},"latest"]}'`,
+      ],
+      script: "cd spike/evm && npm ci && timeout 300 node recheck.mjs",
+    },
+  };
+  const text = JSON.stringify(data);
+  if (/privateKey|mnemonic|\.secrets/i.test(text)) throw new Error("常駐案件前端資料含金鑰字樣，不寫檔");
+  return data;
+}
+
+export function exportStanding(outFile = resolve(here, "out-testnet-evm-v5-standing.json")) {
+  const data = buildStanding(JSON.parse(readFileSync(outFile, "utf8")));
+  mkdirSync(resolve(ROOT, "web/public"), { recursive: true });
+  writeFileSync(resolve(ROOT, "web/public/standing.json"), JSON.stringify(data, null, 2) + String.fromCharCode(10));
+  return data;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url) && process.argv[2] === "--standing") {
+  // node export-web.mjs --standing [紀錄檔]
+  const d = exportStanding(process.argv[3] ? resolve(process.argv[3]) : undefined);
+  console.log("已寫常駐案件前端資料 web/public/standing.json：案號", d.caseId, "代幣", d.token, "快照區塊", d.snapshot.block);
+} else if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url) && process.argv[2] === "--v5") {
   // node export-web.mjs --v5 [紀錄檔]
   const d = exportWebV5(process.argv[3] ? resolve(process.argv[3]) : undefined);
   console.log("已寫 v5 前端資料（第 5 輪）：", d.stats, "隊員那一格", d.memberSlot.kind);

@@ -1,16 +1,32 @@
-// 資料層：讀 /demo-case-v4.json（ME 測試網 EVM 第 4 輪實測紀錄），可選擇即時讀鏈。
+// 資料層：讀 /demo-case-v5.json（ME 測試網 EVM 第 5 輪實測紀錄），可選擇即時讀鏈。
+// 丙公司案有一格是隊員本人的 ME ID（真人）：資料檔只有代號，這裡也只用代號；不顯示號碼與位址，也不對它做即時 ME ID 查詢。
 // 畫面上一律用白話；合約錯誤名、案件代號只在這裡轉換，不直接顯示。
 
 export type Step = { step: string; ok: boolean; tx?: string; block?: string; simulated?: boolean; reverted?: string };
 export type Relay = {
-  did: string;
+  did?: string;
+  label?: string;
   kycLevel: number;
   active: boolean;
-  subAccount: string;
-  subAccountMe: string;
+  subAccount?: string;
+  subAccountMe?: string;
+  mainKeyType: number;
+  walletSource: number;
   meHeight: number;
-  url: string;
+  url?: string;
   tx: string;
+  block?: string;
+};
+export type RHolder = {
+  label: string;
+  kycLevel: number;
+  mainKeyType: number;
+  walletSource: number;
+  planWallet: string;
+  shares: string;
+  nativeDeltaAtPartitionWei: string | null;
+  escrowedShares: string;
+  escrowedDividendWei: string;
 };
 export type DemoCase = {
   round: number;
@@ -22,13 +38,13 @@ export type DemoCase = {
   contracts: Record<string, string>;
   relay: Record<string, Relay>;
   eip712: Record<string, { signer: string; digest: string; digestMatchesWallet: boolean }>;
+  memberSlot: { label: string; kind: string; kycLevel: number; mainKeyType: number; meHeight: number; relayTx: string; outcome: RHolder };
   summary: {
-    R: { holders: Record<string, { kycLevel: number; subAccount: string; shares: string; nativeWei: string; escrowedShares: string; escrowedDividendWei: string }> };
-    S: { holders: Record<string, { address: string; shares: string; nativeWei: string; escrowedShares: string }> };
+    R: { holders: Record<string, RHolder> };
+    S: { holders: Record<string, { address: string; shares: string; nativeWei: string; nativeDeltaAtPartitionWei: string; escrowedShares: string }> };
     moduleShares: { R: string; S: string };
   };
-  nativeBeforePartition: { S: Record<string, string> };
-  timeline: { R: Step[]; S: Step[] };
+  timeline: { R: Step[]; S: Step[]; rule2b?: Step[] };
 };
 
 export type CaseKey = "R" | "S";
@@ -45,21 +61,40 @@ export const CASES: Record<CaseKey, { title: string; company: string; shares: nu
     title: "丙公司案：用 ME 鏈上真實的 ME ID 資料",
     company: "丙公司",
     shares: 10000,
-    who: "被繼承人與三位繼承人都是 ME 測試網上既有的 ME ID 紀錄（測試帳號，不是真人）",
-    path: "我們沒有這些 ME ID 的私鑰，所以用模擬法院裁判書代替全體簽名",
+    who: "四位繼承人：三位是 ME 測試網上既有的 ME ID（測試帳號，不是真人），一位是隊員本人的 ME ID（真人，KYC 二級，只做唯讀查詢）；被繼承人也是測試網上既有的 ME ID",
+    path: "我們沒有這些 ME ID 的私鑰（隊員也不簽任何東西），所以用模擬法院裁判書代替全體簽名",
   },
 };
 
 export const S_PEOPLE: Record<string, string> = { spouse: "配偶（母親）", child1: "長子", child2: "次子" };
-/** 丙公司案：測試網上的 ME ID；1788228745701 是被繼承人 */
+/** 丙公司案：測試網上的 ME ID；1788228745701 是被繼承人。MEMBER 是隊員那一格的代號（資料檔裡的鍵），不是號碼。 */
+export const MEMBER = "隊員 ME ID（真人，KYC 二級）";
 export const R_DECEASED = "1788228745701";
-export const R_HEIRS = ["1788228745702", "1788228745703", "2602273538161"];
+export const R_HEIRS = ["1788228745702", "1788228745703", MEMBER, "2602273538161"];
 export const R_LABEL: Record<string, string> = {
   "1788228745701": "被繼承人",
   "1788228745702": "繼承人一",
   "1788228745703": "繼承人二",
-  "2602273538161": "繼承人三",
+  [MEMBER]: "繼承人三（隊員）",
+  "2602273538161": "繼承人四",
 };
+/** 只有測試網上既有的測試帳號才即時查 ME ID 資料；隊員那一格一律不查 */
+export const isTestDid = (id: string) => /^\d+$/.test(id);
+/** 合約的收股錢包來源（規則 2b） */
+export const WALLET_SOURCE: Record<number, string> = {
+  1: "子帳戶",
+  2: "主帳戶．鏈上公鑰",
+  3: "主帳戶．自證",
+  0: "無錢包．託管",
+};
+/** 丁公司案共有期間股利：0.03＋0.02 MEC（wei） */
+export const S_DIVIDEND_TOTAL = 500_000_000_000_000n;
+/** 丁公司案每人分到的股利（wei）：母親、長子是分割當下的到帳；次子先託管、後領回，等於總額減另兩人（第 5 輪實測 166,680,000,000,000） */
+export function sDividend(d: DemoCase, k: string): bigint {
+  const H = d.summary.S.holders;
+  if (k !== "child2") return BigInt(H[k].nativeDeltaAtPartitionWei);
+  return S_DIVIDEND_TOTAL - BigInt(H.spouse.nativeDeltaAtPartitionWei) - BigInt(H.child1.nativeDeltaAtPartitionWei);
+}
 
 /** 合約回覆的錯誤 → 白話 */
 const REVERT: Record<string, string> = {
@@ -75,6 +110,9 @@ const REVERT: Record<string, string> = {
   NotEligible: "還沒取得收股資格",
   ManualIdentityDisabled: "不能手動登記身分",
   StaleMeHeight: "不能用較舊的 ME 鏈上資料覆蓋",
+  NotMainAccount: "不是這個 ME ID 的主帳戶本人",
+  NotAgent: "發行公司已不是代幣管理者，不能強制過戶",
+  SuccessionLocked: "案件進行中只有過戶模組能動股份",
 };
 export const plainRevert = (r?: string) => (r ? REVERT[r] ?? "合約拒絕" : "");
 
@@ -83,6 +121,15 @@ export function plainStep(s: string): string {
   return s
     .replace(/^S 的簽章拿去 R 案被擋（R 已分割）/, "丁公司案的簽名拿去丙公司案被擋（丙公司案已分割）")
     .replace(/^[RS] /, "")
+    .replace(/^ME 中繼 DidInfo 隊員 ME ID/, "從 ME 鏈上讀隊員 ME ID（真人）的資料寫進身分註冊表（只讀，不簽任何東西）")
+    .replace(/bindToken/, "合規模組綁定代幣")
+    .replace(/addAgent self/, "發行公司暫時把自己設成代幣管理者")
+    .replace(/setSuccessionModule（模組成為 agent，之後不能移除）/, "設定繼承模組（之後不能移除，發行公司也不能單方過戶）")
+    .replace(/removeAgent self（發行公司不能繞過閘門）/, "發行公司移除自己的管理權限（不能繞過閘門）")
+    .replace(/removeAgent self/, "發行公司移除自己的管理權限")
+    .replace(/發行公司（已不是 agent）不能強制過戶/, "發行公司（已不是管理者）不能強制過戶")
+    .replace(/受領錢包＝中繼依規則 2b 算出/, "收股錢包由合約依 ME 鏈上資料判定")
+    .replace(/份數 \[1,1,1,1\]/, "四人各 1 份")
     .replace(/KYC 升到 (\d)/, "驗證等級升到 $1 級")
     .replace(/EIP-712 簽章/g, "錢包簽名")
     .replace(/簽章/g, "簽名")
@@ -115,7 +162,7 @@ export const STAGE_NOTE: Record<Stage, string> = {
 export function stageOf(c: CaseKey, s: Step): Stage {
   const t = s.step;
   if (/領回|升到/.test(t)) return "領回";
-  if (/替次子領|未取得資格/.test(t)) return "託管";
+  if (/替次子領|未取得資格|替隊員/.test(t)) return "託管";
   if (/覆核分割|裁判書/.test(t)) return "分割";
   if (/提出分割|EIP-712|缺次子|重送|冒充|拿去|沒有全體簽章/.test(t)) return "逐人簽署";
   if (/推派|表決|代表/.test(t)) return "推派代表";
@@ -136,6 +183,7 @@ export const n = (x: string | number) => Number(x).toLocaleString("zh-TW");
 
 // ---------------- 即時讀鏈 ----------------
 // 瀏覽器不直接打測試網（那是 http，正式站會被混合內容擋）：開發時走 Vite 代理，正式站走 /api 讀鏈代理。
+// rpc() 會把節點回的錯誤資料（eth_call 失敗時的 error.data）掛在丟出的錯誤上，「自己按」用它解出合約錯誤名。
 
 export type Live = {
   ok: boolean;
@@ -148,20 +196,27 @@ export type Live = {
   did: Record<string, { kycLevel: number; active: boolean; subAccountMe: string; height?: number }>;
 };
 
-async function rpc(method: string, params: unknown[]) {
+export class RpcError extends Error {
+  constructor(message: string, public code?: number, public data?: string) {
+    super(message);
+  }
+}
+
+export async function rpc(method: string, params: unknown[]) {
   const r = await fetch("/api/evm", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
     signal: AbortSignal.timeout(10000),
   });
-  if (!r.ok) throw new Error(`讀鏈代理回 ${r.status}`);
-  const j = await r.json();
-  if (j.error) throw new Error(j.error.message ?? "讀鏈失敗");
+  // 節點對 eth_call 失敗回 HTTP 200＋error；代理掛掉回 502 也帶 JSON。先試著讀 JSON 裡的 error。
+  const j = await r.json().catch(() => null);
+  if (j?.error) throw new RpcError(j.error.message ?? "讀鏈失敗", j.error.code, typeof j.error.data === "string" ? j.error.data : undefined);
+  if (!r.ok || !j) throw new RpcError(`讀鏈代理回 ${r.status}`);
   return j.result;
 }
 
-async function balanceOf(token: string, holder: string): Promise<string> {
+export async function balanceOf(token: string, holder: string): Promise<string> {
   const data = "0x70a08231" + holder.replace(/^0x/, "").toLowerCase().padStart(64, "0");
   return BigInt(await rpc("eth_call", [{ to: token, data }, "latest"])).toString();
 }
@@ -185,7 +240,8 @@ export function keyTxs(d: DemoCase): string[] {
   const pick = (c: CaseKey, re: RegExp) => d.timeline[c].filter((s) => s.tx && re.test(s.step)).map((s) => s.tx!);
   return [
     ...pick("S", /推派配偶（全體|表決贊成|存入股利|再存股利|覆核登記|EIP-712|覆核分割|自己的錢包領回/),
-    ...pick("R", /中繼|覆核登記|存入共有期間股利|覆核分割/),
+    // 隊員那一格的中繼交易不讀（收據裡有它的身分雜湊），只讀測試帳號的
+    ...pick("R", /中繼|覆核登記|存入共有期間股利|覆核分割/).filter((tx) => tx !== d.memberSlot?.relayTx),
   ];
 }
 
@@ -209,13 +265,13 @@ export async function readLive(d: DemoCase): Promise<Live> {
   const holders: Array<[string, string]> = [
     ...Object.values(d.summary.S.holders).map((h) => [d.contracts.tokenS, h.address] as [string, string]),
     [d.contracts.tokenS, d.contracts.module],
-    ...R_HEIRS.slice(0, 2).map((x) => [d.contracts.tokenR, d.relay[x].subAccount] as [string, string]),
+    ...rPaid(d).map((x) => [d.contracts.tokenR, d.summary.R.holders[x].planWallet] as [string, string]),
     [d.contracts.tokenR, d.contracts.module],
   ];
   for (const [t, h] of holders) {
     tasks.push(balanceOf(t, h).then((v) => void (out.balances[`${t}:${h}`.toLowerCase()] = v)));
   }
-  for (const did of [R_DECEASED, ...R_HEIRS]) {
+  for (const did of [R_DECEASED, ...R_HEIRS].filter(isTestDid)) {
     tasks.push(didInfo(did).then((v) => void (out.did[did] = v)));
   }
   const res = await Promise.allSettled(tasks);
@@ -226,3 +282,8 @@ export async function readLive(d: DemoCase): Promise<Live> {
 }
 
 export const balKey = (t: string, h: string) => `${t}:${h}`.toLowerCase();
+/** 丙公司案分割時直接撥付（不是託管）的繼承人 */
+export const rPaid = (d: DemoCase) => R_HEIRS.filter((x) => d.summary.R.holders[x]?.escrowedShares === "0");
+/** 實測紀錄裡被合約擋下的錯誤有幾種 */
+export const revertKinds = (d: DemoCase) =>
+  new Set([...d.timeline.R, ...d.timeline.S, ...(d.timeline.rule2b ?? [])].filter((s) => s.simulated).map((s) => s.reverted)).size;

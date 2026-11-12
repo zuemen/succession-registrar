@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { Demo } from "./Demo";
 import { Registrar } from "./Registrar";
 import { Heir } from "./Heir";
-import { readLive, type DemoCase, type Live } from "./data";
+import { readLive, revertKinds, type DemoCase, type Live } from "./data";
 
 // 圍爐 Hearthround（舊名繼承過戶所）：Demo 主線、股務代理工作台、繼承人頁。
-// 資料：ME 測試網 EVM 第 4 輪實測紀錄（/demo-case-v4.json）；按「即時讀鏈」從測試網讀回，讀不到就退回快照並標示。
+// 資料：ME 測試網 EVM 第 5 輪實測紀錄（/demo-case-v5.json；第 4 輪的舊檔保留不刪）；按「即時讀鏈」從測試網讀回，讀不到就退回快照並標示。
+// Demo 頁最上方的常駐案件另讀 /standing.json，進頁面就自動讀鏈（見 Standing.tsx）。
 
 type Tab = "demo" | "registrar" | "heir";
 const TABS: Array<[Tab, string]> = [
@@ -27,7 +28,7 @@ export default function App() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    fetch("/demo-case-v4.json")
+    fetch("/demo-case-v5.json")
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`讀不到實測資料（${r.status}）`))))
       .then(setD)
       .catch((e) => setErr(String(e.message ?? e)));
@@ -76,13 +77,13 @@ export default function App() {
 
         <footer className="foot">
           <p>
-            這是 ME 測試網上的示範，不是正式申報或過戶。示範人物、戶政、國稅局、法院都是模擬；丙公司案的 ME ID 是測試網上既有的測試帳號，不是真人。
+            這是 ME 測試網上的示範，不是正式申報或過戶。示範人物、戶政、國稅局、法院都是模擬；丙公司案的 ME ID 除了隊員那一格（真人，只做唯讀查詢、不顯示號碼）以外，都是測試網上既有的測試帳號，不是真人。
             鏈上的股東名簿是同步用的副本，法定名簿仍是公司或股務代理的名簿；本作品不代表主管機關已認可。
             舊名：繼承過戶所 Succession Registrar（網址沿用舊名）。
           </p>
           {d && (
             <p>
-              實測時間 {new Date(d.stats.finishedAt).toLocaleString("zh-TW", { hour12: false })}（台灣時間）｜ME 測試網 EVM（鏈編號 {d.chainId}）區塊 {d.stats.fromBlock.toLocaleString()}～{d.stats.toBlock.toLocaleString()}｜{d.stats.tx} 筆交易成功、{d.stats.simulated} 項違規動作（12 種錯誤）被合約擋下
+              實測時間 {new Date(d.stats.finishedAt).toLocaleString("zh-TW", { hour12: false })}（台灣時間）｜ME 測試網 EVM（鏈編號 {d.chainId}）區塊 {d.stats.fromBlock.toLocaleString()}～{d.stats.toBlock.toLocaleString()}｜{d.stats.tx} 筆交易成功、{d.stats.simulated} 項違規動作（{revertKinds(d)} 種錯誤）被合約擋下（第 {d.round} 輪）
             </p>
           )}
         </footer>

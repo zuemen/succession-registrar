@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import { mec, n, short, type DemoCase, type Step } from "./data";
+import { mec, n, sDividend, short, type DemoCase, type Step } from "./data";
+import { Standing } from "./Standing";
 
 // Demo 主線：左邊是現有做法（凍結＋一步強制過戶），右邊是圍爐 Hearthround。
-// 數字全部來自丁公司案（測試網第 4 輪實測）；次子的驗證等級在本案是模擬值，ME 鏈上真實讀回的例子在丙公司案。
+// 最上方是鏈上常駐案件（Standing：即時讀鏈＋唯讀版「自己按」）；下面的故事數字全部來自丁公司案（測試網第 5 輪實測）。
+// 次子的驗證等級在本案是模擬值，ME 鏈上真實讀回的例子在丙公司案。
 
 type Frame = {
   when: string;
@@ -80,8 +82,8 @@ export function Demo({ d }: { d: DemoCase }) {
   const tx = find(f.tx);
   const blocked = find(f.blocked);
   const S = d.summary.S.holders;
-  // 每人實際到帳的股利（分割前後錢包餘額差），丁公司案實測
-  const got = (k: string) => BigInt(S[k].nativeWei) - BigInt(d.nativeBeforePartition.S[k]);
+  // 每人分到的股利，丁公司案第 5 輪實測（母親、長子＝分割前後錢包餘額差；次子＝託管後領回的金額）
+  const got = (k: string) => sDividend(d, k);
 
   useEffect(() => {
     if (!play) return;
@@ -95,8 +97,7 @@ export function Demo({ d }: { d: DemoCase }) {
 
   return (
     <section className="demo">
-      <h2 className="lede">少一位繼承人簽名，股份一股都不動。</h2>
-      <p className="proof">ME 測試網實測：缺 1 人簽 → <b>0 股移動</b></p>
+      <Standing />
       <p className="muted">稅閘、代表表決、共有期間股利與 ME ID 資格，都是為了守住死亡到分割之間這一段。</p>
       <p className="muted">故事：父親過世，留下丁公司 9,000 股；繼承人是母親和兩個兒子，應繼分各 1/3。以下每一步都對到 ME 測試網上的實測紀錄。</p>
 
@@ -166,7 +167,7 @@ export function Demo({ d }: { d: DemoCase }) {
                     <tr key={k}>
                       <td>{label}</td>
                       <td className="num">{n(S[k].shares)} 股</td>
-                      <td className="num">{esc ? "約 0.0167（託管中）" : mec(got(k), 6)} MEC</td>
+                      <td className="num">{mec(got(k), 6)} MEC{esc ? "（託管中）" : ""}</td>
                       <td className={esc ? "warn" : "sure"}>{esc ? "● 託管（驗證等級 1 級，模擬值）" : k === "child2" ? "已由本人錢包領回" : "已撥到本人錢包"}</td>
                     </tr>
                   );
@@ -197,8 +198,9 @@ export function Demo({ d }: { d: DemoCase }) {
       <details className="fine">
         <summary>這一頁的數字怎麼來的</summary>
         <ul>
-          <li>全部取自丁公司案在 ME 測試網 EVM 的實測紀錄（第 4 輪）。人物、戶政、國稅局都是模擬；次子的驗證等級在這一案是模擬值。從 ME 鏈上真實讀回驗證等級的例子，在「股務代理工作台」的丙公司案。</li>
-          <li>股利每人到帳數是分割前後錢包餘額相減。0.05 MEC 三人分不整除，加上 ME 原生幣最小單位的尾差，母親與長子實際到帳 0.016666 MEC，次子領回 0.016665 MEC；合約已改成依最小單位整數分配，下一輪上鏈驗證。</li>
+          <li>常駐案件那一行：進頁面就從 ME 測試網即時讀回；讀不到時顯示實測快照並標「快照」。三個按鈕都是唯讀模擬呼叫，不送交易、不改任何狀態。</li>
+          <li>故事的數字全部取自丁公司案在 ME 測試網 EVM 的實測紀錄（第 5 輪）。人物、戶政、國稅局都是模擬；次子的驗證等級在這一案是模擬值。從 ME 鏈上真實讀回驗證等級的例子，在「股務代理工作台」的丙公司案。</li>
+          <li>股利：0.05 MEC 三人分不整除，合約依 ME 原生幣最小單位（1e10 wei）整數分配，母親與長子分割當下各到帳 0.016666 MEC（錢包餘額差＝事件金額），次子的 0.016668 MEC 先託管、領回時同一筆撥付；託管帳戶的原生幣餘額等於帳上應持有的金額（第 5 輪實測）。</li>
           <li>「現有做法」指證券型代幣常見的凍結與一步強制過戶，不指特定產品。</li>
         </ul>
       </details>
