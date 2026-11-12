@@ -54,7 +54,7 @@ export default function App() {
             <span className="mark" aria-hidden>繼</span>
             <div>
               <h1>繼承過戶所</h1>
-              <p className="sub">證券型代幣的未分割遺產狀態機：從過世到分割，股份怎麼凍結、誰投票、股利放哪、什麼時候能分</p>
+              <p className="sub">證券型代幣的未分割遺產狀態機：從過世到分割</p>
             </div>
           </div>
           <nav aria-label="頁面">
@@ -81,7 +81,7 @@ export default function App() {
           </p>
           {d && (
             <p>
-              實測時間 {new Date(d.stats.finishedAt).toLocaleString("zh-TW", { hour12: false })}（台灣時間）｜ME 測試網 EVM（鏈編號 {d.chainId}）區塊 {d.stats.fromBlock.toLocaleString()}～{d.stats.toBlock.toLocaleString()}｜{d.stats.tx} 筆交易成功、{d.stats.simulated} 種違規動作被合約擋下
+              實測時間 {new Date(d.stats.finishedAt).toLocaleString("zh-TW", { hour12: false })}（台灣時間）｜ME 測試網 EVM（鏈編號 {d.chainId}）區塊 {d.stats.fromBlock.toLocaleString()}～{d.stats.toBlock.toLocaleString()}｜{d.stats.tx} 筆交易成功、{d.stats.simulated} 項違規動作（12 種錯誤）被合約擋下
             </p>
           )}
         </footer>
