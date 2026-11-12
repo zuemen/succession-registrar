@@ -7,11 +7,12 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "node --test test/proxy.test.mjs test/standing.test.mjs"
+    "test": "node --test test/proxy.test.mjs test/standing.test.mjs test/try.test.mjs"
   },
   "dependencies": {
     "react": "18.3.1",
-    "react-dom": "18.3.1"
+    "react-dom": "18.3.1",
+    "viem": "2.21.45"
   },
   "devDependencies": {
     "@types/react": "18.3.12",

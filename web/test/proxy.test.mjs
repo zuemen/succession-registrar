@@ -11,11 +11,20 @@ test("擋寫入與危險方法", async () => {
     assert.equal(r.status, 403, m);
   }
 });
+test("送交易只給帶對 x-relay-token 的中繼；錢包要的唯讀方法有開；OPTIONS 回 CORS", async () => {
+  const raw = (h) => new Request("https://x.example/api/evm", { method: "POST", headers: h, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_sendRawTransaction", params: ["0x00"] }) });
+  assert.equal((await proxyEvm(raw({}), {})).status, 403, "沒設 RELAY_TOKEN");
+  assert.equal((await proxyEvm(raw({ "x-relay-token": "" }), { RELAY_TOKEN: "" })).status, 403, "空 token");
+  assert.equal((await proxyEvm(raw({ "x-relay-token": "wrong" }), { RELAY_TOKEN: "right" })).status, 403, "錯 token");
+  const opt = await proxyEvm(new Request("https://x.example/api/evm", { method: "OPTIONS" }));
+  assert.equal(opt.status, 204);
+  assert.equal(opt.headers.get("access-control-allow-origin"), "*");
+});
 test("擋批次、非 JSON、GET、過大請求", async () => {
   assert.equal((await proxyEvm(post([{ method: "eth_chainId" }]))).status, 400);
   assert.equal((await proxyEvm(post("not json"))).status, 400);
   assert.equal((await proxyEvm(new Request("https://x.example/api/evm"))).status, 405);
-  assert.equal((await proxyEvm(post({ method: "eth_call", params: ["x".repeat(5000)] }))).status, 413);
+  assert.equal((await proxyEvm(post({ method: "eth_call", params: ["x".repeat(9000)] }))).status, 413);
 });
 test("ME REST 只開放 didInfo 且 did 是數字", async () => {
   assert.equal((await proxyMe(new Request("https://x.example/api/me/cosmos/bank/v1beta1/balances/me1abc"))).status, 403);

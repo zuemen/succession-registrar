@@ -2,7 +2,7 @@
 import { proxyEvm } from "../lib/proxy.js";
 import { preflight, withCors } from "../lib/cors.js";
 
-const env = { EVM_RPC: process.env.EVM_RPC, ME_REST: process.env.ME_REST };
+const env = { EVM_RPC: process.env.EVM_RPC, ME_REST: process.env.ME_REST, RELAY_TOKEN: process.env.RELAY_TOKEN };
 const handle = async (request) => withCors(request, await proxyEvm(request, env));
 
 export const OPTIONS = preflight;

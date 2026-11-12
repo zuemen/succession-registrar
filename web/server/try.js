@@ -1,0 +1,424 @@
+// 圍爐 Hearthround「自己簽一次（真交易）」伺服器端（Cloudflare Pages Functions：functions/api/try/[[path]].js；本機測試直接匯入）。
+//
+// 流程：評審用自己的瀏覽器錢包（或一次性測試錢包）只做「鏈下簽 EIP-712」，交易全部由伺服器的拋棄式測試鑰代送。
+//   POST /api/try/start {address, chainId?}
+//     → 在「示範身分註冊表」（manualIdentityAllowed，不是正式註冊表）把 address 登記成第 3 位繼承人的模擬 ME ID（KYC 2，模擬）
+//     → 取一件事先備好的體驗案件（make-try-pool.mjs 備到「已受理」），送件（繼承人 3 位、第 3 位的錢包＝address）、補完稅、
+//       提分割案 [1,1,1]、代送前兩位（伺服器推導的拋棄鑰）的 EIP-712 簽章、覆核登記公同共有 → 停在 2/3
+//     → 回案號與要簽的 EIP-712 typed data（eth_signTypedData_v4 用）
+//   POST /api/try/sign {caseId, signature}
+//     → 用鏈上案件內容重算 typed data、還原簽名人，必須＝案件登記的第 3 位繼承人錢包，且示範註冊表裡這個錢包對應同一個 ME ID
+//     → 中繼代送 submitConsent（3/3）→ 覆核 executePartition → 回交易雜湊與 address 鏈上持股
+//   GET  /api/try/info → 鏈參數、代幣、今日剩餘額度（不回任何金鑰）
+//   GET  /api/try/stats → 外部錢包真簽次數／不同位址數（從鏈上 ConsentGiven 事件數，排除伺服器自己的拋棄鑰；讀不到鏈就回錯誤，不給假數字）
+//
+// 防濫用：同一位址只能體驗 1 件（鏈上判斷：示範註冊表已登記＝用過）；全站每天上限 TRY_DAILY_LIMIT（預設 50，有 TRY_KV 綁定才跨機器準確）；
+//   中繼（出資）鑰餘額低於 TRY_MIN_BALANCE_WEI 就拒絕並回「今日額度用完」；只接受 chain 400；每個請求有總時限；同一個執行個體一次只處理一件。
+// 金鑰：TRY_RELAY_KEY（中繼／出資，也是示範註冊表的登記員與 KYC 模擬發證者）、TRY_OP_KEY（經辦）、TRY_AP_KEY（覆核）、TRY_HEIR_SEED（推導前兩位繼承人）
+//   都是 Cloudflare secret（本機用 .dev.vars），不寫進程式碼與紀錄；回應與錯誤訊息都不含金鑰。
+import { createPublicClient, createWalletClient, http, defineChain, getAddress, isAddress, hashTypedData, recoverTypedDataAddress, BaseError, ContractFunctionRevertedError } from "viem";
+import { privateKeyToAccount } from "viem/accounts";
+import { tryKey, planHashOf, CONSENT_TYPES, consentDomain, walletTypedData, TRY_CHAIN_ID, TRY_BPS } from "./try-derive.js";
+
+const ZERO32 = "0x" + "0".repeat(64);
+const MEC = 10n ** 16n; // ME EVM：1 MEC = 1e16 wei（實測）
+const GRAN = 10n ** 10n; // ME 鏈上轉帳最小單位 1e10 wei
+const GAS = { registerIdentity: 150_000n, setClaim: 120_000n, submitPlan: 500_000n, attachTaxClearance: 160_000n, proposePartition: 300_000n, submitConsent: 180_000n, holdInCommon: 400_000n, executePartition: 700_000n, transfer: 21_000n };
+
+const json = (status, body) =>
+  new Response(JSON.stringify(body, (_, v) => (typeof v === "bigint" ? v.toString() : v)), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+  });
+
+export class TryError extends Error {
+  constructor(status, code, message, extra = {}) {
+    super(message);
+    this.status = status;
+    this.code = code;
+    this.extra = extra;
+  }
+}
+
+// ---------------- 每日額度（有 KV 綁定用 KV；沒有就用執行個體記憶體，只在單機準確） ----------------
+const mem = new Map();
+export function makeStore(env) {
+  const kv = env.TRY_KV;
+  if (kv && typeof kv.get === "function") {
+    return { get: async (k) => (await kv.get(k)) ?? null, put: (k, v) => kv.put(k, String(v), { expirationTtl: 3 * 86400 }), kind: "kv" };
+  }
+  return { get: async (k) => mem.get(k) ?? null, put: async (k, v) => void mem.set(k, String(v)), kind: "memory" };
+}
+export const dayKey = (now = Date.now()) => "day:" + new Date(now + 8 * 3600_000).toISOString().slice(0, 10); // 台灣日期
+
+// ---------------- 同一個執行個體一次只處理一件（避免同一把鑰 nonce 打架） ----------------
+let chainTail = Promise.resolve();
+function serial(fn) {
+  const run = chainTail.then(fn, fn);
+  chainTail = run.catch(() => {});
+  return run;
+}
+
+/** 讀設定與金鑰；缺任何一項就丟 503（不說缺哪個值，只說缺哪個名稱） */
+export function loadConfig(env, pool) {
+  const need = ["TRY_RELAY_KEY", "TRY_OP_KEY", "TRY_AP_KEY", "TRY_HEIR_SEED"];
+  const miss = need.filter((k) => !/^0x[0-9a-fA-F]{64}$/.test(env[k] ?? ""));
+  if (miss.length) throw new TryError(503, "NOT_CONFIGURED", `伺服器還沒設定體驗用金鑰（${miss.join("、")}），這個功能暫時關閉。`);
+  if (!pool?.cases?.length) throw new TryError(503, "NO_POOL", "伺服器沒有體驗案件清單，這個功能暫時關閉。");
+  const relay = privateKeyToAccount(env.TRY_RELAY_KEY);
+  const op = privateKeyToAccount(env.TRY_OP_KEY);
+  const ap = privateKeyToAccount(env.TRY_AP_KEY);
+  const same = (a, b) => a.toLowerCase() === String(b).toLowerCase();
+  if (!same(relay.address, pool.relay) || !same(op.address, pool.operator) || !same(ap.address, pool.approver)) {
+    throw new TryError(503, "KEY_MISMATCH", "伺服器金鑰和體驗案件清單對不上，這個功能暫時關閉。");
+  }
+  const rpc = env.TRY_RPC || env.EVM_RPC || "http://118.175.0.249:8545";
+  const headers = env.TRY_RPC_TOKEN ? { "x-relay-token": env.TRY_RPC_TOKEN } : undefined;
+  return {
+    relay, op, ap, seed: env.TRY_HEIR_SEED, rpc, headers,
+    dailyLimit: Number(env.TRY_DAILY_LIMIT || 50),
+    minRelay: BigInt(env.TRY_MIN_BALANCE_WEI || MEC / 100n),
+    deadlineMs: Number(env.TRY_DEADLINE_MS || 100_000),
+  };
+}
+
+function clients(cfg) {
+  const chain = defineChain({ id: TRY_CHAIN_ID, name: "ME testnet EVM", nativeCurrency: { name: "MEC", symbol: "MEC", decimals: 18 }, rpcUrls: { default: { http: [cfg.rpc] } } });
+  const transport = http(cfg.rpc, { timeout: 15_000, retryCount: 1, fetchOptions: cfg.headers ? { headers: cfg.headers } : undefined });
+  const pub = createPublicClient({ chain, transport });
+  const wal = (account) => createWalletClient({ account, chain, transport });
+  return { pub, wal, chain };
+}
+
+const revertName = (e) => {
+  const rev = e instanceof BaseError ? e.walk((x) => x instanceof ContractFunctionRevertedError) : null;
+  return rev?.data?.errorName ?? null;
+};
+
+/**
+ * 同一把鑰連續送多筆（nonce 依序遞增，不等上一筆上鏈；同一個送件人的交易依 nonce 排序執行），
+ * 不同送件人之間如有先後依賴，呼叫端要分批並等上一批的收據。
+ */
+async function broadcast(ctx, account, calls) {
+  const { pub, wal } = ctx;
+  let nonce = await pub.getTransactionCount({ address: account.address, blockTag: "pending" });
+  const gasPrice = await ctx.gasPrice();
+  const out = [];
+  for (const c of calls) {
+    const hash = await wal(account).writeContract({ address: c.address, abi: ctx.abi[c.abi], functionName: c.fn, args: c.args, gas: GAS[c.fn], gasPrice, nonce, ...(c.value ? { value: c.value } : {}) });
+    out.push({ step: c.step, hash, from: account.address });
+    nonce++;
+  }
+  return out;
+}
+
+async function waitAll(ctx, sent) {
+  const left = Math.max(5_000, ctx.deadline - Date.now());
+  const rs = await Promise.all(sent.map((s) => ctx.pub.waitForTransactionReceipt({ hash: s.hash, timeout: Math.min(left, 75_000), pollingInterval: 1_500 })));
+  rs.forEach((r, i) => {
+    sent[i].block = r.blockNumber;
+    sent[i].ok = r.status === "success";
+  });
+  const bad = sent.find((s) => !s.ok);
+  if (bad) throw new TryError(502, "TX_FAILED", `鏈上交易失敗：${bad.step}（${bad.hash}）`, { txs: sent });
+  return sent;
+}
+
+function context(cfg, pool) {
+  const c = clients(cfg);
+  let gp;
+  return {
+    ...c, cfg, pool, abi: pool.abi,
+    deadline: Date.now() + cfg.deadlineMs,
+    gasPrice: async () => (gp ??= await c.pub.getGasPrice()),
+    read: (abi, address, fn, args = []) => c.pub.readContract({ address, abi: pool.abi[abi], functionName: fn, args }),
+  };
+}
+
+/** 出資：經辦／覆核的 gas 不夠就從中繼鑰補（ME 轉帳金額要是 1e10 wei 的倍數） */
+async function topUp(ctx) {
+  const low = MEC / 1000n;
+  const sent = [];
+  for (const acc of [ctx.cfg.op, ctx.cfg.ap]) {
+    const bal = await ctx.pub.getBalance({ address: acc.address });
+    if (bal < low) {
+      const value = ((MEC / 100n) / GRAN) * GRAN;
+      const hash = await ctx.wal(ctx.cfg.relay).sendTransaction({ to: acc.address, value, gas: GAS.transfer, gasPrice: await ctx.gasPrice() });
+      sent.push({ step: `出資：補 gas 給 ${acc.address}`, hash });
+    }
+  }
+  if (sent.length) await waitAll(ctx, sent);
+}
+
+async function checkChain(ctx) {
+  const id = await ctx.pub.getChainId();
+  if (id !== TRY_CHAIN_ID) throw new TryError(502, "WRONG_CHAIN", `節點的鏈編號是 ${id}，不是 ME 測試網 EVM（400）。`);
+}
+
+async function caseOf(ctx, caseId) {
+  return ctx.read("module", ctx.pool.module, "getCase", [BigInt(caseId)]);
+}
+
+function consentMessage(pc, token, planHash, j, nonce = 1) {
+  return { caseId: BigInt(pc.caseId), token, deceasedDid: pc.deceasedRef, heirDid: pc.heirRefs[j], planHash, proposalNonce: nonce };
+}
+
+/** 依鏈上案件內容組出評審要簽的 typed data */
+function typedForCase(pool, caseId, cs) {
+  const msg = { caseId: BigInt(caseId), token: cs.token, deceasedDid: cs.deceasedDid, heirDid: cs.heirDids[2], planHash: cs.planHash, proposalNonce: Number(cs.proposalNonce) };
+  return { msg, wallet: walletTypedData(pool.module, msg) };
+}
+
+async function resultFor(ctx, caseId, wallet) {
+  const [st, shares] = await Promise.all([
+    ctx.read("module", ctx.pool.module, "caseStatus", [BigInt(caseId)]),
+    ctx.read("token", ctx.pool.token, "balanceOf", [wallet]),
+  ]);
+  return { status: Number(st[0]), consentCount: Number(st[1]), heirs: Number(st[2]), shares };
+}
+
+/** 正式身分註冊表（只收 ME 鏈上 DidInfo 中繼）查這個錢包：有就回 ME ID 雜湊（號碼本身不上鏈）與 KYC 等級 */
+export async function formalOf(ctx, addr) {
+  if (!ctx.pool.regMe) return { checked: false };
+  try {
+    const did = await ctx.read("registry", ctx.pool.regMe, "identity", [addr]);
+    if (did === ZERO32) return { checked: true, found: false, registry: ctx.pool.regMe };
+    const m = await ctx.read("registry", ctx.pool.regMe, "meDid", [did]);
+    return { checked: true, found: true, registry: ctx.pool.regMe, didHash: did, kycLevel: Number(m[0]), active: !!m[1] };
+  } catch {
+    return { checked: false };
+  }
+}
+
+// ---------------- 外部錢包真簽計數（從鏈上 ConsentGiven 事件數，不從資料庫） ----------------
+let statsCache = null;
+export async function statsTry(ctx, now = Date.now()) {
+  if (statsCache && now - statsCache.at < 60_000) return statsCache.body;
+  const { pool, pub } = ctx;
+  const ev = pool.abi.module.find((x) => x.type === "event" && x.name === "ConsentGiven");
+  const ours = new Set([pool.relay, pool.operator, pool.approver, pool.issuer, ...pool.cases.flatMap((c) => [c.deceased, ...c.heirs])].map((x) => x.toLowerCase()));
+  const ids = new Set(pool.cases.map((c) => String(c.caseId)));
+  const latest = await pub.getBlockNumber();
+  if (!pool.fromBlock) throw new TryError(503, "NO_POOL", "體驗案件清單沒有起始區塊，讀不到計數。");
+  const from = BigInt(pool.fromBlock);
+  const step = BigInt(pool.logRange ?? 10_000);
+  const logs = [];
+  for (let a = from; a <= latest; a += step) {
+    const b = a + step - 1n < latest ? a + step - 1n : latest;
+    logs.push(...(await pub.getLogs({ address: pool.module, event: ev, fromBlock: a, toBlock: b })));
+  }
+  const ext = logs.filter((l) => ids.has(String(l.args.caseId)) && !ours.has(String(l.args.signer).toLowerCase()));
+  const body = {
+    signatures: ext.length,
+    addresses: new Set(ext.map((l) => String(l.args.signer).toLowerCase())).size,
+    fromBlock: from,
+    toBlock: latest,
+    source: "ConsentGiven 事件（體驗案件、排除伺服器自己的拋棄鑰）",
+    recent: ext.slice(-5).map((l) => ({ caseId: String(l.args.caseId), signer: l.args.signer, tx: l.transactionHash, block: l.blockNumber })),
+  };
+  statsCache = { at: now, body };
+  return body;
+}
+
+// ---------------- start ----------------
+export async function startTry(ctx, store, body) {
+  const { pool, cfg } = ctx;
+  if (body.chainId !== undefined && Number(body.chainId) !== TRY_CHAIN_ID) throw new TryError(400, "WRONG_CHAIN", "只接受 ME 測試網 EVM（鏈編號 400）。請先把錢包切到這條鏈。");
+  if (!isAddress(String(body.address ?? ""), { strict: false })) throw new TryError(400, "BAD_ADDRESS", "錢包位址格式不對。");
+  const addr = getAddress(body.address);
+  const ours = [pool.relay, pool.operator, pool.approver, pool.issuer].map((x) => x.toLowerCase());
+  if (ours.includes(addr.toLowerCase())) throw new TryError(400, "BAD_ADDRESS", "這是伺服器自己的位址，不能拿來體驗。");
+  await checkChain(ctx);
+
+  // 同一位址只能 1 件：示範註冊表已登記過就看是不是自己的體驗案件
+  const id = await ctx.read("registry", pool.regDemo, "identity", [addr]);
+  if (id !== ZERO32) {
+    const pc = pool.cases.find((c) => c.heirRefs[2].toLowerCase() === id.toLowerCase());
+    if (!pc) throw new TryError(409, "ADDRESS_USED", "這個位址已經在示範身分註冊表登記成別的角色，請換一個錢包位址。");
+    const cs = await caseOf(ctx, pc.caseId);
+    if (cs.wallets.length === 3 && cs.wallets[2].toLowerCase() === addr.toLowerCase()) {
+      const st = Number(cs.status);
+      if (st === 4) {
+        throw new TryError(409, "ALREADY_DONE", "每個位址只能體驗一次；你的案件已經分割完成。", { caseId: pc.caseId, result: await resultFor(ctx, pc.caseId, addr) });
+      }
+      if (st === 2) await waitAll(ctx, await broadcast(ctx, cfg.ap, [{ abi: "module", address: pool.module, fn: "holdInCommon", args: [BigInt(pc.caseId)], step: "覆核登記公同共有（續做）" }]));
+      const cs2 = st === 2 ? await caseOf(ctx, pc.caseId) : cs;
+      if (Number(cs2.status) !== 3) throw new TryError(409, "BAD_STATE", "你的體驗案件狀態不對，請聯絡作者。", { caseId: pc.caseId });
+      return { resumed: true, caseId: pc.caseId, ...(await startPayload(ctx, pc, cs2, addr, [])) };
+    }
+    // 位址登記過但案件被別人搶先用掉（同時開案的競態）→ 當新的處理
+  }
+
+  const today = dayKey();
+  const used = Number((await store.get(today)) ?? 0);
+  if (used >= cfg.dailyLimit) throw new TryError(429, "DAILY_LIMIT", `今日額度用完（每天 ${cfg.dailyLimit} 件），明天再來，或先看站上已完成的實測紀錄。`);
+  const bal = await ctx.pub.getBalance({ address: cfg.relay.address });
+  if (bal < cfg.minRelay) throw new TryError(503, "DAILY_LIMIT", "今日額度用完（出資帳戶餘額不足），請稍後再試。");
+
+  // 找下一件還停在「已受理」的體驗案件（先用 eth_call 模擬送件，避免和同時開案的人撞同一件）
+  let pc = null;
+  const hint = Number((await store.get("hint")) ?? 0);
+  for (let k = 0; k < pool.cases.length; k++) {
+    const c = pool.cases[(hint + k) % pool.cases.length];
+    const st = await ctx.read("module", pool.module, "caseStatus", [BigInt(c.caseId)]);
+    if (Number(st[0]) !== 1) continue;
+    pc = c;
+    await store.put("hint", (pool.cases.indexOf(c) + 1) % pool.cases.length);
+    break;
+  }
+  if (!pc) throw new TryError(503, "DAILY_LIMIT", "今日額度用完（事先備好的體驗案件都用掉了），請稍後再試。");
+
+  await topUp(ctx);
+  const caseId = BigInt(pc.caseId);
+  const h = [1, 2].map((j) => privateKeyToAccount(tryKey(cfg.seed, pc.i, j)));
+  if (h[0].address.toLowerCase() !== pc.heirs[0].toLowerCase() || h[1].address.toLowerCase() !== pc.heirs[1].toLowerCase()) throw new TryError(503, "KEY_MISMATCH", "伺服器的繼承人種子和體驗案件清單對不上。");
+  const wallets = [pc.heirs[0], pc.heirs[1], addr].map((x) => getAddress(x));
+  const planHash = planHashOf(pc.heirRefs, TRY_BPS, wallets);
+  const domain = consentDomain(pool.module);
+  const sigs = await Promise.all([0, 1].map((j) => h[j].signTypedData({ domain, types: CONSENT_TYPES, primaryType: "PartitionConsent", message: consentMessage(pc, pool.token, planHash, j) })));
+
+  // 第 1 批：中繼登記評審錢包（示範註冊表、KYC 2 模擬）；經辦送件→補完稅→提分割案→代送前兩位簽章（同一把鑰，依 nonce 排序）
+  const M = (fn, args, step) => ({ abi: "module", address: pool.module, fn, args, step });
+  const [a, b] = await Promise.all([
+    broadcast(ctx, cfg.relay, [
+      { abi: "registry", address: pool.regDemo, fn: "registerIdentity", args: [addr, pc.heirRefs[2], 158], step: "示範註冊表登記你的錢包＝繼承人 3 的模擬 ME ID" },
+      { abi: "registry", address: pool.regDemo, fn: "setClaim", args: [addr, 1n, 2n], step: "示範 KYC 等級 2（模擬）" },
+    ]),
+    broadcast(ctx, cfg.op, [
+      M("submitPlan", [caseId, pc.heirshipVc, pc.heirRefs, wallets], "經辦送件（繼承人 3 位，第 3 位的錢包是你）"),
+      M("attachTaxClearance", [caseId, pc.taxVc], "經辦補完稅證明（模擬國稅局）"),
+      M("proposePartition", [caseId, TRY_BPS], "經辦提出分割案（各 1/3）"),
+      M("submitConsent", [caseId, 0n, sigs[0]], "代送繼承人 1 的 EIP-712 簽章（1/3）"),
+      M("submitConsent", [caseId, 1n, sigs[1]], "代送繼承人 2 的 EIP-712 簽章（2/3）"),
+    ]),
+  ]);
+  const txs = await waitAll(ctx, [...a, ...b]);
+  // 第 2 批：覆核登記公同共有（要等完稅證明上鏈）
+  txs.push(...(await waitAll(ctx, await broadcast(ctx, cfg.ap, [M("holdInCommon", [caseId], "覆核登記公同共有（9,000 股進共有帳）")]))));
+  await store.put(today, used + 1);
+
+  const cs = await caseOf(ctx, pc.caseId);
+  if (cs.planHash !== planHash) throw new TryError(502, "PLAN_MISMATCH", "鏈上的分割案和伺服器算的不一致。");
+  return { resumed: false, caseId: pc.caseId, ...(await startPayload(ctx, pc, cs, addr, txs)) };
+}
+
+async function startPayload(ctx, pc, cs, addr, txs) {
+  const { msg, wallet } = typedForCase(ctx.pool, pc.caseId, cs);
+  const local = hashTypedData({ domain: consentDomain(ctx.pool.module), types: CONSENT_TYPES, primaryType: "PartitionConsent", message: msg });
+  const onchain = await ctx.read("module", ctx.pool.module, "consentDigest", [BigInt(pc.caseId), 2n]);
+  if (local !== onchain) throw new TryError(502, "DIGEST_MISMATCH", "要簽的內容和合約算的摘要不一致。");
+  return {
+    address: addr,
+    token: ctx.pool.token,
+    symbol: ctx.pool.symbol,
+    module: ctx.pool.module,
+    consentCount: Number(cs.consentCount),
+    heirs: cs.wallets.length,
+    wallets: cs.wallets,
+    digest: onchain,
+    formal: await formalOf(ctx, addr),
+    typedData: wallet,
+    txs: txs.map((t) => ({ step: t.step, hash: t.hash, block: t.block })),
+  };
+}
+
+// ---------------- sign ----------------
+export async function signTry(ctx, body) {
+  const { pool, cfg } = ctx;
+  const pc = pool.cases.find((c) => String(c.caseId) === String(body.caseId ?? ""));
+  if (!pc) throw new TryError(400, "BAD_CASE", "案號不是體驗案件。");
+  const sig = String(body.signature ?? "");
+  if (!/^0x[0-9a-fA-F]{130}$/.test(sig)) throw new TryError(400, "BAD_SIGNATURE", "簽章格式不對（要 65 bytes）。");
+  await checkChain(ctx);
+  const caseId = BigInt(pc.caseId);
+  const cs = await caseOf(ctx, pc.caseId);
+  if (cs.token.toLowerCase() !== pool.token.toLowerCase()) throw new TryError(400, "BAD_CASE", "案號不是體驗案件。");
+  const judge = cs.wallets[2];
+  if (Number(cs.status) === 4) return { already: true, caseId: pc.caseId, address: judge, ...(await resultFor(ctx, pc.caseId, judge)), txs: [] };
+  if (Number(cs.status) !== 3) throw new TryError(409, "BAD_STATE", "這件案件還沒走到「等最後一人簽」。");
+
+  const { msg } = typedForCase(pool, pc.caseId, cs);
+  let signer;
+  try {
+    signer = await recoverTypedDataAddress({ domain: consentDomain(pool.module), types: CONSENT_TYPES, primaryType: "PartitionConsent", message: msg, signature: sig });
+  } catch {
+    throw new TryError(400, "BAD_SIGNATURE", "簽章解不開。");
+  }
+  if (signer.toLowerCase() !== judge.toLowerCase()) {
+    throw new TryError(403, "NOT_HEIR", `簽名人 ${signer} 不是這件案件登記的第 3 位繼承人錢包（${judge}）。請用開案時連的那個錢包簽。`);
+  }
+  const id = await ctx.read("registry", pool.regDemo, "identity", [judge]);
+  if (id.toLowerCase() !== cs.heirDids[2].toLowerCase()) throw new TryError(409, "ID_MISMATCH", "示範註冊表裡這個錢包對應的 ME ID 不是案件的第 3 位繼承人。");
+
+  const M = (fn, args, step) => ({ abi: "module", address: pool.module, fn, args, step });
+  const txs = [];
+  const done = await ctx.read("module", pool.module, "consented", [caseId, Number(cs.proposalNonce), 2n]);
+  if (!done) {
+    // 先模擬一次，簽章不對就在這裡擋下，不浪費交易
+    try {
+      await ctx.pub.simulateContract({ account: cfg.relay, address: pool.module, abi: pool.abi.module, functionName: "submitConsent", args: [caseId, 2n, sig] });
+    } catch (e) {
+      throw new TryError(400, "REVERT", `合約拒絕這個簽章（${revertName(e) ?? "未知錯誤"}）。`);
+    }
+    txs.push(...(await waitAll(ctx, await broadcast(ctx, cfg.relay, [M("submitConsent", [caseId, 2n, sig], "中繼代送你的 EIP-712 簽章（3/3）")]))));
+  }
+  txs.push(...(await waitAll(ctx, await broadcast(ctx, cfg.ap, [M("executePartition", [caseId, ZERO32], "覆核分割：9,000 股依 1/3 撥到三位繼承人的錢包")]))));
+  statsCache = null;
+  return { already: false, caseId: pc.caseId, address: judge, formal: await formalOf(ctx, judge), ...(await resultFor(ctx, pc.caseId, judge)), txs: txs.map((t) => ({ step: t.step, hash: t.hash, block: t.block })) };
+}
+
+// ---------------- info ----------------
+export async function infoTry(ctx, store) {
+  const used = Number((await store.get(dayKey())) ?? 0);
+  const bal = await ctx.pub.getBalance({ address: ctx.cfg.relay.address });
+  return {
+    chainId: TRY_CHAIN_ID,
+    module: ctx.pool.module,
+    regDemo: ctx.pool.regDemo,
+    token: ctx.pool.token,
+    symbol: ctx.pool.symbol,
+    decimals: 0,
+    dailyLimit: ctx.cfg.dailyLimit,
+    usedToday: used,
+    open: used < ctx.cfg.dailyLimit && bal >= ctx.cfg.minRelay,
+    counter: store.kind,
+  };
+}
+
+// ---------------- 路由 ----------------
+export async function handleTry(request, env = {}, { pool, store } = {}) {
+  const path = new URL(request.url).pathname.replace(/^\/api\/try\/?/, "");
+  try {
+    const cfg = loadConfig(env, pool);
+    const ctx = context(cfg, pool);
+    const st = store ?? makeStore(env);
+    if (path === "info" && request.method === "GET") return json(200, await infoTry(ctx, st));
+    if (path === "stats" && request.method === "GET") return json(200, { ok: true, ...(await statsTry(ctx)) });
+    if (request.method !== "POST") throw new TryError(405, "METHOD", "只收 POST。");
+    if (path !== "start" && path !== "sign") throw new TryError(404, "NOT_FOUND", "沒有這個端點。");
+    const text = await request.text();
+    if (text.length > 2048) throw new TryError(413, "TOO_LARGE", "請求太大。");
+    let body;
+    try {
+      body = JSON.parse(text);
+    } catch {
+      throw new TryError(400, "BAD_JSON", "不是 JSON。");
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) throw new TryError(400, "BAD_JSON", "請求格式不對。");
+    const run = () => {
+      ctx.deadline = Date.now() + cfg.deadlineMs;
+      return path === "start" ? startTry(ctx, st, body) : signTry(ctx, body);
+    };
+    const res = await withDeadline(serial(run), cfg.deadlineMs + 20_000);
+    return json(200, { ok: true, ...res });
+  } catch (e) {
+    if (e instanceof TryError) return json(e.status, { ok: false, code: e.code, error: e.message, ...e.extra });
+    const msg = e?.name === "TimeoutError" || /timed? ?out/i.test(String(e?.message)) ? "測試網回應逾時，請稍後再按一次（已送出的交易不會重複）。" : "測試網或伺服器出錯，請稍後再試。";
+    return json(502, { ok: false, code: "UPSTREAM", error: msg, detail: String(e?.shortMessage ?? e?.message ?? e).slice(0, 200) });
+  }
+}
+
+function withDeadline(p, ms) {
+  let t;
+  return Promise.race([p, new Promise((_, bad) => (t = setTimeout(() => bad(new TryError(504, "TIMEOUT", "處理逾時，請稍後再按一次（已送出的交易不會重複）。")), ms)))]).finally(() => clearTimeout(t));
+}

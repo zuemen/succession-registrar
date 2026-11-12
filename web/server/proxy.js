@@ -23,7 +23,29 @@ const READ_ONLY = new Set([
   "eth_getCode",
   "eth_getTransactionReceipt",
   "eth_getTransactionByHash",
+  // 錢包（MetaMask 等）把這個代理當成 chain 400 的 RPC 時會問的唯讀方法（2026-11-12「自己簽一次」）
+  "net_version",
+  "eth_gasPrice",
+  "eth_getBlockByNumber",
+  "eth_getTransactionCount",
+  "eth_estimateGas",
+  "eth_feeHistory",
+  "eth_maxPriorityFeePerGas",
+  "eth_syncing",
 ]);
+
+// 送交易只給「自己簽一次」的伺服器中繼用：請求標頭 x-relay-token 必須等於 env.RELAY_TOKEN（空值＝永遠不放行）。
+// 一般瀏覽器與錢包不會送交易（評審只做鏈下簽名），所以公開端點照樣擋。
+const RELAY_ONLY = new Set(["eth_sendRawTransaction"]);
+const relayAllowed = (request, env) => !!env.RELAY_TOKEN && request.headers.get("x-relay-token") === env.RELAY_TOKEN;
+
+// 錢包擴充功能從自己的背景頁呼叫 RPC，給唯讀端點加寬鬆 CORS（只讀，不帶憑證）
+export const PUBLIC_CORS = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "POST, OPTIONS",
+  "access-control-allow-headers": "content-type",
+  "access-control-max-age": "600",
+};
 
 const json = (status, body, extra = {}) =>
   new Response(JSON.stringify(body), {
@@ -32,9 +54,10 @@ const json = (status, body, extra = {}) =>
   });
 
 export async function proxyEvm(request, env = {}) {
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: PUBLIC_CORS });
   if (request.method !== "POST") return json(405, { error: { message: "只收 POST" } });
   const text = await request.text();
-  if (text.length > 4096) return json(413, { error: { message: "請求太大" } });
+  if (text.length > 8192) return json(413, { error: { message: "請求太大" } });
   let body;
   try {
     body = JSON.parse(text);
@@ -42,7 +65,8 @@ export async function proxyEvm(request, env = {}) {
     return json(400, { error: { message: "不是 JSON" } });
   }
   if (Array.isArray(body) || typeof body !== "object" || body === null) return json(400, { error: { message: "不收批次請求" } });
-  if (!READ_ONLY.has(body.method)) return json(403, { error: { message: `不允許的方法：${String(body.method)}` } });
+  const relay = RELAY_ONLY.has(body.method) && relayAllowed(request, env);
+  if (!READ_ONLY.has(body.method) && !relay) return json(403, { error: { message: `不允許的方法：${String(body.method)}` } });
   const init = {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -50,12 +74,12 @@ export async function proxyEvm(request, env = {}) {
   };
   try {
     const r = await fetch(env.EVM_RPC || DEFAULT_EVM, { ...init, signal: AbortSignal.timeout(directTimeout(env)) });
-    return json(r.status, await r.json(), { "x-upstream": "direct" });
+    return json(r.status, await r.json(), { "x-upstream": "direct", ...PUBLIC_CORS });
   } catch (e) {
     if (env.FALLBACK_PROXY) {
       try {
-        const r = await viaFallback(env, "/api/evm", init);
-        return json(r.status, await r.json(), { "x-upstream": "fallback" });
+        const r = await viaFallback(env, "/api/evm", relay ? { ...init, headers: { ...init.headers, "x-relay-token": env.RELAY_TOKEN } } : init);
+        return json(r.status, await r.json(), { "x-upstream": "fallback", ...PUBLIC_CORS });
       } catch (e2) {
         e = e2;
       }

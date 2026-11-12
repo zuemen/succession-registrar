@@ -8,7 +8,7 @@ export function corsHeaders(request) {
   return {
     "access-control-allow-origin": origin,
     "access-control-allow-methods": "GET, POST, OPTIONS",
-    "access-control-allow-headers": "content-type",
+    "access-control-allow-headers": "content-type, x-relay-token",
     "access-control-expose-headers": "grpc-metadata-x-cosmos-block-height",
     "access-control-max-age": "600",
     vary: "Origin",
