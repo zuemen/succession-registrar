@@ -89,7 +89,7 @@ export const WALLET_SOURCE: Record<number, string> = {
 };
 /** 丁公司案共有期間股利：0.03＋0.02 MEC（wei） */
 export const S_DIVIDEND_TOTAL = 500_000_000_000_000n;
-/** 丁公司案每人分到的股利（wei）：母親、長子是分割當下的到帳；次子先託管、後領回，等於總額減另兩人（第 5 輪實測 166,680,000,000,000） */
+/** 丁公司案每人分到的股利（wei）：母親、長子是分割當下的到帳；次子先託管、後領回，等於總額減另兩人（第 5、5b 輪實測皆 166,680,000,000,000） */
 export function sDividend(d: DemoCase, k: string): bigint {
   const H = d.summary.S.holders;
   if (k !== "child2") return BigInt(H[k].nativeDeltaAtPartitionWei);

@@ -97,7 +97,7 @@ export function Heir({ d, live }: { d: DemoCase; live: Live | null }) {
             ))}
           </ul>
           <p>我的那一份：<b>{div} MEC</b>｜{divState}</p>
-          {who.c === "S" && <p className="hint">0.05 MEC 三人分不整除：合約依 ME 原生幣最小單位整數分配，母親、長子各 0.016666 MEC，尾數給最後一位（次子 0.016668 MEC）；事件金額＝實際到帳（第 5 輪實測）。</p>}
+          {who.c === "S" && <p className="hint">0.05 MEC 三人分不整除：合約依 ME 原生幣最小單位整數分配，母親、長子各 0.016666 MEC，尾數給最後一位（次子 0.016668 MEC）；事件金額＝實際到帳（第 5、5b 輪實測，金額相同）。</p>}
         </div>
 
         <div className="card">
