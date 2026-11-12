@@ -1,13 +1,44 @@
-# 線上入口部署步驟（Cloudflare Pages；**尚未部署**，要本人確認後才做）
+# 線上入口部署（Cloudflare Pages＋Vercel 讀鏈備援代理；2026-11-12 已上線）
 
-## 架構
-- 靜態站：`web/` 用 Vite 建置成 `web/dist/`（三頁：一分鐘看懂、股務代理工作台、繼承人頁；資料是 `public/demo-case-v4.json` 第 4 輪實測快照）。
-- 讀鏈代理：`web/functions/api/evm.js`、`web/functions/api/me/[[path]].js`（Cloudflare Pages Functions，共用邏輯在 `web/server/proxy.js`）。
-  - 為什麼要代理：ME 測試網節點是 `http://118.175.0.249:8545`（EVM RPC）與 `:1317`（REST），正式站是 https，瀏覽器直接打會被混合內容擋下，也有 CORS 問題。
-  - 只放行唯讀：EVM 只收 `eth_chainId`、`eth_blockNumber`、`eth_call`、`eth_getBalance`、`eth_getCode`、`eth_getTransactionReceipt`、`eth_getTransactionByHash`，不收批次、請求上限 4 KB；REST 只收 `/metaearth/did/didInfo?did=<數字>`。不送交易、不碰任何金鑰。
-  - 測試網掛掉：代理回 502，前端顯示「讀鏈失敗，以下仍是測試網實測快照」，畫面照常可用。
-- 安全標頭：`web/public/_headers`（CSP 只允許同源、禁止被嵌入框架）。
-- 設定：`web/wrangler.toml`（專案名 `succession-registrar`、輸出 `dist`、環境變數 `EVM_RPC`、`ME_REST`；測試網換位址時只改這兩個變數）。
+- 網址：https://succession-registrar.pages.dev （網址不含學號或個人代號）
+- 讀鏈備援代理：https://succession-registrar-proxy.vercel.app （只給 Pages Functions 轉送用，網頁不直接打）
+
+## 實際架構
+```
+瀏覽器 ──https──> Cloudflare Pages（succession-registrar）
+                  ├─ 靜態站 web/dist（三頁；資料是 public/demo-case-v4.json 第 4 輪實測快照）
+                  └─ Pages Functions /api/evm、/api/me/...（web/functions → web/server/proxy.js）
+                        ├─ ① 直連測試網 http://118.175.0.249:8545／:1317（逾時 4 秒）
+                        └─ ② ① 失敗 → 轉送 FALLBACK_PROXY（Vercel Functions，proxy-vercel/）──http──> 測試網
+```
+- 為什麼要代理：測試網節點是 http 裸 IP，正式站是 https，瀏覽器直接打會被混合內容擋下，也有 CORS 問題。
+- 只放行唯讀（兩邊同一份程式碼）：EVM 只收 `eth_chainId`、`eth_blockNumber`、`eth_call`、`eth_getBalance`、`eth_getCode`、`eth_getTransactionReceipt`、`eth_getTransactionByHash`，不收批次、請求上限 4 KB；REST 只收 `/metaearth/did/didInfo?did=<數字>`。不送交易、不碰任何金鑰。寫入方法在 Pages 端就擋掉（403），不會轉送。
+- 回應標頭 `x-upstream: direct | fallback` 標示這次走哪條。
+- 測試網掛掉：代理回 502，前端顯示「讀鏈失敗，以下仍是測試網實測快照」，畫面照常可用。
+- 安全標頭：`web/public/_headers`（CSP `connect-src 'self'`、禁止被嵌入框架）。
+- 設定：`web/wrangler.toml` 的 `EVM_RPC`、`ME_REST`（測試網位址）、`FALLBACK_PROXY`（備援代理網址；留空就不轉送）。
+
+### 為什麼選「Pages Functions 直連失敗再轉送」，不讓前端直接打 Vercel
+1. 前端與 CSP 不用改：瀏覽器永遠只連同源 `/api/...`，CSP 維持 `connect-src 'self'`，沒有跨網域請求。
+2. 測試網日後若改成 https 或 Cloudflare 放行，自動回到直連，不必改程式或重新部署前端。
+3. 白名單在 Pages 端先擋一次，Vercel 端再擋一次，兩層。
+4. 代價是多一跳（實測整趟約 0.6–1.5 秒，前端逾時 10 秒，足夠）。Vercel 端也開了 CORS（只允許 `https://succession-registrar.pages.dev` 與其 `*.succession-registrar.pages.dev` 預覽網址），留給日後前端直連用，目前沒用到。
+
+## Cloudflare 正式環境連不到測試網（2026-11-12 實測結論）
+- 本機 `wrangler pages dev`（workerd）可以連 `http://118.175.0.249:8545`；部署到 Cloudflare 正式環境後，Functions 對同一位址 fetch 一律丟例外，`/api/evm`、`/api/me` 都回「測試網沒有回應：連線失敗」。
+- 結論（實測）：正式環境連不上，本機模擬器不會重現。原因（推論）：Cloudflare 正式環境的 Workers／Pages Functions 不放行對裸 IP 的 fetch（或非標準埠的 http）。
+- Vercel Functions（Node）可以直接連，所以由 Vercel 轉送。上線後每次請求都是 `x-upstream: fallback`，直連失敗得很快（不會等滿 4 秒）。
+
+## 正式站驗證（2026-11-12，實測）
+| 項目 | 結果 |
+|---|---|
+| 首頁 | 200 |
+| `POST /api/evm` `eth_chainId` | `0x190`（`x-upstream: fallback`） |
+| `GET /api/me/metaearth/did/didInfo?did=1788228745702` | 200、`KYC_LEVEL_TWO`、帶 ME 區塊高度標頭 |
+| `POST /api/evm` `eth_sendRawTransaction` | 403 |
+| Vercel 代理直接打（同上三項） | 0x190／KYC_LEVEL_TWO／403；`did=abc` 回 403；非本站來源的 CORS 預檢回 403 |
+| Playwright 桌機 1440 與手機 390 | 一分鐘看懂自動播放走完 7 步；工作台兩案各 8 關點過；按「即時讀鏈」綠燈「已從 ME 測試網即時讀回」，各關出現「鏈上讀回」；繼承人頁 6 人切一遍；手機與桌機都沒有橫向捲動；主控台沒有錯誤 |
+| 截圖 | `docs/screenshots/live/` |
 
 ## 本機已驗證（2026-11-11，實測）
 | 項目 | 結果 |
@@ -16,9 +47,9 @@
 | `npm test`（代理白名單 5 項，含連測試網 1 項） | 5／5 |
 | `npx wrangler@4 pages dev dist`（本機 workerd 跑 Functions） | `/api/evm` 讀到區塊高度、`eth_sendRawTransaction` 回 403、`/api/me/...didInfo` 帶回 ME 區塊高度標頭、CSP 標頭在；瀏覽器按「即時讀鏈」顯示「已從 ME 測試網即時讀回」 |
 
-**還沒驗證（推論）**：Cloudflare 正式環境的 Functions 對外連線到「IP＋非標準埠（8545／1317）的 http」是否放行。本機 workerd 可以，正式環境要部署後第一步就測（下面第 4 步）。若被擋，備案見最後一節。
+（2026-11-12 補：正式環境實測連不上，見上方「Cloudflare 正式環境連不到測試網」；已加 Vercel 備援，`npm test` 現為 7／7，多了「直連失敗轉送備援」與「Vercel 複本一致」兩項。）
 
-## 部署步驟（本人確認後執行）
+## Pages 部署步驟（第一次 2026-11-12 已做；之後重新部署照這裡）
 1. 本人登入自己的 Cloudflare 帳號：`cd web && npx wrangler@4 login`
 2. 建置：`npm install && npm run build`
 3. 部署：`npx wrangler@4 pages deploy dist --project-name succession-registrar --branch main`
@@ -34,6 +65,11 @@
 ## 也可以改用 GitHub 連動自動部署
 Cloudflare 後台 Pages → 連 GitHub 上本作品的倉庫（私人倉庫也可以）→ 根目錄 `web`、建置指令 `npm run build`、輸出 `dist`。每次 push main 自動部署。這需要本人在後台授權 GitHub，對外動作，一樣要本人確認。
 
-## 備案：Cloudflare 正式環境連不到測試網節點時
+## 備援代理（Vercel）怎麼部署
+- 程式：`proxy-vercel/`（`api/evm.js`、`api/me/metaearth/did/didInfo.js`、`lib/proxy.js`、`lib/cors.js`）。Vercel 純函式不支援 `[...path]` 萬用路由，ME REST 直接放在唯一允許的路徑上，其他路徑 404。
+- `lib/proxy.js` 是 `web/server/proxy.js` 的複本；`npm test` 會比對兩者，不一致就失敗。改了共用邏輯要複製過去並重新部署 Vercel。
+- 部署：`cd proxy-vercel && npx vercel link --yes --project succession-registrar-proxy && npx vercel deploy --prod --yes`
+- 測試網換位址：Vercel 專案設環境變數 `EVM_RPC`、`ME_REST`（沒設就用程式內預設值），Pages 端改 `wrangler.toml`。
+
+## 前端在測試網連不上時
 - 前端照常可用（快照模式），評審仍可看完整流程與交易雜湊；README 附 `cast receipt` 指令讓評審自己查。
-- 讀鏈改由 Vercel Functions 代理：`server/proxy.js` 是標準 `Request → Response`，包一層 `api/evm.js`、`api/me/[...path].js` 即可（未實作）。
