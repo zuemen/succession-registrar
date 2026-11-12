@@ -1,0 +1,6 @@
+{
+  "name": "succession-registrar-proxy",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" }
+}
