@@ -198,3 +198,18 @@ ul.plain { padding-left: 18px; margin: 6px 0; }
   table.did td:last-child br { display: none; }
   .oneline .sep { display: none; }
 }
+
+/* 自己簽一次（真交易） */
+.try h2 { margin-top: 16px; }
+.trysteps { list-style: none; padding: 0; margin: 12px 0; }
+.trysteps > li { border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; background: var(--panel); min-width: 0; }
+.trysteps > li.now { border-left-color: var(--accent); }
+.trysteps > li.ok { border-left-color: var(--sure); }
+.trysteps h3 { margin: 0 0 6px; }
+.trysteps .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.trysteps button { max-width: 100%; white-space: normal; }
+.txlist { list-style: none; padding: 0; margin: 8px 0; }
+.txlist li { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 15px; min-width: 0; }
+.txlist li span { font-size: 15px; }
+.txlist code { flex: 1 1 100%; min-width: 0; }
+.trystats p { margin: 0; }

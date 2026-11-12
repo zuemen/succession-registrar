@@ -1,0 +1,108 @@
+{
+  "base": "http://127.0.0.1:8788",
+  "at": "2026-11-12T23:19:53+0800",
+  "note": "Playwright 注入的拋棄鑰錢包（仿 MetaMask）走「自己簽一次（真交易）」；交易打 ME 測試網 EVM（chain 400）。",
+  "judgeAddress": "0xc91786e6095A5D189047fE818E22aFEDf2EF99C2",
+  "addedChain": {
+    "chainId": "0x190",
+    "chainName": "ME Testnet EVM（Meta Earth 測試網）",
+    "nativeCurrency": {
+      "name": "MEC",
+      "symbol": "MEC",
+      "decimals": 18
+    },
+    "rpcUrls": [
+      "http://127.0.0.1:8788/api/evm"
+    ]
+  },
+  "startSeconds": 14.7,
+  "start": {
+    "caseId": "8",
+    "token": "0x39840db28e15f047121b3327ab283887b27e13de",
+    "consentCount": 2,
+    "heirs": 3,
+    "wallets": [
+      "0xB240ea9bd094a3191492bb43FF88E1DB92263d2F",
+      "0x5ebCBA5322b6AA3BE78c3a37ab4314D966cf7FE2",
+      "0xc91786e6095A5D189047fE818E22aFEDf2EF99C2"
+    ],
+    "digest": "0x734877e320baf6ea7edbde5468f18499542d0d9e472a5a03e571c584166d8151",
+    "formal": {
+      "checked": true,
+      "found": false,
+      "registry": "0x2d718c1a62421a7efbcd5cdbe5954e083d4fce5e"
+    },
+    "resumed": true
+  },
+  "wrongSigner": {
+    "signer": "0x99c79FC0267815BD73A0b5C315451e348559E76d",
+    "status": 403,
+    "code": "NOT_HEIR",
+    "error": "簽名人 0x99c79FC0267815BD73A0b5C315451e348559E76d 不是這件案件登記的第 3 位繼承人錢包（0xc91786e6095A5D189047fE818E22aFEDf2EF99C2）。請用開案時連的那個錢包簽。"
+  },
+  "signSeconds": 11.1,
+  "watchAsset": {
+    "type": "ERC20",
+    "options": {
+      "address": "0x39840db28e15f047121b3327ab283887b27e13de",
+      "symbol": "TRY-HEIR",
+      "decimals": 0
+    }
+  },
+  "page": "4. 鏈上結果\n\n完成：簽章 3/3，案件狀態已分割，你的錢包 0xc91786e6095A5D189047fE818E22aFEDf2EF99C2 收到 3,000 股。\n\n鏈上讀回（剛剛從 ME 測試網查你的持股）：3,000 股\n\n正式身分註冊表查不到這個錢包：未綁 ME ID，以示範身分參與。\n\n中繼代送你的 EIP-712 簽章（3/3）\n0x570e1c4fda229f06e94a20b8694172e67607b43a38197b049c0e7f1b88d9e383\n區塊 5,283,356\n覆核分割：9,000 股依 1/3 撥到三位繼承人的錢包\n0x8b6a80a5c20cb37ba1071388b051d29838a6747fe6744cc1f66f6d5ce91e6505\n區塊 5,283,357\n把代幣 TRY-HEIR 加到錢包\n\nME 測試網目前沒有公開的區塊瀏覽器；交易雜湊可以用任何 ME 測試網 EVM 節點的 eth_getTransactionReceipt 查， 持股可以對代幣合約 0x39840db28e15f047121b3327ab283887b27e13de 呼叫 balanceOf(你的位址) 查。",
+  "txHashes": [
+    "0x8fb28319299cc6c5a08c5dcde99d8b600377782cd75062c0c845d1a4baef84bf",
+    "0x934deb7b42859703d860752ebc149bbe6e7e5dcb9105c7b8459fd721a17d5466",
+    "0x21a9c6fcf64f62273b134c635d81da862f0839243afaf15f0dc73b9292288ffd",
+    "0xb2c00e831a0943c299137735af963285912c927f4d08751c3cdb9b98c2c68663",
+    "0x18d95119261b5c4f294da54cecf745db10cdf53ca4c6cd1f963fc3439ee9c9d7",
+    "0x993d56c449677144ad657f8be3a25e102f8b0b49c6595f074d4c3b114dc632ca",
+    "0x2894df46f7fd8c62da48b341d84bc06ffc7fcb31f7592055ec44640918c0fdb6",
+    "0x86c5931ffc3f518e8ab61c24beab55f7eef9663f21fdcdea98ee7ba44306a95e",
+    "0x570e1c4fda229f06e94a20b8694172e67607b43a38197b049c0e7f1b88d9e383",
+    "0x8b6a80a5c20cb37ba1071388b051d29838a6747fe6744cc1f66f6d5ce91e6505"
+  ],
+  "sharesBefore": 0,
+  "sharesAfterOnChain": 3000,
+  "allReceiptsSuccess": true,
+  "mobile390_overflow": false,
+  "sameAddressAgain": {
+    "status": 409,
+    "code": "ALREADY_DONE"
+  },
+  "stats": {
+    "ok": true,
+    "signatures": 1,
+    "addresses": 1,
+    "fromBlock": "5283160",
+    "toBlock": "5283357",
+    "source": "ConsentGiven 事件（體驗案件、排除伺服器自己的拋棄鑰）",
+    "recent": [
+      {
+        "caseId": "8",
+        "signer": "0xc91786e6095A5D189047fE818E22aFEDf2EF99C2",
+        "tx": "0x570e1c4fda229f06e94a20b8694172e67607b43a38197b049c0e7f1b88d9e383",
+        "block": "5283356"
+      }
+    ]
+  },
+  "injectedOk": true,
+  "burner": {
+    "burnerAddress": "0x0D3486228c886B58b666FfE6c60216CE51d26111",
+    "burnerPage": "4. 鏈上結果\n\n完成：簽章 3/3，案件狀態已分割，你的錢包 0x0D3486228c886B58b666FfE6c60216CE51d26111 收到 3,000 股。\n\n鏈上讀回（剛剛從 ME 測試網查你的持股）：3,000 股\n\n正式身分註冊表查不到這個錢包：未綁 ME ID，以示範身分參與。\n\n中繼代送你的 EIP-712 簽章（3/3）\n0x7f99a2f6f81bd52d5c8b748b3e03ab14216914965df90a94e5a9a66cabfd885e\n區塊 5,283,363\n覆核分割：9,000 股依 1/3 撥到三位繼承人的錢包\n0x91a5d07e2b316f14da7de830570fe3b65e915ffff28f86f3affcca8ecc665fad\n區塊 5,283,364\n\nME 測試網目前沒有公開的區塊瀏覽器；交易雜湊可以用任何 ME 測試網 EVM 節點的 eth_getTransactionReceipt 查， 持股可以對代幣合約 0x39840db28e15f047121b3327ab283887b27e13de 呼叫 balanceOf(你的位址) 查。",
+    "burnerTxHashes": [
+      "0x76bb6cb0ea9b45c1b06aef80824fc4691cca6cd488cbcb47454a3493818b0f33",
+      "0x0bc0ca253ed032c0d93144c38369687a288eab7b6031c2fa7f920b7a793d72a0",
+      "0x8ae6c56f6afc73be4a902eeb64c41f64906d28267b969570045dbdffd56be052",
+      "0x634b79b257928ddb9bc14e2114a1965b448be77c47aa242a0faf6b9d9cd9a74d",
+      "0xfcc10fb067523ca31b80d072703b2a21e6737bb03f54e4ce0dde96f4bd38d55f",
+      "0x9727beea7af817ddcdbe291763564e42dbb546e93a6621c8b11395eb391bf985",
+      "0x659209177fc1df4174fca9eebc87d325e9bd4363539ca9e56376491c522dc533",
+      "0x0817534e1314e01aed40c8fb7320ca53c0ef06ae4180911082774332c03a0c9f",
+      "0x7f99a2f6f81bd52d5c8b748b3e03ab14216914965df90a94e5a9a66cabfd885e",
+      "0x91a5d07e2b316f14da7de830570fe3b65e915ffff28f86f3affcca8ecc665fad"
+    ],
+    "burnerMobileOverflow": false
+  },
+  "burnerOk": true
+}

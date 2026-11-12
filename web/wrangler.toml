@@ -9,3 +9,7 @@ EVM_RPC = "http://118.175.0.249:8545"
 ME_REST = "http://118.175.0.249:1317"
 # 直連測試網失敗時的備援代理（Vercel，唯讀白名單相同）。Cloudflare 正式環境連不到 http 裸 IP，實際都走這條。
 FALLBACK_PROXY = "https://succession-registrar-proxy.vercel.app"
+# 「自己簽一次（真交易）」伺服器送交易用的 RPC：Cloudflare 連不到測試網裸 IP，所以經 Vercel 代理（帶 x-relay-token＝secret TRY_RPC_TOKEN）。
+# 金鑰一律用 wrangler pages secret put 設定（見 ../docs/部署_Cloudflare_Pages.md），這裡不放任何金鑰。
+TRY_RPC = "https://succession-registrar-proxy.vercel.app/api/evm"
+TRY_DAILY_LIMIT = "50"

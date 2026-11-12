@@ -2,17 +2,19 @@ import { useEffect, useState } from "react";
 import { Demo } from "./Demo";
 import { Registrar } from "./Registrar";
 import { Heir } from "./Heir";
+import { Try } from "./Try";
 import { readLive, revertKinds, type DemoCase, type Live } from "./data";
 
 // 圍爐 Hearthround（舊名繼承過戶所）：Demo 主線、股務代理工作台、繼承人頁。
 // 資料：ME 測試網 EVM 第 5b 輪實測紀錄（/demo-case-v5b.json；第 4、5 輪的舊檔保留不刪）；按「即時讀鏈」從測試網讀回，讀不到就退回快照並標示。
 // Demo 頁最上方的常駐案件另讀 /standing.json，進頁面就自動讀鏈（見 Standing.tsx）。
 
-type Tab = "demo" | "registrar" | "heir";
+type Tab = "demo" | "registrar" | "heir" | "try";
 const TABS: Array<[Tab, string]> = [
   ["demo", "一分鐘看懂"],
   ["registrar", "股務代理工作台"],
   ["heir", "繼承人頁"],
+  ["try", "自己簽一次（真交易）"],
 ];
 
 function tabFromHash(): Tab {
@@ -74,6 +76,7 @@ export default function App() {
         {d && tab === "demo" && <Demo d={d} />}
         {d && tab === "registrar" && <Registrar d={d} live={live} />}
         {d && tab === "heir" && <Heir d={d} live={live} />}
+        {tab === "try" && <Try />}
 
         <footer className="foot">
           <p>
