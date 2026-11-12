@@ -29,3 +29,6 @@ contracts/succession-evm/cache/
 *.tsbuildinfo
 spike/evm/*.log
 .wrangler/
+
+# 第 5 輪本機 anvil 演練紀錄（不算證據，不進版控）
+spike/evm/out-local-*.json
