@@ -1,4 +1,4 @@
-/* 繼承過戶所 v4：深色、字級一律 ≥15px（含手機） */
+/* 圍爐 Hearthround v4（舊名繼承過戶所）：深色、字級一律 ≥15px（含手機） */
 :root {
   --bg: #0f1216;
   --panel: #171b21;
@@ -60,6 +60,8 @@ button.primary { background: var(--accent); color: #1b1408; border-color: var(--
 
 /* Demo 主線 */
 .lede { font-size: 26px; color: var(--accent); margin-top: 8px; }
+.proof { font-size: 18px; margin: 4px 0 6px; }
+.proof b { color: var(--accent); }
 .timeline { list-style: none; padding: 0; margin: 16px 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .timeline button { width: 100%; padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 15px; background: var(--panel); }
 .timeline .k { font-weight: 700; color: var(--muted); }

@@ -4,7 +4,7 @@ import { Registrar } from "./Registrar";
 import { Heir } from "./Heir";
 import { readLive, type DemoCase, type Live } from "./data";
 
-// 繼承過戶所：Demo 主線、股務代理工作台、繼承人頁。
+// 圍爐 Hearthround（舊名繼承過戶所）：Demo 主線、股務代理工作台、繼承人頁。
 // 資料：ME 測試網 EVM 第 4 輪實測紀錄（/demo-case-v4.json）；按「即時讀鏈」從測試網讀回，讀不到就退回快照並標示。
 
 type Tab = "demo" | "registrar" | "heir";
@@ -51,10 +51,10 @@ export default function App() {
       <header className="top">
         <div className="wrap">
           <div className="brand">
-            <span className="mark" aria-hidden>繼</span>
+            <span className="mark" aria-hidden>爐</span>
             <div>
-              <h1>繼承過戶所</h1>
-              <p className="sub">證券型代幣的未分割遺產狀態機：從過世到分割</p>
+              <h1>圍爐 Hearthround</h1>
+              <p className="sub">證券型代幣的未分割遺產狀態機</p>
             </div>
           </div>
           <nav aria-label="頁面">
@@ -78,6 +78,7 @@ export default function App() {
           <p>
             這是 ME 測試網上的示範，不是正式申報或過戶。示範人物、戶政、國稅局、法院都是模擬；丙公司案的 ME ID 是測試網上既有的測試帳號，不是真人。
             鏈上的股東名簿是同步用的副本，法定名簿仍是公司或股務代理的名簿；本作品不代表主管機關已認可。
+            舊名：繼承過戶所 Succession Registrar（網址沿用舊名）。
           </p>
           {d && (
             <p>

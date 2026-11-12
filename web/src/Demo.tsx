@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { mec, n, short, type DemoCase, type Step } from "./data";
 
-// Demo 主線：左邊是現有做法（凍結＋一步強制過戶），右邊是繼承過戶所。
+// Demo 主線：左邊是現有做法（凍結＋一步強制過戶），右邊是圍爐 Hearthround。
 // 數字全部來自丁公司案（測試網第 4 輪實測）；次子的驗證等級在本案是模擬值，ME 鏈上真實讀回的例子在丙公司案。
 
 type Frame = {
@@ -95,7 +95,9 @@ export function Demo({ d }: { d: DemoCase }) {
 
   return (
     <section className="demo">
-      <h2 className="lede">少一個簽名、少一張完稅證明，一股都不動；簽完那一刻，股份和股利一次分好。</h2>
+      <h2 className="lede">少一位繼承人簽名，股份一股都不動。</h2>
+      <p className="proof">ME 測試網實測：缺 1 人簽 → <b>0 股移動</b></p>
+      <p className="muted">稅閘、代表表決、共有期間股利與 ME ID 資格，都是為了守住死亡到分割之間這一段。</p>
       <p className="muted">故事：父親過世，留下丁公司 9,000 股；繼承人是母親和兩個兒子，應繼分各 1/3。以下每一步都對到 ME 測試網上的實測紀錄。</p>
 
       <ol className="timeline" aria-label="時間軸">
@@ -124,7 +126,7 @@ export function Demo({ d }: { d: DemoCase }) {
         </div>
 
         <div className="pane new">
-          <p className="tag">繼承過戶所（ME 測試網實測）</p>
+          <p className="tag">圍爐（ME 測試網實測）</p>
           <p className="big-text">{f.right}</p>
 
           <div className="stats">
