@@ -1,0 +1,89 @@
+{
+  "at": "2026-11-12T05:10:25.621Z",
+  "chain": "mechain_400-1",
+  "tests": [
+    {
+      "name": "T1a findKey 找到 Keccak 位址（路徑 60、索引 2）",
+      "ok": true,
+      "path": "m/44'/60'/0'/0/2",
+      "algo": "keccak",
+      "candidates": 20
+    },
+    {
+      "name": "T1b findKey 找到 RIPEMD 位址（路徑 118、索引 3）",
+      "ok": true,
+      "path": "m/44'/118'/0'/0/3",
+      "algo": "ripemd"
+    },
+    {
+      "name": "T1c 助記詞錯誤時錯誤訊息不含助記詞內容",
+      "ok": true
+    },
+    {
+      "name": "T1d 部署帳號以 RIPEMD／118 找到",
+      "ok": true,
+      "path": "m/44'/118'/0'/0/0"
+    },
+    {
+      "name": "T2 部署帳號 → 拋棄鑰 轉帳（Cosmos secp256k1 簽章）",
+      "ok": true,
+      "txhash": "5680010A90B58A3265038052DCF137FD11C6BB3A9CB582AF3E409DD5C5E5C6A3",
+      "height": "5275923",
+      "code": 0,
+      "error": "",
+      "fee": "29208"
+    },
+    {
+      "name": "T3 simulate MsgCreateSubAccount（ethsecp256k1）→ 預期 DID not found",
+      "ok": true,
+      "error": "failed to execute message; message index: 0: DID not found [cosmos/cosmos-sdk@v0.47.13/baseapp/baseapp.go:814] With gas wanted: '18446744073709551615' and gas used: '200786' ",
+      "code": 2,
+      "subAccount": "me1gtczaw59kwqphakaph0a4ky2y0z9m045t5x2yl"
+    },
+    {
+      "name": "T4 廣播 ethsecp256k1 簽章交易（MsgSend）→ 預期 code 0、帳戶公鑰變 ethsecp256k1",
+      "ok": true,
+      "txhash": "8EE42630D245BFD247D633AF88CCB1A7702179A80737C4814D73E8D92429BCBA",
+      "height": "5275925",
+      "code": 0,
+      "error": "",
+      "accountPubKeyType": "/ethermint.crypto.v1.ethsecp256k1.PubKey"
+    },
+    {
+      "name": "T5 廣播 MsgCreateSubAccount（ethsecp256k1）→ 預期 CheckTx 過、DeliverTx 因沒有 DID 被拒",
+      "ok": true,
+      "stage": "DeliverTx",
+      "txhash": "4DA85107644A3990EF706596B53476BB60F2BACAF40D3CBBB0A41FD0C1DF0335",
+      "height": "5275927",
+      "code": 111,
+      "codespace": "did",
+      "error": "failed to execute message; message index: 0: DID not found"
+    },
+    {
+      "name": "T6-keccak 唯讀 simulate：本人 DID 主帳戶＋隨機 ethsecp256k1 公鑰 → 看鏈回什麼",
+      "ok": true,
+      "error": "failed to execute message; message index: 0: main account is an eth account and cannot create sub account [cosmos/cosmos-sdk@v0.47.13/baseapp/baseapp.go:814] With gas wanted: '18446744073709551615' and gas used: '202979' ",
+      "code": 2
+    },
+    {
+      "name": "T6-ripemd 唯讀 simulate：本人 DID 主帳戶＋隨機 Cosmos secp256k1 公鑰 → 看鏈回什麼",
+      "ok": true,
+      "error": "failed to execute message; message index: 0: main account pubkey does not match creator address: invalid pubkey [openmetaearth/me-hub/x/kyc/keeper/msg_server_sub_account.go:62] With gas wanted: '18446744073709551615' and gas used: '181398' ",
+      "code": 2
+    },
+    {
+      "name": "T7 對照：已綁子帳戶的樣本 DID 主帳戶是 Cosmos secp256k1、子帳戶是 ethsecp256k1、同一把公鑰",
+      "ok": true,
+      "main": "me1q6r9892hl6dn88zhed8rt5d2rrysa84fltnx5p",
+      "mainType": "/cosmos.crypto.secp256k1.PubKey",
+      "sub": "me1ya7xmdc765w9nwaqw3fvmr2tn73xh2d5f3vyrc",
+      "subType": "/ethermint.crypto.v1.ethsecp256k1.PubKey"
+    }
+  ],
+  "nodeVersion": "v2.0.16-7-g99b3e42d",
+  "throwaway": {
+    "keccak_60_idx2": "me1gtczaw59kwqphakaph0a4ky2y0z9m045t5x2yl",
+    "keccak_0x": "0x42f02eba85b3801bf6dd0ddfdad88a23c45dbeb4",
+    "ripemd_118_idx3": "me1mwfmrp4yq9306jx0vhx44ad93rhqatz5trraga"
+  }
+}

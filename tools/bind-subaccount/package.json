@@ -1,0 +1,20 @@
+{
+  "name": "heirscan-bind-subaccount",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "ME 測試網：從助記詞找出 ME ID 主帳戶的金鑰，組 MsgCreateSubAccount（含 ethsecp256k1 公鑰型別），先 simulate，確認後才廣播。只限測試網 mechain_400-1。",
+  "scripts": {
+    "check": "node bind.mjs",
+    "send": "node bind.mjs send",
+    "selftest": "node selftest.mjs"
+  },
+  "dependencies": {
+    "@noble/curves": "1.4.0",
+    "@noble/hashes": "1.4.0",
+    "@scure/base": "1.1.6",
+    "@scure/bip32": "1.4.0",
+    "@scure/bip39": "1.3.0",
+    "cosmjs-types": "0.9.0"
+  }
+}
