@@ -23,7 +23,7 @@ const trusted = [
   { did: tax.did, kinds: ["TaxClearance"] as any },
   { did: notary.did, kinds: ["Partition"] as any },
 ];
-const D = "did:me:2611110746176";
+const D = "did:me:1700000000001"; // 測試用號碼（不用真人 ME ID）
 const HEIRS = ["did:me:spouse", "did:me:child1", "did:me:child2"];
 const BPSX = [3334, 3333, 3333];
 const WALLETS = ["0x3AE4B3B259C4A35Cc15aFfD795a14502d8732d75", "0x07eCfd9F7115EA0C29D53C2d8AcF0bf68D149731", "0xcD1bD47b107455504e8f39B84107236c9aC50C6B"];

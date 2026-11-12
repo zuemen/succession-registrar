@@ -5,7 +5,7 @@ import { issue, present, verifyPresentation, toAnchor, makeMockIssuer, memorySta
 const household = makeMockIssuer("模擬戶政事務所（測試）");
 const stranger = makeMockIssuer("不在信任清單的機構");
 const trusted = [{ did: household.did, kinds: ["Death", "Kinship"] as const }].map((t) => ({ ...t, kinds: [...t.kinds] }));
-const OWNER = "2611110746176";
+const OWNER = "1700000000001"; // 測試用號碼（不用真人 ME ID）
 const SON = "D-son";
 
 function deathVc(statusIdx = 1) {
