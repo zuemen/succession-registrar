@@ -1,6 +1,6 @@
 // 圍爐 Hearthround：任何人都能跑的重查工具（不用金鑰、不讀 .secrets、不需要合約建置產物、不送交易）。
 // 只讀紀錄檔裡的位址，向 ME 測試網 EVM 查：常駐案件 P 仍卡在 2/3、一股都沒分出去；對照組 C 那 1 筆 forcedTransfer 確實轉走 9,000 股。
-// 用法：cd spike/evm && npm ci && timeout 300 node recheck.mjs [紀錄檔]   （預設 out-testnet-evm-v5-standing.json；EVM_RPC 可覆寫節點）
+// 用法：cd spike/evm && npm ci && timeout 300 node recheck.mjs [紀錄檔]   （預設 out-testnet-evm-v5b-standing.json＝第 5b 輪；查第 5 輪：node recheck.mjs out-testnet-evm-v5-standing.json；EVM_RPC 可覆寫節點）
 // 結束碼：0＝全部符合｜1＝有不符｜2＝讀不到紀錄檔或節點。
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -9,7 +9,7 @@ import { createPublicClient, http, defineChain, decodeErrorResult, encodeFunctio
 import { MODULE_ABI, TOKEN_ABI, SHARES, DIVIDEND, ZERO32 } from "./lib/shared.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const file = resolve(here, process.argv[2] ?? "out-testnet-evm-v5-standing.json");
+const file = resolve(here, process.argv[2] ?? "out-testnet-evm-v5b-standing.json");
 let o;
 try {
   o = JSON.parse(readFileSync(file, "utf8"));

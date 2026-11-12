@@ -6,6 +6,7 @@
 //   測試網：cd spike/evm && timeout 540 node standing-v5.mjs      （可續跑：沒跑完就用同一指令再跑）
 //   本機演練（不算證據）：anvil --fork-url <ME 測試網> --chain-id 400 --port 8646 後
 //     LOCAL_ANVIL=1 EVM_RPC=http://127.0.0.1:8646 OUT=out-local-v5-standing.json node standing-v5.mjs
+//   第 5b 輪（補 P1-1）：ROUND=5b BASE_FILE=out-testnet-evm-v5b.json BASE_TAG=testnet-r5b OUT=out-testnet-evm-v5b-standing.json timeout 900 node standing-v5.mjs
 // 金鑰：.secrets/evm-keys.json（deployer、oracle、household、taxOffice、idAgent）＋本輪新角色存進 .secrets/evm-keys-r5.json。
 //   heirP3 的私鑰只在記憶體裡產生一次、只記位址，從不寫檔也不印出 → 案件 P 永遠湊不齊 3/3。
 //   只印位址與 tx，不印私鑰。
@@ -23,8 +24,9 @@ const { out, save, send, deploy, read, fund, expectRevert, ensureKeys, pub, A, a
 
 // ---------- 0. 第 5 輪基礎合約 ----------
 if (!out.base) {
-  const r5 = JSON.parse(readFileSync(resolve(EVM_DIR, process.env.BASE_FILE ?? "out-testnet-evm-v5.json"), "utf8"));
-  out.base = { from: "out-testnet-evm-v5.json（第 5 輪，tag testnet-r5）", anchors: r5.contracts.anchors, regDemo: r5.contracts.regDemo, module: r5.contracts.module };
+  const baseFile = process.env.BASE_FILE ?? "out-testnet-evm-v5.json";
+  const r5 = JSON.parse(readFileSync(resolve(EVM_DIR, baseFile), "utf8"));
+  out.base = { from: `${baseFile}（第 ${r5.round} 輪${process.env.BASE_TAG ? `，tag ${process.env.BASE_TAG}` : ""}）`, anchors: r5.contracts.anchors, regDemo: r5.contracts.regDemo, module: r5.contracts.module };
   Object.assign(out.contracts, { anchors: r5.contracts.anchors, regDemo: r5.contracts.regDemo, module: r5.contracts.module });
   Object.assign(out.contractTypes, { anchors: "CredentialAnchor", regDemo: "IdentityRegistry", module: "SuccessionModule" });
   out.note = "所有身分都是模擬身分（標「模擬」）；第三位繼承人（heirP3）的私鑰產生後即丟棄，沒有存檔；示範代幣不是真股票。";

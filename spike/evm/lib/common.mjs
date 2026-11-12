@@ -30,7 +30,7 @@ export function setup({ outFile = process.env.OUT ?? STANDING_FILE, local = !!pr
   const OUT = resolve(EVM_DIR, outFile);
   const out = existsSync(OUT)
     ? JSON.parse(readFileSync(OUT, "utf8"))
-    : { round: 5, kind: "standing", local, chainId: chain.id, rpc, steps: [], contracts: {}, contractTypes: {} };
+    : { round: process.env.ROUND ?? 5, kind: "standing", local, chainId: chain.id, rpc, steps: [], contracts: {}, contractTypes: {} };
   const save = () => writeFileSync(OUT, JSON.stringify(out, (_, v) => (typeof v === "bigint" ? v.toString() : v), 2) + "\n");
   const done = (name) => out.steps.find((s) => s.step === name && s.ok);
   const log = (step, ok, extra = {}) => {

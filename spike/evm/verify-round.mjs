@@ -32,7 +32,9 @@ const o = JSON.parse(readFileSync(outPath, "utf8"));
 const EVM_RPC = process.env.EVM_RPC ?? o.rpc;
 const ME_REST = process.env.ME_REST ?? o.meRest;
 const TAG = process.env.TAG ?? "testnet-r5";
-const VERIFY_OUT = resolve(process.env.VERIFY_OUT ?? resolve(here, o.kind === "standing" ? "verify-v5-standing.json" : "verify-v5.json"));
+// 預設輸出檔名跟著紀錄檔：out-testnet-evm-v5.json → verify-v5.json、out-testnet-evm-v5b-standing.json → verify-v5b-standing.json
+const baseName = outPath.split(/[\\/]/).pop();
+const VERIFY_OUT = resolve(process.env.VERIFY_OUT ?? resolve(here, baseName.startsWith("out-testnet-evm-") ? baseName.replace("out-testnet-evm-", "verify-") : `verify-${baseName}`));
 const chain = defineChain({ id: o.chainId, name: "ME testnet EVM", nativeCurrency: { name: "MEC", symbol: "MEC", decimals: 18 }, rpcUrls: { default: { http: [EVM_RPC] } } });
 const pub = createPublicClient({ chain, transport: http(EVM_RPC, { timeout: 20_000, retryCount: 2 }) });
 const J = (x) => JSON.parse(JSON.stringify(x, (_, v) => (typeof v === "bigint" ? v.toString() : v)));
@@ -106,7 +108,7 @@ check("紀錄檔失敗步數為 0", failedSteps === 0, { steps: o.steps.length, 
 
 // ---------- 2. 位元組碼 ----------
 // 常駐案件紀錄檔（kind＝standing）自帶 contractTypes；主輪紀錄檔用固定對照
-const KIND = o.contractTypes ?? { anchors: "CredentialAnchor", regMe: "IdentityRegistry", regDemo: "IdentityRegistry", module: "SuccessionModule", compR: "Compliance", compS: "Compliance", tokenR: "SecurityToken", tokenS: "SecurityToken" };
+const KIND = o.contractTypes ?? Object.fromEntries(Object.keys(o.contracts).map((k) => [k, { anchors: "CredentialAnchor", regMe: "IdentityRegistry", regDemo: "IdentityRegistry", module: "SuccessionModule" }[k] ?? (k.startsWith("comp") ? "Compliance" : "SecurityToken")]));
 const mask = (hex, refs) => {
   const b = Buffer.from(hex.replace(/^0x/, ""), "hex");
   for (const list of Object.values(refs ?? {})) for (const { start, length } of list) b.fill(0, start, start + length);
@@ -261,6 +263,30 @@ const k2tx = o.steps.find((s) => /^2b K2 自己送/.test(s.step));
 check("2b K1 來源 2、isVerified（模擬身分）", Number(s1) === 2 && eqAddr(w1, o.rule2b.k1.address) && v1, { wallet: w1, source: s1, isVerified: v1 });
 check("2b K2 自證後來源 3，交易寄件人是 K2（模擬身分）", Number(s2) === 3 && eqAddr(w2, o.rule2b.k2.address) && eqAddr(receipts[k2tx.step]?.from, o.rule2b.k2.address), { wallet: w2, source: s2, tx: k2tx?.tx });
 check("2b 陌生人替 K2 自證被擋（eth_call 模擬）", o.steps.some((s) => /^2b 陌生位址替 K2/.test(s.step) && s.simulated && s.reverted === "NotMainAccount"), {});
+
+// ---------- 7. 第 5b 輪（補 P1-1）：受理後改派股務代理的攻擊、撤件兩段式小案 X ----------
+if (o.cancelX) {
+  const sim = (re, want) => o.steps.find((s) => re.test(s.step) && s.simulated && s.ok && s.reverted === want);
+  const swapS = [[/^S 攻擊：改派後的新覆核想分割/, "NotApprover"], [/^S 攻擊：改派後的新經辦想提自己的分割案/, "NotOperator"], [/^S 攻擊：改派後的新經辦想提出撤件/, "NotOperator"], [/^S 攻擊：改派後的新覆核想撤件/, "NotApprover"], [/^X 攻擊：改派後的新覆核想核准撤件/, "NotApprover"]];
+  const found = swapS.map(([re, w]) => sim(re, w));
+  check("P1-1 受理後改派的新經辦／新覆核 5 個動作都被擋（NotOperator／NotApprover，eth_call 模擬）", found.every(Boolean), { steps: found.map((x) => x && { step: x.step, by: x.by, reverted: x.reverted }) });
+  // 鏈上：S 案綁定的仍是原經辦與覆核，而代幣目前的股務代理已是新人；S 照樣由原覆核分割完成
+  const cs = await call("module", "getCase", [BigInt(S.S.caseId)]);
+  const reg = await call("module", "registrarOf", [o.contracts.tokenS]);
+  const swapTx = o.steps.find((s) => /^S 丁公司受理後改派股務代理/.test(s.step));
+  check("P1-1 S 案綁定受理當時的經辦／覆核；代幣股務代理已改派；S 仍由原覆核分割完成（狀態 4）", eqAddr(cs.operator, o.registrarSwapS.caseOperator) && eqAddr(cs.approver, o.registrarSwapS.caseApprover) && eqAddr(reg[0], o.registrarSwapS.newOperator) && eqAddr(reg[1], o.registrarSwapS.newApprover) && Number(cs.status) === 4 && receipts[swapTx?.step]?.status === "success", { caseOperator: cs.operator, caseApprover: cs.approver, registrarNow: reg, swapTx: swapTx?.tx, status: cs.status });
+  const cx = o.cancelX, caseX = BigInt(cx.caseId);
+  const req = o.steps.find((s) => /^X 經辦提出撤件申請/.test(s.step));
+  const can = o.steps.find((s) => /^X 受理當時的覆核核准撤件/.test(s.step));
+  const evReq = decodeLogs(receipts[req.step].logs).find((e) => e.event === "CancelRequested");
+  const evCan = decodeLogs(receipts[can.step].logs).find((e) => e.event === "CaseCancelled");
+  const [stX] = await call("module", "caseStatus", [caseX]);
+  const gx = await call("module", "getCase", [caseX]);
+  const frozen = await call("tokenX", "isFrozen", [gx.deceased]);
+  const pre = [[/^X 覆核不能自己撤件/, "CancelNotRequested"], [/^X 經辦不能自己核准撤件/, "NotApprover"], [/^X 覆核不能代經辦提出撤件/, "NotOperator"]].map(([re, w]) => sim(re, w));
+  check("P1-1 撤件兩段式：經辦申請前覆核撤不了、經辦自己核准不了、覆核不能代提（模擬）", pre.every(Boolean), { steps: pre.map((x) => x && { step: x.step, reverted: x.reverted }) });
+  check("P1-1 撤件兩段式：經辦申請後案件仍是已受理、仍凍結；原覆核核准後狀態 5、解凍", cx.afterRequest.status === 1 && cx.afterRequest.deceasedFrozen === true && eqAddr(receipts[req.step].from, req.from) && evReq && evCan && eqAddr(evCan.args.by, can.from) && Number(stX) === 5 && frozen === false, { caseId: cx.caseId, requestTx: req.tx, cancelTx: can.tx, afterRequest: cx.afterRequest, statusNow: stX, frozenNow: frozen });
+}
 
 // ---------- 輸出 ----------
 const failed = checks.filter((c) => !c.ok);

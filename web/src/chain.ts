@@ -37,7 +37,11 @@ export const ERROR_PLAIN: Record<string, string> = {
   BadSignature: "簽章不是這位繼承人的錢包簽的",
   AlreadyConsented: "這位繼承人已經簽過",
   WrongStatus: "案件不在這個階段",
-  NotApprover: "只有覆核能執行分割",
+  NotApprover: "不是這件案件受理當時的覆核（登記共有、分割、核准撤件只認他；之後改派的股務代理也不行）",
+  NotOperator: "不是這件案件受理當時的經辦（送件、補完稅、提分割案、提出撤件只認他；之後改派的股務代理也不行）",
+  CancelNotRequested: "經辦還沒提出撤件申請（或申請後案件又被推進而失效），覆核不能自己撤件",
+  NotRepresentative: "不是推派出來的代表",
+  TaxClearanceMissing: "沒有完稅證明",
   NotAgent: "不是代幣管理者",
 };
 

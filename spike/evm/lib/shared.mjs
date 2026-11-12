@@ -23,7 +23,7 @@ export const ERRORS = [
   "error BadPlan()", "error WrongStatus()", "error InClosurePeriod()", "error TaxClearanceMissing()", "error NothingEscrowed()",
   "error NotEligible()", "error NotHeir()", "error NotRepresentative()", "error AlreadyVoted()", "error NoProposal()",
   "error BadSignature()", "error AlreadyConsented()", "error ConsentsIncomplete(uint256 have, uint256 need)", "error BadQuorum()",
-  "error Reentrancy()", "error NothingToWithdraw()", "error DividendNotGranular(uint256 amount, uint256 granularity)",
+  "error Reentrancy()", "error NothingToWithdraw()", "error DividendNotGranular(uint256 amount, uint256 granularity)", "error CancelNotRequested()",
   // SecurityToken
   "error NotOwner()", "error NotAgent()", "error IsPaused()", "error Frozen()", "error NotVerified()", "error NotCompliant()",
   "error Insufficient()", "error SuccessionLocked()", "error SuccessionModuleAlreadySet()", "error CannotRemoveSuccessionModule()",

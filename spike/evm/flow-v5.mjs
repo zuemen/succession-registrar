@@ -2,6 +2,8 @@
 // 由 flow-v4.mjs 複製改寫（flow-v4 與舊紀錄檔不動）。
 // 用法：先在 contracts/succession-evm 跑 `forge build`，再 `timeout 540 node flow-v5.mjs`（可續跑：已完成步驟會跳過；沒跑完就用同一指令再跑）。
 //   本機演練（不算證據）：LOCAL_ANVIL=1 EVM_RPC=http://127.0.0.1:8645 OUT=out-local-v5.json node flow-v5.mjs
+// 第 5b 輪（補 P1-1，合約 8a553f8）：ROUND=5b OUT=out-testnet-evm-v5b.json timeout 900 node flow-v5.mjs
+//   多了：案件 S 受理後改派股務代理的攻擊（新經辦／新覆核 → NotOperator／NotApprover）、撤件兩段式小案 X（經辦申請 → 覆核核准）。
 // 金鑰：heirscan/.secrets/evm-keys.json 的拋棄式測試鑰＋本輪新產生的 .secrets/evm-keys-r5.json（K1、K2，規則 2b 示範）。
 //   只印位址與 tx，不印私鑰。.secrets 不進版控。
 // 隊員 ME ID（真人）的 DID 不寫在腳本裡：讀 .secrets/r5-member.json（只有 DID），主帳戶位址由鏈上 DidInfo 讀出。
@@ -38,7 +40,7 @@ const RECEIPT_TIMEOUT = 120_000;
 
 const out = existsSync(OUT)
   ? JSON.parse(readFileSync(OUT, "utf8"))
-  : { round: 5, local: LOCAL, chainId: chain.id, rpc: EVM_RPC, meRest: ME_REST, steps: [], contracts: {}, relay: {} };
+  : { round: process.env.ROUND ?? 5, local: LOCAL, chainId: chain.id, rpc: EVM_RPC, meRest: ME_REST, steps: [], contracts: {}, relay: {} };
 const save = () => writeFileSync(OUT, JSON.stringify(out, (_, v) => (typeof v === "bigint" ? v.toString() : v), 2) + "\n");
 const done = (name) => out.steps.find((s) => s.step === name && s.ok);
 const log = (step, ok, extra = {}) => {
@@ -59,6 +61,18 @@ if (!existsSync(K_FILE)) {
   console.log("已產生 K1、K2 拋棄式測試鑰（存 .secrets/evm-keys-r5.json，不印私鑰）");
 }
 const keysR5 = JSON.parse(readFileSync(K_FILE, "utf8"));
+// 第 5b 輪（補 P1-1）新角色：改派後的新經辦／新覆核（只當模擬呼叫的寄件人，不送交易）、撤件小案的被繼承人。沒有就產生（只印位址）
+{
+  const fresh = ["opB2", "apB2", "deceasedX"].filter((r) => !keysR5[r] && !keys[r]);
+  for (const r of fresh) {
+    const pk = generatePrivateKey();
+    keysR5[r] = { address: privateKeyToAccount(pk).address, privateKey: pk };
+  }
+  if (fresh.length) {
+    writeFileSync(K_FILE, JSON.stringify(keysR5, null, 2) + "\n");
+    console.log("已產生拋棄式測試鑰（存 .secrets/evm-keys-r5.json，不印私鑰）：", fresh.join("、"));
+  }
+}
 const allKeys = { ...keys, ...keysR5 };
 const acct = Object.fromEntries(Object.entries(allKeys).map(([r, k]) => [r, privateKeyToAccount(k.privateKey)]));
 const A = Object.fromEntries(Object.entries(acct).map(([r, a]) => [r, a.address]));
@@ -75,7 +89,7 @@ const labelOf = (did) => (did === MEMBER_DID ? "隊員 ME ID" : did);
 
 const art = (name) => JSON.parse(readFileSync(resolve(ART, `${name}.sol/${name}.json`), "utf8"));
 const ABI = Object.fromEntries(["CredentialAnchor", "IdentityRegistry", "Compliance", "SecurityToken", "SuccessionModule"].map((n) => [n, art(n).abi]));
-const TYPES = { anchors: "CredentialAnchor", regMe: "IdentityRegistry", regDemo: "IdentityRegistry", module: "SuccessionModule", compR: "Compliance", compS: "Compliance", tokenR: "SecurityToken", tokenS: "SecurityToken" };
+const TYPES = { anchors: "CredentialAnchor", regMe: "IdentityRegistry", regDemo: "IdentityRegistry", module: "SuccessionModule", compR: "Compliance", compS: "Compliance", tokenR: "SecurityToken", tokenS: "SecurityToken", compX: "Compliance", tokenX: "SecurityToken" };
 const MEC = 10n ** 16n; // ME EVM：1 MEC = 1e16 wei（實測）
 
 async function deploy(role, name, args, key) {
@@ -314,6 +328,19 @@ await anchorVc("S", "TaxClearance", vS.TaxClearance);
 await send("opB", "module", "attachTaxClearance", [caseS, vS.TaxClearance.vcHash], "S 補完稅證明");
 await send("apB", "module", "holdInCommon", [caseS], "S 覆核登記公同共有");
 await expectRevert("spouse", "module", "executePartition", [caseS, ZERO32], "S 代表不能分割或動股份", "NotApprover");
+
+// (P1-1) 受理後發行公司改派股務代理：新經辦／新覆核動不了進行中的案件（案件綁定受理當時的經辦 opB、覆核 apB）
+await send("issuerB", "module", "appointRegistrar", [tokenS, A.opB2, A.apB2], "S 丁公司受理後改派股務代理（新經辦 opB2、新覆核 apB2）");
+await expectRevert("apB2", "module", "executePartition", [caseS, ZERO32], "S 攻擊：改派後的新覆核想分割共有帳被擋", "NotApprover");
+await expectRevert("opB2", "module", "proposePartition", [caseS, W3], "S 攻擊：改派後的新經辦想提自己的分割案被擋", "NotOperator");
+await expectRevert("opB2", "module", "requestCancel", [caseS], "S 攻擊：改派後的新經辦想提出撤件被擋", "NotOperator");
+await expectRevert("apB2", "module", "cancelCase", [caseS], "S 攻擊：改派後的新覆核想撤件被擋", "NotApprover");
+if (!out.registrarSwapS) {
+  const cs0 = await read("module", "getCase", [caseS]);
+  const reg = await read("module", "registrarOf", [tokenS]);
+  out.registrarSwapS = { caseOperator: cs0.operator, caseApprover: cs0.approver, tokenRegistrarNow: { operator: reg[0], approver: reg[1] }, newOperator: A.opB2, newApprover: A.apB2 };
+  save();
+}
 await send("issuerB", "module", "depositDividend", [caseS], "S 丁公司再存股利 0.02 MEC（共有期間第 2 次）", (2n * MEC) / 100n);
 
 // (a) 分割：逐人 EIP-712
@@ -360,6 +387,46 @@ await expectRevert("child2", "module", "claimEscrow", [caseS], "S 次子未取�
 await send("oracle", "regDemo", "setClaim", [A.child2, 1n, 2n], "S 次子 KYC 升到 2（模擬）");
 await send("child2", "module", "claimEscrow", [caseS], "S 次子用自己的錢包領回託管股份＋股利（同一筆）");
 
+// ---------- 4b. 撤件兩段式（P1-1）：獨立小案 X（模擬身分；不碰常駐案件與案件 S 的狀態） ----------
+out.didsX ??= { deceased: `did:me:demo-r5b-x-deceased-${Date.now()}` };
+save();
+await send("idAgent", "regDemo", "registerIdentity", [A.deceasedX, didRef(out.didsX.deceased), 158], "X 示範註冊表登記 被繼承人（模擬身分）");
+await send("oracle", "regDemo", "setClaim", [A.deceasedX, 1n, 2n], "X 示範 KYC 被繼承人=2（模擬）");
+const compX = await deploy("issuerB", "Compliance", [regDemo, false], "compX");
+const tokenX = await deploy("issuerB", "SecurityToken", ["示範庚公司普通股（測試，撤件兩段式小案，模擬身分）", "DEMO-X", regDemo, compX], "tokenX");
+await send("issuerB", "compX", "bindToken", [tokenX], "X 庚公司 bindToken");
+await send("issuerB", "tokenX", "addAgent", [A.issuerB], "X 庚公司 addAgent self");
+await send("issuerB", "tokenX", "setSuccessionModule", [module_], "X 庚公司 setSuccessionModule");
+await send("issuerB", "tokenX", "mint", [A.deceasedX, 1_000n], "X 庚公司 發 1,000 股給被繼承人");
+await send("issuerB", "tokenX", "removeAgent", [A.issuerB], "X 庚公司 removeAgent self");
+await send("issuerB", "module", "appointRegistrar", [tokenX, A.opB, A.apB], "X 庚公司 委任股務代理（經辦 opB、覆核 apB）");
+const vX = await makeVcs("X", out.didsX.deceased, [`did:me:demo-r5b-x-heir-${out.didsX.deceased.split("-").pop()}`]);
+await anchorVc("X", "Death", vX.Death);
+await send("opB", "module", "openCase", [tokenX, A.deceasedX, vX.Death.vcHash], "X 受理（凍結被繼承人）");
+const caseX = await caseIdOf("tokenX", A.deceasedX);
+await expectRevert("apB", "module", "cancelCase", [caseX], "X 覆核不能自己撤件（經辦還沒申請）", "CancelNotRequested");
+await expectRevert("opB", "module", "cancelCase", [caseX], "X 經辦不能自己核准撤件", "NotApprover");
+await expectRevert("apB", "module", "requestCancel", [caseX], "X 覆核不能代經辦提出撤件", "NotOperator");
+await send("opB", "module", "requestCancel", [caseX], "X 經辦提出撤件申請（第一段）");
+if (!out.cancelX?.afterRequest) {
+  const s0 = await read("module", "caseStatus", [caseX]);
+  const g0 = await read("module", "getCase", [caseX]);
+  out.cancelX = { caseId: caseX.toString(), afterRequest: { status: Number(s0[0]), cancelRequested: g0.cancelRequested, deceasedFrozen: await read("tokenX", "isFrozen", [A.deceasedX]) } };
+  save();
+}
+if (out.cancelX.afterRequest.status !== 1 || !out.cancelX.afterRequest.deceasedFrozen) throw new Error("X 經辦申請後案件應仍是已受理且凍結");
+await send("issuerB", "module", "appointRegistrar", [tokenX, A.opB2, A.apB2], "X 庚公司申請撤件後改派股務代理（新經辦 opB2、新覆核 apB2）");
+await expectRevert("apB2", "module", "cancelCase", [caseX], "X 攻擊：改派後的新覆核想核准撤件被擋", "NotApprover");
+await send("apB", "module", "cancelCase", [caseX], "X 受理當時的覆核核准撤件（第二段：解除凍結）");
+if (!out.cancelX.afterCancel) {
+  const s1 = await read("module", "caseStatus", [caseX]);
+  out.cancelX.afterCancel = {
+    status: Number(s1[0]), deceasedFrozen: await read("tokenX", "isFrozen", [A.deceasedX]),
+    activeCase: (await read("module", "activeCase", [tokenX, A.deceasedX])).toString(), deceasedShares: (await read("tokenX", "balanceOf", [A.deceasedX])).toString(),
+  };
+  save();
+}
+
 // ---------- 5. 規則 2b 示範（示範註冊表、模擬 DidInfo；結果一律標「模擬」） ----------
 out.dids2b ??= (() => {
   const t = Date.now();
@@ -393,6 +460,7 @@ await send("k2", "regDemo", "proveMainAccount", [d2], "2b K2 自己送 EVM 交�
 // ---------- 6. 讀回鏈上狀態 ----------
 const bal = (tok, w) => read(tok, "balanceOf", [w]);
 const summary = { R: { caseId: caseR, holders: {} }, S: { caseId: caseS, holders: {} } };
+out.violations = out.steps.filter((s) => s.simulated).map((s) => ({ step: s.step, fn: s.fn, reverted: s.reverted }));
 for (const [i, d] of R.heirs.entries()) {
   const w = walletsR[i];
   const before = out.nativeBeforePartitionR[w];
@@ -423,6 +491,7 @@ summary.heldIsGranular = BigInt(summary.dividendHeldWei) % 10n ** 10n === 0n;
 summary.voteP1 = (await read("module", "voteOf", [caseS, P1])).toString();
 summary.statusR = Number((await read("module", "caseStatus", [caseR]))[0]);
 summary.statusS = Number((await read("module", "caseStatus", [caseS]))[0]);
+summary.X = { caseId: caseX.toString(), status: Number((await read("module", "caseStatus", [caseX]))[0]), deceasedShares: (await bal("tokenX", A.deceasedX)).toString(), deceasedFrozen: await read("tokenX", "isFrozen", [A.deceasedX]) };
 summary.memberMainNonce = await pub.getTransactionCount({ address: relayOf(MEMBER_DID).mainAccount });
 summary.memberMainTokenR = (await bal("tokenR", relayOf(MEMBER_DID).mainAccount)).toString();
 summary.deployerBalanceAfter = (await pub.getBalance({ address: A.deployer })).toString();
