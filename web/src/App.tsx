@@ -5,7 +5,7 @@ import { Heir } from "./Heir";
 import { readLive, revertKinds, type DemoCase, type Live } from "./data";
 
 // 圍爐 Hearthround（舊名繼承過戶所）：Demo 主線、股務代理工作台、繼承人頁。
-// 資料：ME 測試網 EVM 第 5 輪實測紀錄（/demo-case-v5.json；第 4 輪的舊檔保留不刪）；按「即時讀鏈」從測試網讀回，讀不到就退回快照並標示。
+// 資料：ME 測試網 EVM 第 5b 輪實測紀錄（/demo-case-v5b.json；第 4、5 輪的舊檔保留不刪）；按「即時讀鏈」從測試網讀回，讀不到就退回快照並標示。
 // Demo 頁最上方的常駐案件另讀 /standing.json，進頁面就自動讀鏈（見 Standing.tsx）。
 
 type Tab = "demo" | "registrar" | "heir";
@@ -28,7 +28,7 @@ export default function App() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    fetch("/demo-case-v5.json")
+    fetch("/demo-case-v5b.json")
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`讀不到實測資料（${r.status}）`))))
       .then(setD)
       .catch((e) => setErr(String(e.message ?? e)));

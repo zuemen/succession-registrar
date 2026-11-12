@@ -270,6 +270,24 @@ if (o.cancelX) {
   const swapS = [[/^S 攻擊：改派後的新覆核想分割/, "NotApprover"], [/^S 攻擊：改派後的新經辦想提自己的分割案/, "NotOperator"], [/^S 攻擊：改派後的新經辦想提出撤件/, "NotOperator"], [/^S 攻擊：改派後的新覆核想撤件/, "NotApprover"], [/^X 攻擊：改派後的新覆核想核准撤件/, "NotApprover"]];
   const found = swapS.map(([re, w]) => sim(re, w));
   check("P1-1 受理後改派的新經辦／新覆核 5 個動作都被擋（NotOperator／NotApprover，eth_call 模擬）", found.every(Boolean), { steps: found.map((x) => x && { step: x.step, by: x.by, reverted: x.reverted }) });
+  // 現在再用 eth_call 重模擬一次（不送交易）：改派後的新人對 S、X 動手仍被擋
+  const resim = async (from, fn, args) => {
+    try {
+      await pub.simulateContract({ account: from, address: o.contracts.module, abi: ART.SuccessionModule.abi, functionName: fn, args });
+      return "沒有被擋";
+    } catch (e) {
+      const rev = e.walk?.((x) => x?.data?.errorName);
+      return rev?.data?.errorName ?? String(e.shortMessage ?? e.message).slice(0, 80);
+    }
+  };
+  const nowS = BigInt(S.S.caseId), nowX = BigInt(o.cancelX.caseId), { newOperator: nOp, newApprover: nAp } = o.registrarSwapS;
+  const live = {
+    "新覆核 executePartition(S)": [await resim(nAp, "executePartition", [nowS, "0x" + "0".repeat(64)]), "NotApprover"],
+    "新經辦 proposePartition(S)": [await resim(nOp, "proposePartition", [nowS, [1, 1, 1]]), "NotOperator"],
+    "新經辦 requestCancel(S)": [await resim(nOp, "requestCancel", [nowS]), "NotOperator"],
+    "新覆核 cancelCase(X)": [await resim(nAp, "cancelCase", [nowX]), "NotApprover"],
+  };
+  check("P1-1 現在重模擬：改派後的新經辦／新覆核對 S、X 動手仍被擋（eth_call，不送交易）", Object.values(live).every(([a, w]) => a === w), { live });
   // 鏈上：S 案綁定的仍是原經辦與覆核，而代幣目前的股務代理已是新人；S 照樣由原覆核分割完成
   const cs = await call("module", "getCase", [BigInt(S.S.caseId)]);
   const reg = await call("module", "registrarOf", [o.contracts.tokenS]);

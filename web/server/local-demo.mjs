@@ -70,7 +70,7 @@ export function checkTarget(out, arg, doneInThisRun) {
 }
 
 export function localDemo() {
-  const outFile = process.env.HEARTH_LOCAL_OUT ?? "out-testnet-evm-v5-standing.json";
+  const outFile = process.env.HEARTH_LOCAL_OUT ?? "out-testnet-evm-v5b-standing.json";
   const rpc = process.env.EVM_RPC ?? "http://118.175.0.249:8545";
   const OUT = resolve(EVM_DIR, outFile);
   const loadOut = () => JSON.parse(readFileSync(OUT, "utf8"));

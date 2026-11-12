@@ -1,13 +1,13 @@
 {
-  "note": "ME 測試網 EVM（chain id 400）第 5 輪常駐案件 P（卡在 2/3 簽名、永遠不結案）與對照組 C（一般 ERC-3643 forcedTransfer）。所有身分都是模擬身分；示範代幣不是真股票；第三位繼承人的私鑰產生後即丟棄。",
-  "round": 5,
-  "source": "out-testnet-evm-v5-standing.json",
-  "generatedAt": "2026-11-12T08:05:13.524Z",
+  "note": "ME 測試網 EVM（chain id 400）第 5b 輪常駐案件 P（卡在 2/3 簽名、永遠不結案）與對照組 C（一般 ERC-3643 forcedTransfer）。所有身分都是模擬身分；示範代幣不是真股票；第三位繼承人的私鑰產生後即丟棄。",
+  "round": "5b",
+  "source": "out-testnet-evm-v5b-standing.json",
+  "generatedAt": "2026-11-12T13:57:54.181Z",
   "chainId": 400,
   "rpc": "http://118.175.0.249:8545",
-  "module": "0x2c76341dc1c347605226ef7a5d4c4c7f7d8ce694",
-  "stock": "0xb1cb0ab3c903445dd88b56c7df46aed8872eebd2",
-  "caseId": "3",
+  "module": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+  "stock": "0x5908b49c63d2b859aaf1c0c13599569ce68eb752",
+  "caseId": "4",
   "proposalNonce": 1,
   "shares": 9000,
   "addresses": {
@@ -18,24 +18,24 @@
     "heirs": [
       "0x3Ef53Fc6582dc67651dcee8c14B2F3e0cea8cea4",
       "0x2A28F19df4Be8959141336711dB55F7c237c912C",
-      "0x75204542E61cb14261a367145E670115AEd32FC2"
+      "0x2658524F98729D3578b2295d9c475Ad27A0B2376"
     ],
-    "impostor": "0x4c2C0FE1df077f5893442c63050Bc2012167ebB8"
+    "impostor": "0x3B953fe0C6152870D717eF0f8047CEF2626d7A41"
   },
   "consentTxs": [
     {
       "signer": "0x3Ef53Fc6582dc67651dcee8c14B2F3e0cea8cea4",
-      "tx": "0x2b9751e2180dc70e18eb3a3ae8695e935ee20827a107d6d8f3efa28054744e6d",
-      "block": "5277645"
+      "tx": "0x8ccf7c2f917e5d029ec10a98d73ad675630d0cefc99f3d089489ca03dc9a8f1c",
+      "block": "5282194"
     },
     {
       "signer": "0x2A28F19df4Be8959141336711dB55F7c237c912C",
-      "tx": "0x128933b3873137e5ea5afaf2cbe3560f8e22c748fbc60e0825882371601a4f53",
-      "block": "5277647"
+      "tx": "0x587148617621dbfa153fbb071900a6afaa716d386ebfc9d21539a43f0c969ad6",
+      "block": "5282195"
     }
   ],
-  "addAgentTx": "0xc6d5a6543b3e83aeefc2fe7074b41cafd995321a6e07d6ef7bf862f534480050",
-  "completedBlock": "5277648",
+  "addAgentTx": "0x06cd7b6b6a6ac8b2c236a8eae8a51d8b61fb0cda454369aeb5b8a65938f29076",
+  "completedBlock": "5282196",
   "selectors": {
     "caseStatus": "0xffaad7f2",
     "consented": "0x2a225b63",
@@ -43,24 +43,24 @@
   },
   "simulations": {
     "executePartition": {
-      "to": "0x2c76341dc1c347605226ef7a5d4c4c7f7d8ce694",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
       "from": "0x6f6b5E0B802c711c7804912Ef067f532Ee8Ae357",
       "fn": "executePartition",
-      "calldata": "0xadf94a5e00000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000",
+      "calldata": "0xadf94a5e00000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000",
       "expected": "ConsentsIncomplete(2,3)"
     },
     "forcedTransferByIssuer": {
-      "to": "0xb1cb0ab3c903445dd88b56c7df46aed8872eebd2",
+      "to": "0x5908b49c63d2b859aaf1c0c13599569ce68eb752",
       "from": "0x4c4fDCfa75b873bF3cE06417967CbB4459701a2A",
       "fn": "forcedTransfer",
-      "calldata": "0x9fc1d0e70000000000000000000000002c76341dc1c347605226ef7a5d4c4c7f7d8ce6940000000000000000000000003ef53fc6582dc67651dcee8c14b2f3e0cea8cea40000000000000000000000000000000000000000000000000000000000002328",
+      "calldata": "0x9fc1d0e700000000000000000000000056b08e67346ccd4383a6e5cd89ed7e57ee34a47b0000000000000000000000003ef53fc6582dc67651dcee8c14b2f3e0cea8cea40000000000000000000000000000000000000000000000000000000000002328",
       "expected": "SuccessionLocked"
     },
     "impostorConsent": {
-      "to": "0x2c76341dc1c347605226ef7a5d4c4c7f7d8ce694",
-      "from": "0x4c2C0FE1df077f5893442c63050Bc2012167ebB8",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "from": "0x3B953fe0C6152870D717eF0f8047CEF2626d7A41",
       "fn": "submitConsent",
-      "calldata": "0xef139f280000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041e31344e4ec3a5fca6ac385ebd3b1b421f65f76df329f80de689a595ec2eab0c22245c105e0048de324bef1f6776ecb4f6712a6d657dc385c9949f2accf4058471b00000000000000000000000000000000000000000000000000000000000000",
+      "calldata": "0xef139f280000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041498636f4bdfc6fbf62e678bc43f1bd4943a081dcd36ce5a47a29614c0c9baf7f5f99e2eb3349b2d99f6e7e77f712ee3d3360b46d7b7746356c3781ceafc244681b00000000000000000000000000000000000000000000000000000000000000",
       "expected": "BadSignature"
     }
   },
@@ -91,6 +91,7 @@
     "0xab143c06": "Reentrancy()",
     "0xd0d04f60": "NothingToWithdraw()",
     "0xb5ab5f86": "DividendNotGranular(uint256,uint256)",
+    "0x99fcd6df": "CancelNotRequested()",
     "0x30cd7471": "NotOwner()",
     "0x0d9ab13f": "NotAgent()",
     "0x1309a563": "IsPaused()",
@@ -103,8 +104,8 @@
     "0xc1c3c7ed": "CannotRemoveSuccessionModule()"
   },
   "snapshot": {
-    "block": 5277793,
-    "at": "2026-11-12T07:44:07.512Z",
+    "block": 5282319,
+    "at": "2026-11-12T13:55:23.915Z",
     "status": 3,
     "consentCount": 2,
     "heirs": 3,
@@ -125,12 +126,12 @@
     "deceasedBalance": "0"
   },
   "control": {
-    "stock": "0x357c608431a35a1c99a5f6d6a307eed0b6fd4a15",
+    "stock": "0x793680f434797ae150f5aaa88072d80bc60129aa",
     "agent": "0xac3A34CB9d7CebBA4E0F84D088bf876AC1E5CA57",
     "deceased": "0xDf36aC44794683b189fb61961E43Fa906aD2A99E",
     "heir1": "0xA47Da2E28E613a4980b902A59C91d0D113dE1363",
-    "tx": "0xf59c87f9f33b01c73c7930ce9cc74d9cc54239f2017872dccd991ac5f55a4d73",
-    "block": "5277663",
+    "tx": "0x491a46850450f7f0d7c03f0a1c1356b85d714e620fe5d48ab330b721ec27038c",
+    "block": "5282209",
     "gasUsed": "77958",
     "status": "success",
     "measures": {
@@ -149,17 +150,17 @@
   "recheck": {
     "rpc": "http://118.175.0.249:8545",
     "cast": [
-      "R=http://118.175.0.249:8545; M=0x2c76341dc1c347605226ef7a5d4c4c7f7d8ce694; T=0xb1cb0ab3c903445dd88b56c7df46aed8872eebd2",
-      "cast call --rpc-url $R $M \"caseStatus(uint256)(uint8,uint32,uint256,uint256,uint256,uint32)\" 3",
-      "cast call --rpc-url $R $M \"consented(uint256,uint32,uint256)(bool)\" 3 1 2",
-      "cast call --rpc-url $R $T \"balanceOf(address)(uint256)\" 0x75204542E61cb14261a367145E670115AEd32FC2",
-      "cast call --rpc-url $R --from 0x6f6b5E0B802c711c7804912Ef067f532Ee8Ae357 $M \"executePartition(uint256,bytes32)\" 3 0x0000000000000000000000000000000000000000000000000000000000000000",
+      "R=http://118.175.0.249:8545; M=0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b; T=0x5908b49c63d2b859aaf1c0c13599569ce68eb752",
+      "cast call --rpc-url $R $M \"caseStatus(uint256)(uint8,uint32,uint256,uint256,uint256,uint32)\" 4",
+      "cast call --rpc-url $R $M \"consented(uint256,uint32,uint256)(bool)\" 4 1 2",
+      "cast call --rpc-url $R $T \"balanceOf(address)(uint256)\" 0x2658524F98729D3578b2295d9c475Ad27A0B2376",
+      "cast call --rpc-url $R --from 0x6f6b5E0B802c711c7804912Ef067f532Ee8Ae357 $M \"executePartition(uint256,bytes32)\" 4 0x0000000000000000000000000000000000000000000000000000000000000000",
       "cast call --rpc-url $R --from 0x4c4fDCfa75b873bF3cE06417967CbB4459701a2A $T \"forcedTransfer(address,address,uint256)(bool)\" $M 0x3Ef53Fc6582dc67651dcee8c14B2F3e0cea8cea4 9000",
-      "cast call --rpc-url $R 0x357c608431a35a1c99a5f6d6a307eed0b6fd4a15 \"balanceOf(address)(uint256)\" 0xA47Da2E28E613a4980b902A59C91d0D113dE1363"
+      "cast call --rpc-url $R 0x793680f434797ae150f5aaa88072d80bc60129aa \"balanceOf(address)(uint256)\" 0xA47Da2E28E613a4980b902A59C91d0D113dE1363"
     ],
     "curl": [
-      "curl -s --max-time 20 -X POST -H 'content-type: application/json' http://118.175.0.249:8545 --data '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_call\",\"params\":[{\"to\":\"0x2c76341dc1c347605226ef7a5d4c4c7f7d8ce694\",\"data\":\"0xffaad7f20000000000000000000000000000000000000000000000000000000000000003\"},\"latest\"]}'",
-      "curl -s --max-time 20 -X POST -H 'content-type: application/json' http://118.175.0.249:8545 --data '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_call\",\"params\":[{\"from\":\"0x6f6b5E0B802c711c7804912Ef067f532Ee8Ae357\",\"to\":\"0x2c76341dc1c347605226ef7a5d4c4c7f7d8ce694\",\"data\":\"0xadf94a5e00000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000\"},\"latest\"]}'"
+      "curl -s --max-time 20 -X POST -H 'content-type: application/json' http://118.175.0.249:8545 --data '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_call\",\"params\":[{\"to\":\"0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b\",\"data\":\"0xffaad7f20000000000000000000000000000000000000000000000000000000000000004\"},\"latest\"]}'",
+      "curl -s --max-time 20 -X POST -H 'content-type: application/json' http://118.175.0.249:8545 --data '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_call\",\"params\":[{\"from\":\"0x6f6b5E0B802c711c7804912Ef067f532Ee8Ae357\",\"to\":\"0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b\",\"data\":\"0xadf94a5e00000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000\"},\"latest\"]}'"
     ],
     "script": "cd spike/evm && npm ci && timeout 300 node recheck.mjs"
   }

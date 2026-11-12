@@ -1,12 +1,12 @@
 {
   "file": "out-testnet-evm-v5b.json",
-  "verifiedAt": "2026-11-12T13:42:50.943Z",
+  "verifiedAt": "2026-11-12T13:57:48.617Z",
   "rpc": "http://118.175.0.249:8545",
   "tag": "8a553f8",
   "tagCommit": "8a553f861130ef612392183298aceb72a04a3437",
   "pass": true,
   "counts": {
-    "checks": 36,
+    "checks": 37,
     "failed": 0,
     "tx": 93,
     "steps": 121,
@@ -135,8 +135,8 @@
         "escrowedDividendWei": "75000000000000"
       }
     },
-    "moduleNativeWei": "150000000000000",
-    "dividendHeldWei": "150000000000000",
+    "moduleNativeWei": "1050000000000000",
+    "dividendHeldWei": "1050000000000000",
     "memberMainNonce": 0,
     "rest": {
       "height": 5282044,
@@ -337,8 +337,8 @@
     {
       "name": "模組 MEC 餘額＝dividendHeld 且為 1e10 倍數",
       "ok": true,
-      "moduleNativeWei": "150000000000000",
-      "dividendHeldWei": "150000000000000"
+      "moduleNativeWei": "1050000000000000",
+      "dividendHeldWei": "1050000000000000"
     },
     {
       "name": "隊員主帳戶 EVM nonce 仍為 0（沒有用它送交易）",
@@ -412,6 +412,28 @@
           "reverted": "NotApprover"
         }
       ]
+    },
+    {
+      "name": "P1-1 現在重模擬：改派後的新經辦／新覆核對 S、X 動手仍被擋（eth_call，不送交易）",
+      "ok": true,
+      "live": {
+        "新覆核 executePartition(S)": [
+          "NotApprover",
+          "NotApprover"
+        ],
+        "新經辦 proposePartition(S)": [
+          "NotOperator",
+          "NotOperator"
+        ],
+        "新經辦 requestCancel(S)": [
+          "NotOperator",
+          "NotOperator"
+        ],
+        "新覆核 cancelCase(X)": [
+          "NotApprover",
+          "NotApprover"
+        ]
+      }
     },
     {
       "name": "P1-1 S 案綁定受理當時的經辦／覆核；代幣股務代理已改派；S 仍由原覆核分割完成（狀態 4）",

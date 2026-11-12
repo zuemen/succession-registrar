@@ -1,0 +1,280 @@
+{
+  "file": "out-testnet-evm-v5b-standing.json",
+  "verifiedAt": "2026-11-12T13:56:46.859Z",
+  "rpc": "http://118.175.0.249:8545",
+  "tag": "8a553f8",
+  "tagCommit": "8a553f861130ef612392183298aceb72a04a3437",
+  "pass": true,
+  "counts": {
+    "checks": 20,
+    "failed": 0,
+    "tx": 125,
+    "steps": 128,
+    "simulated": 3
+  },
+  "bytecode": {
+    "anchors": {
+      "address": "0x638187cb0a4e43447f646ab693425af7366be9d7",
+      "contract": "CredentialAnchor",
+      "bytes": 2059,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 0
+    },
+    "regDemo": {
+      "address": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+      "contract": "IdentityRegistry",
+      "bytes": 5887,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 4
+    },
+    "module": {
+      "address": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "contract": "SuccessionModule",
+      "bytes": 22229,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 14
+    },
+    "compP": {
+      "address": "0x3e6b19fb1f82505a845132faf7474a60d2325aea",
+      "contract": "Compliance",
+      "bytes": 1241,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 3
+    },
+    "tokenP": {
+      "address": "0x5908b49c63d2b859aaf1c0c13599569ce68eb752",
+      "contract": "SecurityToken",
+      "bytes": 5127,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 0
+    },
+    "compC": {
+      "address": "0x9b5561b3d59082364666e74a1b2d58ee6b4cf073",
+      "contract": "Compliance",
+      "bytes": 1241,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 3
+    },
+    "tokenC": {
+      "address": "0x793680f434797ae150f5aaa88072d80bc60129aa",
+      "contract": "SecurityToken",
+      "bytes": 5127,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 0
+    },
+    "compQ1": {
+      "address": "0x3449fb2decf2f28689ecb69553781397379a5ac9",
+      "contract": "Compliance",
+      "bytes": 1241,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 3
+    },
+    "tokenQ1": {
+      "address": "0xa817848290383f708f0f826304af046f3d235648",
+      "contract": "SecurityToken",
+      "bytes": 5127,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 0
+    },
+    "compQ2": {
+      "address": "0xf7f666dfc5c41b56c65d88391906bec122750d0e",
+      "contract": "Compliance",
+      "bytes": 1241,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 3
+    },
+    "tokenQ2": {
+      "address": "0x0825236df780f3c6e94bfb85346992792ce8492f",
+      "contract": "SecurityToken",
+      "bytes": 5127,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 0
+    },
+    "compQ3": {
+      "address": "0x82b9bea6092f4dccf902bfea11b23d24212a70be",
+      "contract": "Compliance",
+      "bytes": 1241,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 3
+    },
+    "tokenQ3": {
+      "address": "0x427e09aeeac2a348f782622f9c4852cef6edede0",
+      "contract": "SecurityToken",
+      "bytes": 5127,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 0
+    }
+  },
+  "checks": [
+    {
+      "name": "每筆交易收據成功、寄件位址與紀錄相同",
+      "ok": 125,
+      "tx": 125
+    },
+    {
+      "name": "紀錄檔失敗步數為 0",
+      "ok": true,
+      "steps": 128,
+      "failed": 0,
+      "simulated": 3
+    },
+    {
+      "name": "位元組碼與 8a553f8（8a553f8611）相同：anchors",
+      "ok": true,
+      "address": "0x638187cb0a4e43447f646ab693425af7366be9d7",
+      "bytes": 2059,
+      "localBytes": 2059,
+      "immutableSlotsMasked": 0
+    },
+    {
+      "name": "位元組碼與 8a553f8（8a553f8611）相同：regDemo",
+      "ok": true,
+      "address": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+      "bytes": 5887,
+      "localBytes": 5887,
+      "immutableSlotsMasked": 4
+    },
+    {
+      "name": "位元組碼與 8a553f8（8a553f8611）相同：module",
+      "ok": true,
+      "address": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "bytes": 22229,
+      "localBytes": 22229,
+      "immutableSlotsMasked": 14
+    },
+    {
+      "name": "位元組碼與 8a553f8（8a553f8611）相同：compP",
+      "ok": true,
+      "address": "0x3e6b19fb1f82505a845132faf7474a60d2325aea",
+      "bytes": 1241,
+      "localBytes": 1241,
+      "immutableSlotsMasked": 3
+    },
+    {
+      "name": "位元組碼與 8a553f8（8a553f8611）相同：tokenP",
+      "ok": true,
+      "address": "0x5908b49c63d2b859aaf1c0c13599569ce68eb752",
+      "bytes": 5127,
+      "localBytes": 5127,
+      "immutableSlotsMasked": 0
+    },
+    {
+      "name": "位元組碼與 8a553f8（8a553f8611）相同：compC",
+      "ok": true,
+      "address": "0x9b5561b3d59082364666e74a1b2d58ee6b4cf073",
+      "bytes": 1241,
+      "localBytes": 1241,
+      "immutableSlotsMasked": 3
+    },
+    {
+      "name": "位元組碼與 8a553f8（8a553f8611）相同：tokenC",
+      "ok": true,
+      "address": "0x793680f434797ae150f5aaa88072d80bc60129aa",
+      "bytes": 5127,
+      "localBytes": 5127,
+      "immutableSlotsMasked": 0
+    },
+    {
+      "name": "位元組碼與 8a553f8（8a553f8611）相同：compQ1",
+      "ok": true,
+      "address": "0x3449fb2decf2f28689ecb69553781397379a5ac9",
+      "bytes": 1241,
+      "localBytes": 1241,
+      "immutableSlotsMasked": 3
+    },
+    {
+      "name": "位元組碼與 8a553f8（8a553f8611）相同：tokenQ1",
+      "ok": true,
+      "address": "0xa817848290383f708f0f826304af046f3d235648",
+      "bytes": 5127,
+      "localBytes": 5127,
+      "immutableSlotsMasked": 0
+    },
+    {
+      "name": "位元組碼與 8a553f8（8a553f8611）相同：compQ2",
+      "ok": true,
+      "address": "0xf7f666dfc5c41b56c65d88391906bec122750d0e",
+      "bytes": 1241,
+      "localBytes": 1241,
+      "immutableSlotsMasked": 3
+    },
+    {
+      "name": "位元組碼與 8a553f8（8a553f8611）相同：tokenQ2",
+      "ok": true,
+      "address": "0x0825236df780f3c6e94bfb85346992792ce8492f",
+      "bytes": 5127,
+      "localBytes": 5127,
+      "immutableSlotsMasked": 0
+    },
+    {
+      "name": "位元組碼與 8a553f8（8a553f8611）相同：compQ3",
+      "ok": true,
+      "address": "0x82b9bea6092f4dccf902bfea11b23d24212a70be",
+      "bytes": 1241,
+      "localBytes": 1241,
+      "immutableSlotsMasked": 3
+    },
+    {
+      "name": "位元組碼與 8a553f8（8a553f8611）相同：tokenQ3",
+      "ok": true,
+      "address": "0x427e09aeeac2a348f782622f9c4852cef6edede0",
+      "bytes": 5127,
+      "localBytes": 5127,
+      "immutableSlotsMasked": 0
+    },
+    {
+      "name": "常駐案件 P：狀態 3、簽章 2/3、共有帳 9,000 股、提案序號 1",
+      "ok": true,
+      "caseId": "4",
+      "status": 3,
+      "consentCount": 2,
+      "heirs": "3",
+      "pool": "9000",
+      "dividendWei": "300000000000000",
+      "nonce": 1
+    },
+    {
+      "name": "常駐案件 P：三位繼承人 0／0／0 股、模組 9,000 股（0 股移動）",
+      "ok": true,
+      "heirs": [
+        "0",
+        "0",
+        "0"
+      ],
+      "module": "9000"
+    },
+    {
+      "name": "對照組 C：forcedTransfer 1 筆成功、heirC1 9,000、deceasedC 0、沒有繼承模組",
+      "ok": true,
+      "tx": "0x491a46850450f7f0d7c03f0a1c1356b85d714e620fe5d48ab330b721ec27038c",
+      "block": "5282209",
+      "gasUsed": "77958",
+      "heir1": "9000",
+      "deceased": "0",
+      "successionModule": "0x0000000000000000000000000000000000000000"
+    },
+    {
+      "name": "遊樂場 Q1 結案：狀態 4、三人各 3,000 股、DividendPaid 各 100,000,000,000,000 wei",
+      "ok": true,
+      "tx": "0x2bddb20e0669ed195141600a265f8bcc1ad0e07118f616684c1df1e8ea52dd94",
+      "block": "5282326",
+      "status": 4,
+      "shares": [
+        "3000",
+        "3000",
+        "3000"
+      ],
+      "dividendPaid": [
+        "100000000000000",
+        "100000000000000",
+        "100000000000000"
+      ]
+    },
+    {
+      "name": "模組 MEC 餘額＝dividendHeld 且為 1e10 倍數",
+      "ok": true,
+      "moduleNativeWei": "1050000000000000",
+      "dividendHeldWei": "1050000000000000"
+    }
+  ]
+}

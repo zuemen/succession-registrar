@@ -1,0 +1,166 @@
+{
+  "note": "ME 測試網 EVM（chain id 400）第 5 輪常駐案件 P（卡在 2/3 簽名、永遠不結案）與對照組 C（一般 ERC-3643 forcedTransfer）。所有身分都是模擬身分；示範代幣不是真股票；第三位繼承人的私鑰產生後即丟棄。",
+  "round": 5,
+  "source": "out-testnet-evm-v5-standing.json",
+  "generatedAt": "2026-11-12T08:05:13.524Z",
+  "chainId": 400,
+  "rpc": "http://118.175.0.249:8545",
+  "module": "0x2c76341dc1c347605226ef7a5d4c4c7f7d8ce694",
+  "stock": "0xb1cb0ab3c903445dd88b56c7df46aed8872eebd2",
+  "caseId": "3",
+  "proposalNonce": 1,
+  "shares": 9000,
+  "addresses": {
+    "issuer": "0x4c4fDCfa75b873bF3cE06417967CbB4459701a2A",
+    "operator": "0x61EE011fB77299fb531927a39fB98e78c6C29C0E",
+    "approver": "0x6f6b5E0B802c711c7804912Ef067f532Ee8Ae357",
+    "deceased": "0x7848CCa0E186b58eDAE5e79558b92Ba4fe8b67DA",
+    "heirs": [
+      "0x3Ef53Fc6582dc67651dcee8c14B2F3e0cea8cea4",
+      "0x2A28F19df4Be8959141336711dB55F7c237c912C",
+      "0x75204542E61cb14261a367145E670115AEd32FC2"
+    ],
+    "impostor": "0x4c2C0FE1df077f5893442c63050Bc2012167ebB8"
+  },
+  "consentTxs": [
+    {
+      "signer": "0x3Ef53Fc6582dc67651dcee8c14B2F3e0cea8cea4",
+      "tx": "0x2b9751e2180dc70e18eb3a3ae8695e935ee20827a107d6d8f3efa28054744e6d",
+      "block": "5277645"
+    },
+    {
+      "signer": "0x2A28F19df4Be8959141336711dB55F7c237c912C",
+      "tx": "0x128933b3873137e5ea5afaf2cbe3560f8e22c748fbc60e0825882371601a4f53",
+      "block": "5277647"
+    }
+  ],
+  "addAgentTx": "0xc6d5a6543b3e83aeefc2fe7074b41cafd995321a6e07d6ef7bf862f534480050",
+  "completedBlock": "5277648",
+  "selectors": {
+    "caseStatus": "0xffaad7f2",
+    "consented": "0x2a225b63",
+    "balanceOf": "0x70a08231"
+  },
+  "simulations": {
+    "executePartition": {
+      "to": "0x2c76341dc1c347605226ef7a5d4c4c7f7d8ce694",
+      "from": "0x6f6b5E0B802c711c7804912Ef067f532Ee8Ae357",
+      "fn": "executePartition",
+      "calldata": "0xadf94a5e00000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000",
+      "expected": "ConsentsIncomplete(2,3)"
+    },
+    "forcedTransferByIssuer": {
+      "to": "0xb1cb0ab3c903445dd88b56c7df46aed8872eebd2",
+      "from": "0x4c4fDCfa75b873bF3cE06417967CbB4459701a2A",
+      "fn": "forcedTransfer",
+      "calldata": "0x9fc1d0e70000000000000000000000002c76341dc1c347605226ef7a5d4c4c7f7d8ce6940000000000000000000000003ef53fc6582dc67651dcee8c14b2f3e0cea8cea40000000000000000000000000000000000000000000000000000000000002328",
+      "expected": "SuccessionLocked"
+    },
+    "impostorConsent": {
+      "to": "0x2c76341dc1c347605226ef7a5d4c4c7f7d8ce694",
+      "from": "0x4c2C0FE1df077f5893442c63050Bc2012167ebB8",
+      "fn": "submitConsent",
+      "calldata": "0xef139f280000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041e31344e4ec3a5fca6ac385ebd3b1b421f65f76df329f80de689a595ec2eab0c22245c105e0048de324bef1f6776ecb4f6712a6d657dc385c9949f2accf4058471b00000000000000000000000000000000000000000000000000000000000000",
+      "expected": "BadSignature"
+    }
+  },
+  "errorSelectors": {
+    "0x1b45e5d2": "NotIssuerOwner()",
+    "0xdfcdc303": "SameOperatorApprover()",
+    "0x7c214f04": "NotOperator()",
+    "0x65f84cc0": "NotApprover()",
+    "0xde9fbea0": "NotAgentOfToken()",
+    "0xa02a27d5": "CaseAlreadyOpen()",
+    "0x7a6e4a97": "UnknownDeceased()",
+    "0x591b94f2": "InvalidCredential(uint8)",
+    "0xeab9eec1": "ContentMismatch(uint8)",
+    "0x2171b80b": "BadPlan()",
+    "0x8e78f0cb": "WrongStatus()",
+    "0xbcaab8b1": "InClosurePeriod()",
+    "0xa75c08c0": "TaxClearanceMissing()",
+    "0xaddefb1d": "NothingEscrowed()",
+    "0xf8eb54de": "NotEligible()",
+    "0x8419e550": "NotHeir()",
+    "0x97ef7ee3": "NotRepresentative()",
+    "0x7c9a1cf9": "AlreadyVoted()",
+    "0x0dc5fde9": "NoProposal()",
+    "0x5cd5d233": "BadSignature()",
+    "0xffec0453": "AlreadyConsented()",
+    "0x09aa3c6f": "ConsentsIncomplete(uint256,uint256)",
+    "0x45c0ff81": "BadQuorum()",
+    "0xab143c06": "Reentrancy()",
+    "0xd0d04f60": "NothingToWithdraw()",
+    "0xb5ab5f86": "DividendNotGranular(uint256,uint256)",
+    "0x30cd7471": "NotOwner()",
+    "0x0d9ab13f": "NotAgent()",
+    "0x1309a563": "IsPaused()",
+    "0xa8cab3d1": "Frozen()",
+    "0xa95362b5": "NotVerified()",
+    "0x79286103": "NotCompliant()",
+    "0x1dc930eb": "Insufficient()",
+    "0xd9421938": "SuccessionLocked()",
+    "0xe3ef6419": "SuccessionModuleAlreadySet()",
+    "0xc1c3c7ed": "CannotRemoveSuccessionModule()"
+  },
+  "snapshot": {
+    "block": 5277793,
+    "at": "2026-11-12T07:44:07.512Z",
+    "status": 3,
+    "consentCount": 2,
+    "heirs": 3,
+    "commonPool": "9000",
+    "commonDividendWei": "300000000000000",
+    "proposalNonce": 1,
+    "consented": [
+      true,
+      true,
+      false
+    ],
+    "heirBalances": [
+      "0",
+      "0",
+      "0"
+    ],
+    "moduleBalance": "9000",
+    "deceasedBalance": "0"
+  },
+  "control": {
+    "stock": "0x357c608431a35a1c99a5f6d6a307eed0b6fd4a15",
+    "agent": "0xac3A34CB9d7CebBA4E0F84D088bf876AC1E5CA57",
+    "deceased": "0xDf36aC44794683b189fb61961E43Fa906aD2A99E",
+    "heir1": "0xA47Da2E28E613a4980b902A59C91d0D113dE1363",
+    "tx": "0xf59c87f9f33b01c73c7930ce9cc74d9cc54239f2017872dccd991ac5f55a4d73",
+    "block": "5277663",
+    "gasUsed": "77958",
+    "status": "success",
+    "measures": {
+      "transactions": 1,
+      "sharesMoved": 9000,
+      "recipients": 1,
+      "otherHeirSignaturesRequired": 0,
+      "credentialsChecked": 0
+    },
+    "balancesAfter": {
+      "heir1": "9000",
+      "deceased": "0"
+    },
+    "positioning": "對照組用的是本 repo 的 ERC-3643 最小實作（forcedTransfer 語意對齊 EIP-3643 原文：只限 agent、不跑合規、只要求收款方已驗證），不是 T-REX 官方部署；這是標準介面允許的行為，不是哪個產品的缺陷。"
+  },
+  "recheck": {
+    "rpc": "http://118.175.0.249:8545",
+    "cast": [
+      "R=http://118.175.0.249:8545; M=0x2c76341dc1c347605226ef7a5d4c4c7f7d8ce694; T=0xb1cb0ab3c903445dd88b56c7df46aed8872eebd2",
+      "cast call --rpc-url $R $M \"caseStatus(uint256)(uint8,uint32,uint256,uint256,uint256,uint32)\" 3",
+      "cast call --rpc-url $R $M \"consented(uint256,uint32,uint256)(bool)\" 3 1 2",
+      "cast call --rpc-url $R $T \"balanceOf(address)(uint256)\" 0x75204542E61cb14261a367145E670115AEd32FC2",
+      "cast call --rpc-url $R --from 0x6f6b5E0B802c711c7804912Ef067f532Ee8Ae357 $M \"executePartition(uint256,bytes32)\" 3 0x0000000000000000000000000000000000000000000000000000000000000000",
+      "cast call --rpc-url $R --from 0x4c4fDCfa75b873bF3cE06417967CbB4459701a2A $T \"forcedTransfer(address,address,uint256)(bool)\" $M 0x3Ef53Fc6582dc67651dcee8c14B2F3e0cea8cea4 9000",
+      "cast call --rpc-url $R 0x357c608431a35a1c99a5f6d6a307eed0b6fd4a15 \"balanceOf(address)(uint256)\" 0xA47Da2E28E613a4980b902A59C91d0D113dE1363"
+    ],
+    "curl": [
+      "curl -s --max-time 20 -X POST -H 'content-type: application/json' http://118.175.0.249:8545 --data '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_call\",\"params\":[{\"to\":\"0x2c76341dc1c347605226ef7a5d4c4c7f7d8ce694\",\"data\":\"0xffaad7f20000000000000000000000000000000000000000000000000000000000000003\"},\"latest\"]}'",
+      "curl -s --max-time 20 -X POST -H 'content-type: application/json' http://118.175.0.249:8545 --data '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_call\",\"params\":[{\"from\":\"0x6f6b5E0B802c711c7804912Ef067f532Ee8Ae357\",\"to\":\"0x2c76341dc1c347605226ef7a5d4c4c7f7d8ce694\",\"data\":\"0xadf94a5e00000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000\"},\"latest\"]}'"
+    ],
+    "script": "cd spike/evm && npm ci && timeout 300 node recheck.mjs"
+  }
+}

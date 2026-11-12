@@ -16,7 +16,7 @@ const LocalDemo = import.meta.env.DEV ? lazy(() => import("./LocalDemo")) : null
 
 type Sim = { to: string; from: string; fn: string; calldata: string; expected: string };
 export type StandingData = {
-  round: number;
+  round: number | string;
   chainId: number;
   rpc: string;
   module: string;

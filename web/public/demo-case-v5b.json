@@ -1,0 +1,1059 @@
+{
+  "note": "ME 測試網 EVM（chain id 400）第 5b 輪實測紀錄。案件 R：被繼承人與 3 位繼承人是測試網上既有的 ME ID（測試帳號），另 1 位是隊員本人的 ME ID（真人，只做唯讀查詢，沒有簽任何東西、沒有用它送交易）；案件 S 與規則 2b 示範的身分、憑證、KYC 等級皆為模擬；金鑰為拋棄式測試鑰。第 5b 輪（補 P1-1）另含：案件 S 受理後改派股務代理的攻擊、撤件兩段式小案 X（模擬身分）",
+  "round": "5b",
+  "source": "out-testnet-evm-v5b.json",
+  "generatedAt": "2026-11-12T13:42:57.800Z",
+  "chainId": 400,
+  "rpc": "http://118.175.0.249:8545",
+  "meRest": "http://118.175.0.249:1317",
+  "stats": {
+    "steps": 121,
+    "ok": 121,
+    "failed": 0,
+    "tx": 93,
+    "simulated": 28,
+    "fromBlock": 5282019,
+    "toBlock": 5282150,
+    "startedAt": "2026-11-12T13:30:43.767Z",
+    "finishedAt": "2026-11-12T13:41:30.509Z"
+  },
+  "contracts": {
+    "anchors": "0x638187cb0a4e43447f646ab693425af7366be9d7",
+    "regMe": "0x2d718c1a62421a7efbcd5cdbe5954e083d4fce5e",
+    "regDemo": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+    "module": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+    "compR": "0xaada931c4405157e7a050b6c8aa910bd5db985e3",
+    "tokenR": "0xd0f1e98b2dd081b7c5b1f8875b8106ae73f6d38d",
+    "compS": "0x420809244d0724c2a427929815cd8aa7c93aa1f4",
+    "tokenS": "0xfa98601b34e693eacffe6e43c2b5af32aaa91f69",
+    "compX": "0x6c86fbbe536390bbef5acf2b7ab9051b4310c3fb",
+    "tokenX": "0x11f6bcd1b41ecab9d82fa7a7926d03938ec3d062"
+  },
+  "relay": {
+    "1788228745701": {
+      "did": "1788228745701",
+      "didHash": "0x399c023ae8b452a57455f4edbe86fa2b00830a082a1856ff806374544705aa98",
+      "kycLevel": 2,
+      "active": true,
+      "subAccount": "0x277c6db71ed51c59bba07452cd8d4b9fa26ba9b4",
+      "subAccountMe": "me1ya7xmdc765w9nwaqw3fvmr2tn73xh2d5f3vyrc",
+      "mainAccount": "0x0686539557fe9b339c57cb4e35d1aa18c90e9ea9",
+      "mainAccountMe": "me1q6r9892hl6dn88zhed8rt5d2rrysa84fltnx5p",
+      "mainKeyType": 1,
+      "wallet": "0x277c6db71ed51c59bba07452cd8d4b9fa26ba9b4",
+      "walletSource": 1,
+      "planWallet": "0x277c6db71ed51c59bba07452cd8d4b9fa26ba9b4",
+      "authPubKeyType": "/cosmos.crypto.secp256k1.PubKey",
+      "meHeight": 5282039,
+      "authHeight": 5282039,
+      "raw": {
+        "kycLevel": "KYC_LEVEL_TWO",
+        "status": "DID_STATUS_ACTIVE",
+        "regionId": "chn"
+      },
+      "url": "http://118.175.0.249:1317/metaearth/did/didInfo?did=1788228745701",
+      "authUrl": "http://118.175.0.249:1317/cosmos/auth/v1beta1/accounts/me1q6r9892hl6dn88zhed8rt5d2rrysa84fltnx5p",
+      "sameHeight": true,
+      "tx": "0x2a9c01903dde5e0f9c586ff2ad11230519135eb1478a3744c8b34519c1486163",
+      "block": "5282040"
+    },
+    "1788228745702": {
+      "did": "1788228745702",
+      "didHash": "0x80f51bef58bc8d46e0c91ce9a992b9b4024c81341ed8c09ca81f0e72f1949e09",
+      "kycLevel": 2,
+      "active": true,
+      "subAccount": "0xfa46f1bcbaec8a942636543a1eba6fc5c3377906",
+      "subAccountMe": "me1lfr0r096aj9fgf3k2sapawn0chpnw7gxdw0vcn",
+      "mainAccount": "0x987bb2215f9cd8a4970204f258cb5c533dcab0e5",
+      "mainAccountMe": "me1npamyg2lnnv2f9czqne93j6u2v7u4v89yemxxc",
+      "mainKeyType": 1,
+      "wallet": "0xfa46f1bcbaec8a942636543a1eba6fc5c3377906",
+      "walletSource": 1,
+      "planWallet": "0xfa46f1bcbaec8a942636543a1eba6fc5c3377906",
+      "authPubKeyType": "/cosmos.crypto.secp256k1.PubKey",
+      "meHeight": 5282040,
+      "authHeight": 5282040,
+      "raw": {
+        "kycLevel": "KYC_LEVEL_TWO",
+        "status": "DID_STATUS_ACTIVE",
+        "regionId": "chn"
+      },
+      "url": "http://118.175.0.249:1317/metaearth/did/didInfo?did=1788228745702",
+      "authUrl": "http://118.175.0.249:1317/cosmos/auth/v1beta1/accounts/me1npamyg2lnnv2f9czqne93j6u2v7u4v89yemxxc",
+      "sameHeight": true,
+      "tx": "0xc53511575bb7b654ee8c33cc033cceb1a0fb1f0bed9b81e5a7a4a46b76877a0f",
+      "block": "5282042"
+    },
+    "1788228745703": {
+      "did": "1788228745703",
+      "didHash": "0xd13649618e64b48c2ecf1fe36d5be03fddf5b858fdc3229975ea5a3999bd75dc",
+      "kycLevel": 2,
+      "active": true,
+      "subAccount": "0x6fb39754ebd27ca55d27bf250e81e6fbbc3948db",
+      "subAccountMe": "me1d7eew48t6f722hf8hujsaq0xlw7rjjxmwuflj7",
+      "mainAccount": "0xbed4a07b69b8af5760020274ae2027e7e14d6997",
+      "mainAccountMe": "me1hm22q7mfhzh4wcqzqf62ugp8uls566vhqxtnjr",
+      "mainKeyType": 1,
+      "wallet": "0x6fb39754ebd27ca55d27bf250e81e6fbbc3948db",
+      "walletSource": 1,
+      "planWallet": "0x6fb39754ebd27ca55d27bf250e81e6fbbc3948db",
+      "authPubKeyType": "/cosmos.crypto.secp256k1.PubKey",
+      "meHeight": 5282043,
+      "authHeight": 5282043,
+      "raw": {
+        "kycLevel": "KYC_LEVEL_TWO",
+        "status": "DID_STATUS_ACTIVE",
+        "regionId": "chn"
+      },
+      "url": "http://118.175.0.249:1317/metaearth/did/didInfo?did=1788228745703",
+      "authUrl": "http://118.175.0.249:1317/cosmos/auth/v1beta1/accounts/me1hm22q7mfhzh4wcqzqf62ugp8uls566vhqxtnjr",
+      "sameHeight": true,
+      "tx": "0x42ab55cc7c8b63ff15d988cb25d25a60c0c9fbac81d91eaf8170f0600192fe63",
+      "block": "5282044"
+    },
+    "隊員 ME ID（真人，KYC 二級）": {
+      "label": "隊員 ME ID（真人，KYC 二級）",
+      "kycLevel": 2,
+      "active": true,
+      "status": "DID_STATUS_ACTIVE",
+      "hasSubAccount": false,
+      "mainKeyType": 0,
+      "authPubKeyType": null,
+      "walletSource": 0,
+      "meHeight": 5282044,
+      "authHeight": 5282044,
+      "sameHeight": true,
+      "tx": "0x70aa68c5dc9af1b47e620536cc5733c22e975955f955adce66addde699cb2ec0",
+      "block": "5282045"
+    },
+    "2602273538161": {
+      "did": "2602273538161",
+      "didHash": "0xa2b6eef549bd200dee3baa31d6b122b2318cbc6b5facd363186e8a3f87311781",
+      "kycLevel": 1,
+      "active": true,
+      "subAccount": "0x0000000000000000000000000000000000000000",
+      "subAccountMe": "",
+      "mainAccount": "0x5e615bdc7976b9c1ba99ab673f91b998f2527915",
+      "mainAccountMe": "me1tes4hhrew6uurw5e4dnnlydenre9y7g4x52c39",
+      "mainKeyType": 1,
+      "wallet": "0x0000000000000000000000000000000000000000",
+      "walletSource": 0,
+      "planWallet": "0x0000000000000000000000000000000000000000",
+      "authPubKeyType": "/cosmos.crypto.secp256k1.PubKey",
+      "meHeight": 5282045,
+      "authHeight": 5282045,
+      "raw": {
+        "kycLevel": "KYC_LEVEL_ONE",
+        "status": "DID_STATUS_ACTIVE",
+        "regionId": "me_earth"
+      },
+      "url": "http://118.175.0.249:1317/metaearth/did/didInfo?did=2602273538161",
+      "authUrl": "http://118.175.0.249:1317/cosmos/auth/v1beta1/accounts/me1tes4hhrew6uurw5e4dnnlydenre9y7g4x52c39",
+      "sameHeight": true,
+      "tx": "0x6962add28bc385275bf98dcbfef1eba9b97c04ddc271f440180a88d0e6c2d1c8",
+      "block": "5282047"
+    }
+  },
+  "memberSlot": {
+    "label": "隊員 ME ID（真人，KYC 二級）",
+    "kind": "乙",
+    "kindText": "主帳戶 pub_key 為 null（公鑰未上鏈）→ submitPlan 填主帳戶 0x，分割時股份＋股利進託管，只有主帳戶自證後能領",
+    "mainKeyType": 0,
+    "authPubKeyType": null,
+    "meHeight": 5282044,
+    "authHeight": 5282044,
+    "registryWalletSource": 0,
+    "relayTx": "0x70aa68c5dc9af1b47e620536cc5733c22e975955f955adce66addde699cb2ec0",
+    "kycLevel": 2,
+    "outcome": {
+      "label": "隊員 ME ID（真人，KYC 二級）",
+      "kycLevel": 2,
+      "mainKeyType": 0,
+      "walletSource": 0,
+      "planWallet": "（隊員，不公開）",
+      "shares": "0",
+      "nativeDeltaAtPartitionWei": "0",
+      "escrowedShares": "2500",
+      "escrowedDividendWei": "75000000000000"
+    }
+  },
+  "vc": {
+    "R": {
+      "Death": {
+        "vcHash": "0x58e2b2e3576334b7b1bb1ab2c31b2121392d6dcf161d4424d0c8ecb509b8d67b",
+        "kind": 1,
+        "subject": "0x399c023ae8b452a57455f4edbe86fa2b00830a082a1856ff806374544705aa98",
+        "claimHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "Heirship": {
+        "vcHash": "0x547bf1b01a1ebb71ec712ccaa28ba5767fb1eff2d865e35e4e24396a6a9766d9",
+        "kind": 2,
+        "subject": "0x399c023ae8b452a57455f4edbe86fa2b00830a082a1856ff806374544705aa98",
+        "claimHash": "0x1ab58c06f789c58aa440d8faaa649b27f3075e6a6f884c42e3d4bcaa3eb65b99"
+      },
+      "TaxClearance": {
+        "vcHash": "0xc98fd040038efb4961973f7b0b5647a84970923365de68280a6f7d7e29d60732",
+        "kind": 3,
+        "subject": "0x399c023ae8b452a57455f4edbe86fa2b00830a082a1856ff806374544705aa98",
+        "claimHash": "0x0a307c02617553192be63f5f893b5eb4d2c7c75031ad0e450952dcc3b418a916"
+      }
+    },
+    "S": {
+      "Death": {
+        "vcHash": "0xf9b6ee4652b4fa28fccce85d0b6bab1ccff4a1211a81bd5232c7ea4cd1f142b4",
+        "kind": 1,
+        "subject": "0x25448a2f55e8e23ca2d05feab7f33ae1d50a6254ee47acac9e93f1e06ac7033b",
+        "claimHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "Heirship": {
+        "vcHash": "0x584a335f897a148fb30a1ce90ae71f647bbb78e5fc4be91c7ca5f1de83c7bc0e",
+        "kind": 2,
+        "subject": "0x25448a2f55e8e23ca2d05feab7f33ae1d50a6254ee47acac9e93f1e06ac7033b",
+        "claimHash": "0xd77493aaf6f041488a1cb7ba7d677ff8cdebabf26c833af7f4be866bc21e1d68"
+      },
+      "TaxClearance": {
+        "vcHash": "0x9a942c8b5088380dde6dfa92e5edb34ce9a6c069283b93cff301a893325376b2",
+        "kind": 3,
+        "subject": "0x25448a2f55e8e23ca2d05feab7f33ae1d50a6254ee47acac9e93f1e06ac7033b",
+        "claimHash": "0x0a307c02617553192be63f5f893b5eb4d2c7c75031ad0e450952dcc3b418a916"
+      }
+    },
+    "X": {
+      "Death": {
+        "vcHash": "0x1f62cdce35c1106e8d73576e57896ac35d3b57818f92848347872f6456c0a7af",
+        "kind": 1,
+        "subject": "0x7b108724e3af526ff74607bd349a526633bcd55a53134eacd3b72ba191ff2566",
+        "claimHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "Heirship": {
+        "vcHash": "0x227c8601dd3f57af11f2158e3c89fbfe36d08f1b6f9ad639aa281acee55f203e",
+        "kind": 2,
+        "subject": "0x7b108724e3af526ff74607bd349a526633bcd55a53134eacd3b72ba191ff2566",
+        "claimHash": "0x3653360afefe99de8f3a839fe74c61e2c9c82a0b20be32ea890f5e256404ae3d"
+      },
+      "TaxClearance": {
+        "vcHash": "0x5e2957f2efda03870a8bf21db1ee4bb7b022175f0d620e1b3b4943d30b796cab",
+        "kind": 3,
+        "subject": "0x7b108724e3af526ff74607bd349a526633bcd55a53134eacd3b72ba191ff2566",
+        "claimHash": "0x0a307c02617553192be63f5f893b5eb4d2c7c75031ad0e450952dcc3b418a916"
+      }
+    }
+  },
+  "didsS": {
+    "deceased": "did:me:demo-v5-deceased-1794490500845",
+    "spouse": "did:me:demo-v5-spouse-1794490500845",
+    "child1": "did:me:demo-v5-child1-1794490500845",
+    "child2": "did:me:demo-v5-child2-1794490500845"
+  },
+  "eip712": {
+    "spouse": {
+      "signer": "0x3AE4B3B259C4A35Cc15aFfD795a14502d8732d75",
+      "digest": "0x4557142a955d50a9c740d0f125060546ea547f0cc9fa6409956178a3f68d92ba",
+      "digestMatchesWallet": true
+    },
+    "child1": {
+      "signer": "0x07eCfd9F7115EA0C29D53C2d8AcF0bf68D149731",
+      "digest": "0xd9807fcb576273a794dc422fdaf49137ce553518e065b05ee2450c4a56ddcb8a",
+      "digestMatchesWallet": true
+    },
+    "child2": {
+      "signer": "0xcD1bD47b107455504e8f39B84107236c9aC50C6B",
+      "digest": "0x4597cf9056406b0517dff9f6e830044aa4685d0940f33491500aa90149a622e3",
+      "digestMatchesWallet": true
+    }
+  },
+  "rule2b": {
+    "simulated": true,
+    "k1": {
+      "address": "0xdC368592B11F80b22FE3122B24309045bDE26129",
+      "walletOf": {
+        "wallet": "0xdC368592B11F80b22FE3122B24309045bDE26129",
+        "source": 2
+      },
+      "isVerified": true
+    },
+    "k2": {
+      "address": "0xAb903B8F7F4D7Df3393ba4D72087AF75E19B8F2E",
+      "before": {
+        "wallet": "0x0000000000000000000000000000000000000000",
+        "source": 0,
+        "isVerified": false
+      },
+      "after": {
+        "wallet": "0xAb903B8F7F4D7Df3393ba4D72087AF75E19B8F2E",
+        "source": 3,
+        "isVerified": true
+      }
+    },
+    "before": true
+  },
+  "dids2b": {
+    "k1": "did:me:demo-r5-k1-1794490867159",
+    "k2": "did:me:demo-r5-k2-1794490867159"
+  },
+  "nativeBeforePartition": {
+    "R": {
+      "0xfa46f1bcbaec8a942636543a1eba6fc5c3377906": "2000275020000000000",
+      "0x6fb39754ebd27ca55d27bf250e81e6fbbc3948db": "274990000000000",
+      "（隊員，不公開）": "0"
+    },
+    "S": {
+      "0x3AE4B3B259C4A35Cc15aFfD795a14502d8732d75": "1099940000000000",
+      "0x07eCfd9F7115EA0C29D53C2d8AcF0bf68D149731": "1099930000000000",
+      "0xcD1bD47b107455504e8f39B84107236c9aC50C6B": "1499910000000000"
+    }
+  },
+  "nativeAfterPartition": {
+    "R": {
+      "0xfa46f1bcbaec8a942636543a1eba6fc5c3377906": "2000350020000000000",
+      "0x6fb39754ebd27ca55d27bf250e81e6fbbc3948db": "349990000000000",
+      "（隊員，不公開）": "0"
+    },
+    "S": {
+      "0x3AE4B3B259C4A35Cc15aFfD795a14502d8732d75": "1266600000000000",
+      "0x07eCfd9F7115EA0C29D53C2d8AcF0bf68D149731": "1266590000000000",
+      "0xcD1bD47b107455504e8f39B84107236c9aC50C6B": "1499910000000000"
+    }
+  },
+  "summary": {
+    "R": {
+      "caseId": "1",
+      "holders": {
+        "1788228745702": {
+          "label": "1788228745702",
+          "kycLevel": 2,
+          "mainKeyType": 1,
+          "walletSource": 1,
+          "planWallet": "0xfa46f1bcbaec8a942636543a1eba6fc5c3377906",
+          "shares": "2500",
+          "nativeDeltaAtPartitionWei": "75000000000000",
+          "escrowedShares": "0",
+          "escrowedDividendWei": "0"
+        },
+        "1788228745703": {
+          "label": "1788228745703",
+          "kycLevel": 2,
+          "mainKeyType": 1,
+          "walletSource": 1,
+          "planWallet": "0x6fb39754ebd27ca55d27bf250e81e6fbbc3948db",
+          "shares": "2500",
+          "nativeDeltaAtPartitionWei": "75000000000000",
+          "escrowedShares": "0",
+          "escrowedDividendWei": "0"
+        },
+        "隊員 ME ID（真人，KYC 二級）": {
+          "label": "隊員 ME ID（真人，KYC 二級）",
+          "kycLevel": 2,
+          "mainKeyType": 0,
+          "walletSource": 0,
+          "planWallet": "（隊員，不公開）",
+          "shares": "0",
+          "nativeDeltaAtPartitionWei": "0",
+          "escrowedShares": "2500",
+          "escrowedDividendWei": "75000000000000"
+        },
+        "2602273538161": {
+          "label": "2602273538161",
+          "kycLevel": 1,
+          "mainKeyType": 1,
+          "walletSource": 0,
+          "planWallet": "0x0000000000000000000000000000000000000000",
+          "shares": "0（沒有可驗證錢包）",
+          "nativeDeltaAtPartitionWei": null,
+          "escrowedShares": "2500",
+          "escrowedDividendWei": "75000000000000"
+        }
+      },
+      "deceasedShares": "0"
+    },
+    "S": {
+      "caseId": "2",
+      "holders": {
+        "spouse": {
+          "address": "0x3AE4B3B259C4A35Cc15aFfD795a14502d8732d75",
+          "shares": "3000",
+          "nativeWei": "1266600000000000",
+          "nativeDeltaAtPartitionWei": "166660000000000",
+          "escrowedShares": "0",
+          "escrowedDividendWei": "0"
+        },
+        "child1": {
+          "address": "0x07eCfd9F7115EA0C29D53C2d8AcF0bf68D149731",
+          "shares": "3000",
+          "nativeWei": "1266590000000000",
+          "nativeDeltaAtPartitionWei": "166660000000000",
+          "escrowedShares": "0",
+          "escrowedDividendWei": "0"
+        },
+        "child2": {
+          "address": "0xcD1bD47b107455504e8f39B84107236c9aC50C6B",
+          "shares": "3000",
+          "nativeWei": "1666580000000000",
+          "nativeDeltaAtPartitionWei": "0",
+          "escrowedShares": "0",
+          "escrowedDividendWei": "0"
+        }
+      }
+    },
+    "moduleShares": {
+      "R": "5000",
+      "S": "0"
+    },
+    "moduleNativeWei": "150000000000000",
+    "dividendHeldWei": "150000000000000",
+    "moduleEqualsHeld": true,
+    "heldIsGranular": true,
+    "voteP1": "2",
+    "statusR": 4,
+    "statusS": 4,
+    "X": {
+      "caseId": "3",
+      "status": 5,
+      "deceasedShares": "1000",
+      "deceasedFrozen": false
+    },
+    "memberMainNonce": 0,
+    "memberMainTokenR": "0",
+    "deployerBalanceAfter": "20587860000000000"
+  },
+  "registrarSwapS": {
+    "caseOperator": "0x21ec8419b11A394159d23c622e958Ce61D71DF9f",
+    "caseApprover": "0x03Fbdff650F7051649AD13Be97852b90F989e41C",
+    "tokenRegistrarNow": {
+      "operator": "0xfE67900dcd5F1DE90f0258082b76748CbE030019",
+      "approver": "0x5770E55D8e9D8555eb39411B5c0Ad24D6CaD30e0"
+    },
+    "newOperator": "0xfE67900dcd5F1DE90f0258082b76748CbE030019",
+    "newApprover": "0x5770E55D8e9D8555eb39411B5c0Ad24D6CaD30e0"
+  },
+  "cancelX": {
+    "caseId": "3",
+    "afterRequest": {
+      "status": 1,
+      "cancelRequested": true,
+      "deceasedFrozen": true
+    },
+    "afterCancel": {
+      "status": 5,
+      "deceasedFrozen": false,
+      "activeCase": "0",
+      "deceasedShares": "1000"
+    }
+  },
+  "timeline": {
+    "R": [
+      {
+        "step": "ME 中繼 DidInfo 1788228745701",
+        "ok": true,
+        "tx": "0x2a9c01903dde5e0f9c586ff2ad11230519135eb1478a3744c8b34519c1486163",
+        "block": "5282040"
+      },
+      {
+        "step": "ME 中繼 DidInfo 1788228745702",
+        "ok": true,
+        "tx": "0xc53511575bb7b654ee8c33cc033cceb1a0fb1f0bed9b81e5a7a4a46b76877a0f",
+        "block": "5282042"
+      },
+      {
+        "step": "ME 中繼 DidInfo 1788228745703",
+        "ok": true,
+        "tx": "0x42ab55cc7c8b63ff15d988cb25d25a60c0c9fbac81d91eaf8170f0600192fe63",
+        "block": "5282044"
+      },
+      {
+        "step": "ME 中繼 DidInfo 隊員 ME ID",
+        "ok": true,
+        "tx": "0x70aa68c5dc9af1b47e620536cc5733c22e975955f955adce66addde699cb2ec0",
+        "block": "5282045"
+      },
+      {
+        "step": "ME 中繼 DidInfo 2602273538161",
+        "ok": true,
+        "tx": "0x6962add28bc385275bf98dcbfef1eba9b97c04ddc271f440180a88d0e6c2d1c8",
+        "block": "5282047"
+      },
+      {
+        "step": "正式註冊表不收手動綁定（不能把別的錢包綁到 ME ID）",
+        "ok": true,
+        "simulated": true,
+        "reverted": "ManualIdentityDisabled"
+      },
+      {
+        "step": "正式註冊表 KYC 等級不能手填",
+        "ok": true,
+        "simulated": true,
+        "reverted": "ManualIdentityDisabled"
+      },
+      {
+        "step": "舊高度的 DidInfo 不能覆蓋",
+        "ok": true,
+        "simulated": true,
+        "reverted": "StaleMeHeight"
+      },
+      {
+        "step": "R 陌生位址替隊員 ME ID 自證主帳戶被擋",
+        "ok": true,
+        "simulated": true,
+        "reverted": "NotMainAccount"
+      },
+      {
+        "step": "丙公司 bindToken",
+        "ok": true,
+        "tx": "0x3c4ef08025904bf4679c63cb9fecdb0d7bd4ab6e524af5a2b34d2e9e276af92e",
+        "block": "5282048"
+      },
+      {
+        "step": "丙公司 addAgent self",
+        "ok": true,
+        "tx": "0xbc0a8cb49d9d741f77abb5faccd297ba7fb9d8c41d916d7907a31a6cdb5b4d0a",
+        "block": "5282049"
+      },
+      {
+        "step": "丙公司 setSuccessionModule（模組成為 agent，之後不能移除）",
+        "ok": true,
+        "tx": "0xc8a216598e7e8629e91023235591548dab4fa67aaa7f39b5d109d61dc6992236",
+        "block": "5282051"
+      },
+      {
+        "step": "丙公司 發 10,000 股給被繼承人 sub_account",
+        "ok": true,
+        "tx": "0x08da23ddb5b8ac9016fe292d6f5c812cf28128d1c69b1f11bf669bda754e16d6",
+        "block": "5282053"
+      },
+      {
+        "step": "丙公司 removeAgent self（發行公司不能繞過閘門）",
+        "ok": true,
+        "tx": "0x2199b4ec1ec8fe78e3182e49e8f09eae87c7bce62fbbc633eb24b44b2b42a0cd",
+        "block": "5282055"
+      },
+      {
+        "step": "R 發行公司（已不是 agent）不能強制過戶",
+        "ok": true,
+        "simulated": true,
+        "reverted": "NotAgent"
+      },
+      {
+        "step": "丙公司 委任股務代理 A",
+        "ok": true,
+        "tx": "0x9bfcb115e1c627fb87529599334be5c9a7f31aeb2c1b76c580f48a200fef588d",
+        "block": "5282056"
+      },
+      {
+        "step": "R 錨定 Death",
+        "ok": true,
+        "tx": "0x532913619a90008d4e857864067002224427e17e6579fedae6fdf290cf8c9c90",
+        "block": "5282057"
+      },
+      {
+        "step": "R 錨定 Heirship",
+        "ok": true,
+        "tx": "0xa7869d3a9129348732d9be2c84c224a9fb28cd204f911651acf0710d33aee5f0",
+        "block": "5282058"
+      },
+      {
+        "step": "R 受理（凍結被繼承人 sub_account）",
+        "ok": true,
+        "tx": "0x0a9ba93dbbcf9580fb68fc5f6debe54b9e8eec6d7bca3b03f685b100c242d2d5",
+        "block": "5282060"
+      },
+      {
+        "step": "R 送件（繼承人＝4 個 ME ID，受領錢包＝中繼依規則 2b 算出）",
+        "ok": true,
+        "tx": "0x21143f00d1033b39c9841235e44bfb8b0b000d33d6b6a57dad73608a06a60313",
+        "block": "5282062"
+      },
+      {
+        "step": "R 未完稅不能登記共有（稅沒繳清一股不動）",
+        "ok": true,
+        "simulated": true,
+        "reverted": "TaxClearanceMissing"
+      },
+      {
+        "step": "R 錨定 TaxClearance",
+        "ok": true,
+        "tx": "0xe3c1465dc70e4f34f46c8400a53d52fed1d26ba6b5f266797233fb46631489af",
+        "block": "5282063"
+      },
+      {
+        "step": "R 補完稅證明",
+        "ok": true,
+        "tx": "0xa028b9461b111d34dbd1ca661ed1a4aac72391b5dd40248f3b8724d992cfbd7f",
+        "block": "5282064"
+      },
+      {
+        "step": "R 覆核登記公同共有",
+        "ok": true,
+        "tx": "0x8cfaeddd7df4634c89425775a1eca102f4111421489eeaacb5fccc6b2f4e7c98",
+        "block": "5282065"
+      },
+      {
+        "step": "R 丙公司存入共有期間股利 0.03 MEC",
+        "ok": true,
+        "tx": "0x82751646a0e497b181034d582f2d7c6317384a9643289ac92ca0d5bd650a4769",
+        "block": "5282066"
+      },
+      {
+        "step": "R 提出分割案（份數 [1,1,1,1]）",
+        "ok": true,
+        "tx": "0xf57818abbbc02116e6732c0842b78117eb68d514e450b5988302439c03117e6d",
+        "block": "5282068"
+      },
+      {
+        "step": "R 沒有全體簽章不能分割",
+        "ok": true,
+        "simulated": true,
+        "reverted": "ConsentsIncomplete"
+      },
+      {
+        "step": "R 模擬法院錨定裁判書（替代全體同意）",
+        "ok": true,
+        "tx": "0x85f8a962f1a0ef2eda322d8c8544a292b665685f834193aa978d7693a0f37a60",
+        "block": "5282070"
+      },
+      {
+        "step": "R 覆核分割（法院裁判書）：股份＋MEC 股利同一筆撥付；沒有可驗證錢包者託管",
+        "ok": true,
+        "tx": "0x1a43edd3547132c6674329e148592c4d37d31eb8ad9376540a04d0fe0087c883",
+        "block": "5282071"
+      },
+      {
+        "step": "R 覆核不能替隊員 ME ID 領託管",
+        "ok": true,
+        "simulated": true,
+        "reverted": "NothingEscrowed"
+      }
+    ],
+    "S": [
+      {
+        "step": "S 示範註冊表登記 deceased（模擬身分）",
+        "ok": true,
+        "tx": "0xf1b9417650c1368d6d17565333497edf71e8a7532d4452c3f799289c909411f7",
+        "block": "5282072"
+      },
+      {
+        "step": "S 示範 KYC deceased=2（模擬）",
+        "ok": true,
+        "tx": "0x0453169c795be2178f982fb5b4d28a688c238530974ad5ef339751158523030c",
+        "block": "5282073"
+      },
+      {
+        "step": "S 示範註冊表登記 spouse（模擬身分）",
+        "ok": true,
+        "tx": "0xc3fb56c56a35f31524b9ad960552db3ddcf6f96d8143243d08407c05a9f7fc5c",
+        "block": "5282075"
+      },
+      {
+        "step": "S 示範 KYC spouse=2（模擬）",
+        "ok": true,
+        "tx": "0xc0b385ed0491452dedf346dc5d6ac4ae468dc594d905280774055917126a9600",
+        "block": "5282077"
+      },
+      {
+        "step": "S 示範註冊表登記 child1（模擬身分）",
+        "ok": true,
+        "tx": "0x6988858d793fd1c030e4d51e503cbb8f854105e507e6b3c039ddb5db471e960f",
+        "block": "5282079"
+      },
+      {
+        "step": "S 示範 KYC child1=2（模擬）",
+        "ok": true,
+        "tx": "0x040a202ef292c50d6d1a21e5add25a2947d731d44a94ec291fc4756b8752177a",
+        "block": "5282080"
+      },
+      {
+        "step": "S 示範註冊表登記 child2（模擬身分）",
+        "ok": true,
+        "tx": "0xaf7fa6e05a4eb10068ecb71b8883b513bc6b0075666f603c8397a13aedcfdfa0",
+        "block": "5282081"
+      },
+      {
+        "step": "S 示範 KYC child2=1（模擬）",
+        "ok": true,
+        "tx": "0x57390c2f344e3a63ef52ec133f28702abed5fc443d79f1e34ec569ee54110f3f",
+        "block": "5282082"
+      },
+      {
+        "step": "丁公司 bindToken",
+        "ok": true,
+        "tx": "0x1d698db203e91d4030f20d92426f029d5ce5f410fe00b34f03b9bc08c140bda3",
+        "block": "5282083"
+      },
+      {
+        "step": "丁公司 addAgent self",
+        "ok": true,
+        "tx": "0x38d6e3377f4b2e432782f8afc17e6804e4e08647c1c4e20297e499dc60f4e55d",
+        "block": "5282085"
+      },
+      {
+        "step": "丁公司 setSuccessionModule（模組成為 agent，之後不能移除）",
+        "ok": true,
+        "tx": "0x3e1f9562c1246029d0c04fce6c492d23806b9c4efdcc1e06a29ccb678d880845",
+        "block": "5282087"
+      },
+      {
+        "step": "丁公司 發 9,000 股給被繼承人",
+        "ok": true,
+        "tx": "0xef90c374faa96bebc76e8fcaa560c28de01299717e0e8dcad51c9e12b3ad09ea",
+        "block": "5282089"
+      },
+      {
+        "step": "丁公司 removeAgent self",
+        "ok": true,
+        "tx": "0xf2645aae03b67f0426d0fbc6b71a08488dd405135db3be9a0bf31cd1cb653b86",
+        "block": "5282090"
+      },
+      {
+        "step": "丁公司 委任股務代理 B",
+        "ok": true,
+        "tx": "0x71ba2c5016e2f4d8a4c213ed8d459b76ea9776503922a98cd78e57d8b5cb57ff",
+        "block": "5282091"
+      },
+      {
+        "step": "S 錨定 Death",
+        "ok": true,
+        "tx": "0xa0fccd75620292234a7d75f0710664281cb489ef13fe97d045c81103aa3fc334",
+        "block": "5282092"
+      },
+      {
+        "step": "S 錨定 Heirship",
+        "ok": true,
+        "tx": "0x5ab2832885d4e8b71d9cb8c02db54fe3ae46fc49e396cf8ea8f3a575a088cab3",
+        "block": "5282093"
+      },
+      {
+        "step": "S 受理（凍結）",
+        "ok": true,
+        "tx": "0xabc8e9d9d87eccde6fed7355416f95c51fdea0a63333af8812e0b4e834ed9dfc",
+        "block": "5282095"
+      },
+      {
+        "step": "S 送件（共有期間開始）",
+        "ok": true,
+        "tx": "0x0c59b7c8c141dda7fd989c54b073d3ab2b8eb34e7f0ca60531af0ccb0562b535",
+        "block": "5282097"
+      },
+      {
+        "step": "S 配偶推派配偶",
+        "ok": true,
+        "tx": "0x2b54b06a2fafaa7b7f879ec26451ed829b2defc1eb511836594621a62ff6a982",
+        "block": "5282098"
+      },
+      {
+        "step": "S 長子推派配偶",
+        "ok": true,
+        "tx": "0x3b829d7eb6f6d68f4e7f5eafef8eb40297daf74b8df977fb79e0bc28e1b02679",
+        "block": "5282099"
+      },
+      {
+        "step": "S 只有 2/3 同意時配偶還不是代表、不能表決",
+        "ok": true,
+        "simulated": true,
+        "reverted": "NotRepresentative"
+      },
+      {
+        "step": "S 次子推派配偶（全體到齊，代表成立）",
+        "ok": true,
+        "tx": "0x2f132c54eb360c8f566afd9187eac5abae1da3e08ec5702fc06abe886621de79",
+        "block": "5282100"
+      },
+      {
+        "step": "S 代表就 9,000 股表決贊成（代表行使股東權）",
+        "ok": true,
+        "tx": "0xcfe52bc951eaa8bb2d7fa51422c8c30e371a804fedf14f0629568da1d97d4c8e",
+        "block": "5282102"
+      },
+      {
+        "step": "S 非代表不能表決",
+        "ok": true,
+        "simulated": true,
+        "reverted": "NotRepresentative"
+      },
+      {
+        "step": "S 代表不能提分割",
+        "ok": true,
+        "simulated": true,
+        "reverted": "NotOperator"
+      },
+      {
+        "step": "S 丁公司存入股利 0.03 MEC（完稅前，進共有帳）",
+        "ok": true,
+        "tx": "0x30f5249b853e7dc987817b8242de785e25582a7cbb57d464ddfe0c61d96708f8",
+        "block": "5282104"
+      },
+      {
+        "step": "S 未完稅不能登記共有",
+        "ok": true,
+        "simulated": true,
+        "reverted": "TaxClearanceMissing"
+      },
+      {
+        "step": "S 錨定 TaxClearance",
+        "ok": true,
+        "tx": "0x59949e49049a4856888a922d5849fb00b6c9ea891817e9ccac65265f7c20591b",
+        "block": "5282105"
+      },
+      {
+        "step": "S 補完稅證明",
+        "ok": true,
+        "tx": "0x71f8e476141838831eaedfdd9929eb4acd7e65487aa9cb59a27dda1e6f2e4e3e",
+        "block": "5282106"
+      },
+      {
+        "step": "S 覆核登記公同共有",
+        "ok": true,
+        "tx": "0x14f754aa448db5fd066eee13b5575509e874e59bc5c11519a44d202a4d9c96bd",
+        "block": "5282107"
+      },
+      {
+        "step": "S 代表不能分割或動股份",
+        "ok": true,
+        "simulated": true,
+        "reverted": "NotApprover"
+      },
+      {
+        "step": "S 丁公司受理後改派股務代理（新經辦 opB2、新覆核 apB2）",
+        "ok": true,
+        "tx": "0xbbc849057d8694d636dff2a9aa5a633537a8d3793bc0c20cd02fc1396d17d310",
+        "block": "5282109"
+      },
+      {
+        "step": "S 攻擊：改派後的新覆核想分割共有帳被擋",
+        "ok": true,
+        "simulated": true,
+        "reverted": "NotApprover"
+      },
+      {
+        "step": "S 攻擊：改派後的新經辦想提自己的分割案被擋",
+        "ok": true,
+        "simulated": true,
+        "reverted": "NotOperator"
+      },
+      {
+        "step": "S 攻擊：改派後的新經辦想提出撤件被擋",
+        "ok": true,
+        "simulated": true,
+        "reverted": "NotOperator"
+      },
+      {
+        "step": "S 攻擊：改派後的新覆核想撤件被擋",
+        "ok": true,
+        "simulated": true,
+        "reverted": "NotApprover"
+      },
+      {
+        "step": "S 丁公司再存股利 0.02 MEC（共有期間第 2 次）",
+        "ok": true,
+        "tx": "0x6456546f58b351197768296f3dc8db27315472440b6d0b9f5fb40f5d7b2ba35f",
+        "block": "5282111"
+      },
+      {
+        "step": "S 提出分割案（應繼分）",
+        "ok": true,
+        "tx": "0xe2f0b11526b61636e89a53ee9411aade22b11abf9f478a4c8bd3e64b23e407f9",
+        "block": "5282112"
+      },
+      {
+        "step": "S 送出配偶的 EIP-712 簽章（簽章由本人錢包產生，誰送都可以）",
+        "ok": true,
+        "tx": "0xf30a434eed11b15e9c33d355e262294757cba4d9b89665c047d50d136247f23b",
+        "block": "5282114"
+      },
+      {
+        "step": "S 送出長子的 EIP-712 簽章",
+        "ok": true,
+        "tx": "0x179781ac10985a387f1159edc9c26e3a883f85b4f30662fe33b8465db6633b57",
+        "block": "5282116"
+      },
+      {
+        "step": "S 缺次子簽章不能分割（留在共有）",
+        "ok": true,
+        "simulated": true,
+        "reverted": "ConsentsIncomplete"
+      },
+      {
+        "step": "S 同一張簽章重送被擋",
+        "ok": true,
+        "simulated": true,
+        "reverted": "AlreadyConsented"
+      },
+      {
+        "step": "S 拿配偶的簽章冒充次子被擋",
+        "ok": true,
+        "simulated": true,
+        "reverted": "BadSignature"
+      },
+      {
+        "step": "S 的簽章拿去 R 案被擋（R 已分割）",
+        "ok": true,
+        "simulated": true,
+        "reverted": "WrongStatus"
+      },
+      {
+        "step": "S 送出次子的 EIP-712 簽章（全體到齊）",
+        "ok": true,
+        "tx": "0x37aad2ec2e923b776347e8321a5234d66109912808864e59d4a16e7251548b6a",
+        "block": "5282117"
+      },
+      {
+        "step": "S 覆核分割：9,000 股＋0.05 MEC 股利同一筆撥付，次子（KYC 1）兩者一起託管",
+        "ok": true,
+        "tx": "0x9d01bc945e682c45355ca71012a3c66293efb6628b7f1fee83e08ee8be8ce14f",
+        "block": "5282118"
+      },
+      {
+        "step": "S 股務代理不能替次子領",
+        "ok": true,
+        "simulated": true,
+        "reverted": "NothingEscrowed"
+      },
+      {
+        "step": "S 次子未取得資格不能領",
+        "ok": true,
+        "simulated": true,
+        "reverted": "NotEligible"
+      },
+      {
+        "step": "S 次子 KYC 升到 2（模擬）",
+        "ok": true,
+        "tx": "0xa0263b268cfc53f2937ef6c0af95ef2dbf29ff665c396ed6e8bf4894217de5a1",
+        "block": "5282119"
+      },
+      {
+        "step": "S 次子用自己的錢包領回託管股份＋股利（同一筆）",
+        "ok": true,
+        "tx": "0xf43a95ba920fec469e27b676f97e9c9298add2f9b358f0d31c568b9b17caa10f",
+        "block": "5282120"
+      }
+    ],
+    "rule2b": [
+      {
+        "step": "2b 模擬 DidInfo K1（主帳戶公鑰 ethsecp256k1 → 來源 2）",
+        "ok": true,
+        "tx": "0x62746229fa564e4637df259f5ce6de2b34e10e331de29ecd6228f3aaa56a4954",
+        "block": "5282147"
+      },
+      {
+        "step": "2b 模擬 DidInfo K2（主帳戶公鑰未登記 → 沒有錢包）",
+        "ok": true,
+        "tx": "0xca50f65587a5d9e78d5c8144af3714a0e85069c402d6cd1a8b84dad5fc8fe1d1",
+        "block": "5282149"
+      },
+      {
+        "step": "2b 陌生位址替 K2 自證主帳戶被擋（模擬）",
+        "ok": true,
+        "simulated": true,
+        "reverted": "NotMainAccount"
+      },
+      {
+        "step": "2b K2 自己送 EVM 交易自證主帳戶 → 來源 3（模擬身分）",
+        "ok": true,
+        "tx": "0xaccf4e6a87ad6c6a3b337f182b5e181ce82ea0d9a4924ea60f3bff790c5bf2d4",
+        "block": "5282150"
+      }
+    ],
+    "X": [
+      {
+        "step": "X 示範註冊表登記 被繼承人（模擬身分）",
+        "ok": true,
+        "tx": "0x51b7ef8fbc0161b809d4b8706b1f19140b2d48fa3d3366201bfe8059aa3f940b",
+        "block": "5282121"
+      },
+      {
+        "step": "X 示範 KYC 被繼承人=2（模擬）",
+        "ok": true,
+        "tx": "0x889e27560705ba18cdcc9e27e53920ff4f5d9d9fd9f530b666aaf740f8b64117",
+        "block": "5282123"
+      },
+      {
+        "step": "X 庚公司 bindToken",
+        "ok": true,
+        "tx": "0x597a55bf0ba7c01e24ba924242671c7f6b7197bdd77f432b5ce9e34dcec51616",
+        "block": "5282128"
+      },
+      {
+        "step": "X 庚公司 addAgent self",
+        "ok": true,
+        "tx": "0xc4ac45f0ee78e9ca7ec2fd489d536f59d3fbd95d089aca61500a60f5d9695039",
+        "block": "5282129"
+      },
+      {
+        "step": "X 庚公司 setSuccessionModule",
+        "ok": true,
+        "tx": "0x53bb76a4bd627577265bde3f4d2ba2dcedc0a27294697941e232a3cfbe443611",
+        "block": "5282130"
+      },
+      {
+        "step": "X 庚公司 發 1,000 股給被繼承人",
+        "ok": true,
+        "tx": "0x0c535c689de7d63527c379dd63c5058f38b3266986376319141386f877942073",
+        "block": "5282131"
+      },
+      {
+        "step": "X 庚公司 removeAgent self",
+        "ok": true,
+        "tx": "0x8eedd208ad4c08637acf92c4c24490c407e7fa7b7e15bac883c0d1e2a6c8eec3",
+        "block": "5282132"
+      },
+      {
+        "step": "X 庚公司 委任股務代理（經辦 opB、覆核 apB）",
+        "ok": true,
+        "tx": "0xb7b678371c82f9fc5926f107e71fd408554649c7ac98dedad372906de1b86a78",
+        "block": "5282138"
+      },
+      {
+        "step": "X 錨定 Death",
+        "ok": true,
+        "tx": "0x232defab9eaf8c0cb7ec390148c44d2f2efbffb949d741c01ea8ca4298d76bb1",
+        "block": "5282139"
+      },
+      {
+        "step": "X 受理（凍結被繼承人）",
+        "ok": true,
+        "tx": "0x512c01e3c1a3a95030fcf6a589cbf80e356a9cbb4448147bd7556449bc774a56",
+        "block": "5282140"
+      },
+      {
+        "step": "X 覆核不能自己撤件（經辦還沒申請）",
+        "ok": true,
+        "simulated": true,
+        "reverted": "CancelNotRequested"
+      },
+      {
+        "step": "X 經辦不能自己核准撤件",
+        "ok": true,
+        "simulated": true,
+        "reverted": "NotApprover"
+      },
+      {
+        "step": "X 覆核不能代經辦提出撤件",
+        "ok": true,
+        "simulated": true,
+        "reverted": "NotOperator"
+      },
+      {
+        "step": "X 經辦提出撤件申請（第一段）",
+        "ok": true,
+        "tx": "0x33f6b34ed343a8369fc9930c0b34e00c4041e343fa7c5d5e8b42689e2593e0fe",
+        "block": "5282142"
+      },
+      {
+        "step": "X 庚公司申請撤件後改派股務代理（新經辦 opB2、新覆核 apB2）",
+        "ok": true,
+        "tx": "0x2b59daae1f0deba97dd67c84a190c5a06ae862f8841aeea11991a5e03d2d81eb",
+        "block": "5282144"
+      },
+      {
+        "step": "X 攻擊：改派後的新覆核想核准撤件被擋",
+        "ok": true,
+        "simulated": true,
+        "reverted": "NotApprover"
+      },
+      {
+        "step": "X 受理當時的覆核核准撤件（第二段：解除凍結）",
+        "ok": true,
+        "tx": "0x37140377a786e2827ae754e879f6d6642e70ec5beff6fb951ffcb3aafecd81b3",
+        "block": "5282145"
+      }
+    ]
+  }
+}

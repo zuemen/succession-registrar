@@ -46,7 +46,7 @@ test("呼叫編碼與結果檔、紀錄檔一致", () => {
   assert.equal(encodeCaseStatus(3), "0xffaad7f2" + W(3));
   assert.equal(encodeConsented(3, 1, 2), "0x2a225b63" + W(3) + W(1) + W(2));
   assert.equal(encodeBalanceOf("0xAbC0000000000000000000000000000000000001"), "0x70a08231" + "000000000000000000000000abc0000000000000000000000000000000000001");
-  assert.equal(standing.simulations.executePartition.calldata, "0xadf94a5e" + W(3) + W(0));
+  assert.equal(standing.simulations.executePartition.calldata, "0xadf94a5e" + W(standing.caseId) + W(0));
   assert.equal(standing.simulations.executePartition.expected, "ConsentsIncomplete(2,3)");
   assert.equal(standing.simulations.forcedTransferByIssuer.expected, "SuccessionLocked");
   assert.equal(standing.simulations.impostorConsent.expected, "BadSignature");
@@ -56,8 +56,9 @@ test("standing.json 不含金鑰與隊員資料；內容和 P3 紀錄檔轉出�
   const text = readFileSync(resolve(here, "../public/standing.json"), "utf8");
   assert.doesNotMatch(text, /privateKey|mnemonic|\.secrets/i);
   // 隊員的 DID、主帳戶位址、DID 雜湊（從 spike 紀錄檔讀）
-  const r5 = resolve(ROOT, "spike/evm/out-testnet-evm-v5.json");
-  if (existsSync(r5)) {
+  for (const f of ["out-testnet-evm-v5.json", "out-testnet-evm-v5b.json"]) {
+    const r5 = resolve(ROOT, "spike/evm", f);
+    if (!existsSync(r5)) continue;
     const o = JSON.parse(readFileSync(r5, "utf8"));
     const did = o.memberSlot.did;
     const r = o.relay[did];
@@ -77,9 +78,9 @@ test("standing.json 不含金鑰與隊員資料；內容和 P3 紀錄檔轉出�
       for (const k of found) assert.ok(!text.toLowerCase().includes(k), `standing.json 含 ${f} 裡的金鑰`);
     }
   }
-  const rec = resolve(ROOT, "spike/evm/out-testnet-evm-v5-standing.json");
+  const rec = resolve(ROOT, "spike/evm", standing.source ?? "out-testnet-evm-v5-standing.json");
   if (existsSync(rec)) {
-    const d = buildStanding(JSON.parse(readFileSync(rec, "utf8")));
+    const d = buildStanding({ ...JSON.parse(readFileSync(rec, "utf8")), sourceFile: standing.source });
     assert.equal(d.caseId, standing.caseId);
     assert.equal(d.module, standing.module);
     assert.equal(d.control.tx, standing.control.tx);

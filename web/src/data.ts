@@ -1,4 +1,4 @@
-// 資料層：讀 /demo-case-v5.json（ME 測試網 EVM 第 5 輪實測紀錄），可選擇即時讀鏈。
+// 資料層：讀 /demo-case-v5b.json（ME 測試網 EVM 第 5b 輪實測紀錄），可選擇即時讀鏈。
 // 丙公司案有一格是隊員本人的 ME ID（真人）：資料檔只有代號，這裡也只用代號；不顯示號碼與位址，也不對它做即時 ME ID 查詢。
 // 畫面上一律用白話；合約錯誤名、案件代號只在這裡轉換，不直接顯示。
 
@@ -29,7 +29,7 @@ export type RHolder = {
   escrowedDividendWei: string;
 };
 export type DemoCase = {
-  round: number;
+  round: number | string;
   generatedAt: string;
   chainId: number;
   rpc: string;
