@@ -99,7 +99,7 @@ function LiveBar({ d, live, busy, onRead }: { d: DemoCase | null; live: Live | n
     <div className={`livebar ${state}`} role="status">
       <span className="dot" aria-hidden />
       <span className="msg">
-        {state === "snap" && "目前顯示：測試網實測快照。按右邊按鈕，可直接從 ME 測試網讀回交易、持股與 ME ID 資料。"}
+        {state === "snap" && "下方常駐案件卡是即時讀鏈；其餘交易紀錄目前顯示測試網實測快照。按右邊按鈕，可直接從 ME 測試網讀回交易、持股與 ME ID 資料。"}
         {state === "ok" && `已從 ME 測試網即時讀回（目前區塊 ${live!.block?.toLocaleString()}，${new Date(live!.at).toLocaleTimeString("zh-TW", { hour12: false })}）。標「鏈上讀回」的數字是剛剛查到的。`}
         {state === "part" && `部分讀回（區塊 ${live!.block?.toLocaleString()}）：${live!.error}。`}
         {state === "fail" && `讀鏈失敗（${live!.error}），以下仍是測試網實測快照。`}

@@ -46,7 +46,7 @@ export function Registrar({ d, live }: { d: DemoCase; live: Live | null }) {
           {cur.length === 0 && stage !== "託管" && (
             <p className="muted">
               {c === "R" && stage === "推派代表" && "丙公司案的繼承人是測試網上別人的 ME ID 與隊員本人的 ME ID：別人的我們沒有私鑰，隊員的也不拿來簽任何東西，所以這一案沒有推派代表與錢包簽名，改走法院裁判書。推派與簽名請看丁公司案。"}
-              {c === "R" && stage === "領回" && "兩格還在託管：繼承人三（隊員）的主帳戶公鑰還沒上鏈，要等本人用主帳戶自證後才能自己領回；繼承人四的 ME ID 驗證等級 1 級、沒有子帳戶錢包，要等他建好子帳戶、升到 2 級（這是測試網上別人的帳號，不由我們操作）。"}
+              {c === "R" && stage === "領回" && "兩格還在託管：繼承人三（隊員）的主帳戶公鑰還沒上鏈，要等這個 ME ID 綁定的錢包確定後（子帳戶、主帳戶公鑰上鏈，或主帳戶自證），才能由那個錢包自己領回；繼承人四的 ME ID 驗證等級 1 級、沒有子帳戶錢包，要等他建好子帳戶、升到 2 級（這是測試網上別人的帳號，不由我們操作）。"}
             </p>
           )}
           <ul className="steps">
@@ -127,7 +127,7 @@ function Identity({ d, c, live }: { d: DemoCase; c: CaseKey; live: Live | null }
                 <td>
                   <span className={r.walletSource === 0 ? "warn" : "sure"}>{src}</span>
                   {r.walletSource === 1 && r.subAccount && <><br /><code>{short(r.subAccount)}</code></>}
-                  {member && <><br /><small className="muted">主帳戶公鑰還沒上鏈，看不出帳戶型別 → 先託管，本人用主帳戶自證後才能領</small></>}
+                  {member && <><br /><small className="muted">主帳戶公鑰還沒上鏈，看不出帳戶型別 → 先託管，等這個 ME ID 綁定的錢包確定後由該錢包自己領</small></>}
                   {!member && r.walletSource === 0 && id !== R_DECEASED && <><br /><small className="muted">沒有子帳戶錢包</small></>}
                 </td>
                 <td>
