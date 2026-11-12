@@ -154,6 +154,14 @@ abstract contract Base is Test {
         mod.holdInCommon(id);
     }
 
+    /// 撤件要兩個人：經辦提出、覆核核准
+    function _cancel(uint256 id, address op, address ap) internal {
+        vm.prank(op);
+        mod.requestCancel(id);
+        vm.prank(ap);
+        mod.cancelCase(id);
+    }
+
     function _propose(uint256 id, address op) internal {
         uint16[] memory b = bps;
         vm.prank(op);

@@ -16,9 +16,14 @@ import {SecurityToken} from "./SecurityToken.sol";
 ///     代表只能表決（castVote），不能動股份（本合約沒有任何讓代表移轉股份的路徑）。
 ///   - 共有期間發行公司發的 MEC 股利進共有帳，分割時和股份同一筆依比例撥付；不合格繼承人的股份與股利一起託管、取得資格後由本人錢包一起領回。
 ///   - 股務準則 §41（類推）：停止過戶期間只有發行公司能設，期間內不撥轉。
-///   - 四眼原則：經辦（operator）受理、送件、提分割案；覆核（approver）登記共有與分割。
+///   - 四眼原則：經辦（operator）受理、送件、提分割案、提出撤件申請；覆核（approver）登記共有、分割、核准撤件。
+///     案件綁定受理當時的經辦與覆核（Case.operator／Case.approver）：之後每一步都只認這兩個人。
+///     發行公司照樣可以 appointRegistrar 改派股務代理，但只影響之後受理的新案件，新股務代理動不了進行中的案件。
 ///   - 繼承鎖：代幣用 setSuccessionModule 綁定本模組後，案件 Opened／Planned／HeldInCommon 期間被繼承人地址、以及本模組代管的
-///     股份（共有帳、託管）只有本模組能動（isLocked）——發行公司也不能單方過戶；撤件後解鎖。
+///     股份（共有帳、託管）只有本模組能動（isLocked）——發行公司也不能單方過戶。
+///     撤件要兩個人：案件經辦 requestCancel、案件覆核 cancelCase，只在登記公同共有之前、還沒收股利時可撤；撤件後解鎖。
+///     所以登記共有之前要繞過繼承人，得經辦、覆核、發行公司三方一起；登記共有之後沒有撤件路徑。
+///     代價：進行中案件的股務代理不能更換（股務代理失聯時的移交機制尚未實作）。
 /// @dev 本模組必須是代幣的 agent（正式做法：代幣 setSuccessionModule，設一次、不能移除），且在身分註冊表是系統託管帳戶
 ///      （forcedTransfer 要求收款方已驗證）。
 contract SuccessionModule {
@@ -61,6 +66,9 @@ contract SuccessionModule {
         bytes32 planHash; // keccak256(abi.encode(heirDids, bps, wallets))
         uint32 consentCount;
         uint8 repIdx; // 代表＝heirDids[repIdx-1]；0＝尚未推派
+        address operator; // 受理當時的經辦：本案之後的經辦動作只認他（改派股務代理不影響進行中的案件）
+        address approver; // 受理當時的覆核：本案的登記共有、分割、核准撤件只認他
+        bool cancelRequested; // 經辦已提出撤件申請、等覆核核准；經辦再推進案件就失效
     }
 
     uint256 public constant BPS = 10_000;
@@ -129,6 +137,7 @@ contract SuccessionModule {
     event HeldInCommon(uint256 indexed caseId, address indexed token, address approver, uint256 shares);
     event Partitioned(uint256 indexed caseId, address indexed token, address approver, uint256 shares, uint256 dividend, bool byCourt);
     event CaseCancelled(uint256 indexed caseId, address by);
+    event CancelRequested(uint256 indexed caseId, address by);
 
     error NotIssuerOwner();
     error SameOperatorApprover();
@@ -156,6 +165,7 @@ contract SuccessionModule {
     error Reentrancy();
     error NothingToWithdraw();
     error DividendNotGranular(uint256 amount, uint256 granularity);
+    error CancelNotRequested();
 
     modifier nonReentrant() {
         if (_lock != 1) revert Reentrancy();
@@ -170,6 +180,7 @@ contract SuccessionModule {
 
     // ---------------- 發行公司：委任股務代理、停止過戶期間、推派代表門檻 ----------------
 
+    /// 委任或改派股務代理。只影響之後受理的新案件：進行中的案件綁定受理當時的經辦與覆核，改派後新股務代理動不了。
     function appointRegistrar(address token, address operator, address approver) external {
         _onlyIssuer(token);
         if (operator == approver || operator == address(0) || approver == address(0)) revert SameOperatorApprover();
@@ -220,6 +231,8 @@ contract SuccessionModule {
         c.status = Status.Opened;
         c.openedAt = uint64(block.timestamp);
         c.openedBy = msg.sender;
+        c.operator = msg.sender;
+        c.approver = registrarOf[token].approver;
         c.deathVc = deathVc;
         activeCase[token][deceased] = caseId;
 
@@ -235,7 +248,7 @@ contract SuccessionModule {
     /// （該份進託管，等本人綁定子帳戶）。
     function submitPlan(uint256 caseId, bytes32 heirshipVc, bytes32[] calldata heirDids, address[] calldata wallets) external {
         Case storage c = _cases[caseId];
-        _onlyOperator(c.token);
+        _onlyCaseOperator(c);
         if (c.status != Status.Opened) revert WrongStatus();
         uint256 n = heirDids.length;
         if (n == 0 || n != wallets.length || n > 32) revert BadPlan();
@@ -245,6 +258,7 @@ contract SuccessionModule {
         c.heirDids = heirDids;
         c.wallets = wallets;
         c.status = Status.Planned;
+        c.cancelRequested = false;
         emit PlanSubmitted(caseId, heirshipVc, n);
         emit CredentialUsed(heirshipVc, caseId, c.token, msg.sender);
     }
@@ -252,20 +266,35 @@ contract SuccessionModule {
     /// 補完稅／免稅／同意移轉證明（遺贈稅法 §8、§42）。可在未分割期間任何時候補。
     function attachTaxClearance(uint256 caseId, bytes32 taxVc) external {
         Case storage c = _cases[caseId];
-        _onlyOperator(c.token);
+        _onlyCaseOperator(c);
         if (c.status != Status.Planned && c.status != Status.HeldInCommon) revert WrongStatus();
         _requireValid(taxVc, anchors.TAX_CLEARANCE(), c.deceasedDid);
         c.taxVc = taxVc;
+        c.cancelRequested = false;
         emit TaxClearanceAttached(caseId, taxVc);
         emit CredentialUsed(taxVc, caseId, c.token, msg.sender);
     }
 
-    /// 撤件：只在股份還沒動、也還沒收股利時可撤（解除凍結、釋放防重複鎖）
-    function cancelCase(uint256 caseId) external {
+    /// 撤件第一步（案件經辦）：提出撤件申請。只在股份還沒動（Opened／Planned）、也還沒收股利時可提。
+    /// 經辦之後再推進案件（送件、補完稅、提分割案）申請就失效，要重提。
+    function requestCancel(uint256 caseId) external {
         Case storage c = _cases[caseId];
-        _onlyRegistrarAny(c.token);
+        _onlyCaseOperator(c);
         if (c.status != Status.Opened && c.status != Status.Planned) revert WrongStatus();
         if (c.commonDividend != 0) revert WrongStatus();
+        c.cancelRequested = true;
+        emit CancelRequested(caseId, msg.sender);
+    }
+
+    /// 撤件第二步（案件覆核）：核准經辦的撤件申請（解除凍結、釋放防重複鎖）。
+    /// 一個人撤不了件：經辦不能核准，覆核不能自己提。條件同申請：股份還沒動、也還沒收股利。
+    function cancelCase(uint256 caseId) external {
+        Case storage c = _cases[caseId];
+        _onlyCaseApprover(c);
+        if (c.status != Status.Opened && c.status != Status.Planned) revert WrongStatus();
+        if (c.commonDividend != 0) revert WrongStatus();
+        if (!c.cancelRequested) revert CancelNotRequested();
+        c.cancelRequested = false;
         c.status = Status.Cancelled;
         activeCase[c.token][c.deceased] = 0;
         SecurityToken(c.token).setAddressFrozen(c.deceased, false);
@@ -276,7 +305,7 @@ contract SuccessionModule {
 
     function holdInCommon(uint256 caseId) external nonReentrant {
         Case storage c = _cases[caseId];
-        _onlyApprover(c.token);
+        _onlyCaseApprover(c);
         if (c.status != Status.Planned) revert WrongStatus();
         if (inClosure(c.token)) revert InClosurePeriod();
         _recheck(c);
@@ -356,7 +385,7 @@ contract SuccessionModule {
     /// 不會因為換算成萬分比而多一股少一股（獨立審查 v4：9,000 股三人均分曾分成 3000／2999／3001）。
     function proposePartition(uint256 caseId, uint16[] calldata bps) external {
         Case storage c = _cases[caseId];
-        _onlyOperator(c.token);
+        _onlyCaseOperator(c);
         if (c.status != Status.Planned && c.status != Status.HeldInCommon) revert WrongStatus();
         uint256 n = c.heirDids.length;
         if (bps.length != n) revert BadPlan();
@@ -367,6 +396,7 @@ contract SuccessionModule {
         c.proposalNonce += 1;
         c.planHash = keccak256(abi.encode(c.heirDids, bps, c.wallets));
         c.consentCount = 0;
+        c.cancelRequested = false;
         emit PartitionProposed(caseId, c.proposalNonce, c.planHash, bps);
     }
 
@@ -404,7 +434,7 @@ contract SuccessionModule {
     /// 股份與共有帳股利同一筆依比例撥付；不合格者兩者一起進託管。
     function executePartition(uint256 caseId, bytes32 courtVc) external nonReentrant {
         Case storage c = _cases[caseId];
-        _onlyApprover(c.token);
+        _onlyCaseApprover(c);
         if (c.status != Status.HeldInCommon) revert WrongStatus();
         if (inClosure(c.token)) revert InClosurePeriod();
         if (c.planHash == bytes32(0)) revert NoProposal();
@@ -616,12 +646,13 @@ contract SuccessionModule {
         if (msg.sender != registrarOf[token].operator) revert NotOperator();
     }
 
-    function _onlyApprover(address token) internal view {
-        if (msg.sender != registrarOf[token].approver) revert NotApprover();
+    /// 案件動作只認受理當時的經辦（不存在的案件 operator 是零位址，一律擋）
+    function _onlyCaseOperator(Case storage c) internal view {
+        if (msg.sender != c.operator) revert NotOperator();
     }
 
-    function _onlyRegistrarAny(address token) internal view {
-        Registrar memory r = registrarOf[token];
-        if (msg.sender != r.operator && msg.sender != r.approver) revert NotOperator();
+    /// 案件動作只認受理當時的覆核
+    function _onlyCaseApprover(Case storage c) internal view {
+        if (msg.sender != c.approver) revert NotApprover();
     }
 }

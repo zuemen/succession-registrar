@@ -239,6 +239,8 @@ contract Handler is Test {
     function cancel() external {
         if (caseId == 0) return;
         vm.prank(cfg.op);
+        try cfg.mod.requestCancel(caseId) {} catch {}
+        vm.prank(cfg.ap);
         try cfg.mod.cancelCase(caseId) {} catch {}
     }
 }

@@ -306,7 +306,10 @@ contract SuccessionModuleTest is Base {
         mod.depositDividend{value: 0.1 ether}(id); // 完稅前（Planned）也可以存，分割時一起撥
         vm.prank(opA);
         vm.expectRevert(SuccessionModule.WrongStatus.selector);
-        mod.cancelCase(id); // 已有股利就不能撤件
+        mod.requestCancel(id); // 已有股利就不能提撤件
+        vm.prank(apA);
+        vm.expectRevert(SuccessionModule.WrongStatus.selector);
+        mod.cancelCase(id); // 覆核也撤不了
     }
 
     function test_dividend_rejectingWallet_becomesUnpaid() public {
@@ -402,8 +405,7 @@ contract SuccessionModuleTest is Base {
         vm.prank(opA);
         vm.expectRevert(SuccessionModule.CaseAlreadyOpen.selector);
         mod.openCase(address(tokA), deceased, DEATH_VC);
-        vm.prank(opA);
-        mod.cancelCase(id);
+        _cancel(id, opA, apA);
         assertFalse(tokA.isFrozen(deceased));
         _open(tokA, opA);
     }
@@ -412,6 +414,9 @@ contract SuccessionModuleTest is Base {
         _anchorAll(true);
         uint256 id = _toCommon(tokA, opA, apA);
         vm.prank(opA);
+        vm.expectRevert(SuccessionModule.WrongStatus.selector);
+        mod.requestCancel(id);
+        vm.prank(apA);
         vm.expectRevert(SuccessionModule.WrongStatus.selector);
         mod.cancelCase(id);
     }
@@ -550,8 +555,7 @@ contract SuccessionModuleTest is Base {
         _plan(a, opA);
         _propose(a, opA);
         bytes memory oldSig = _sign(spouseKey, a, 0);
-        vm.prank(opA);
-        mod.cancelCase(a);
+        _cancel(a, opA, apA);
         uint256 b = _open(tokA, opA);
         _plan(b, opA);
         _propose(b, opA);

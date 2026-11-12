@@ -93,8 +93,7 @@ contract SuccessionLockTest is Base {
         _anchorAll(true);
         uint256 id = _open(tokA, opA);
         _plan(id, opA);
-        vm.prank(opA);
-        mod.cancelCase(id);
+        _cancel(id, opA, apA);
         assertFalse(mod.isLocked(address(tokA), deceased));
         vm.prank(issuerA);
         tokA.forcedTransfer(deceased, child1, 10);
