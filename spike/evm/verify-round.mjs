@@ -1,5 +1,6 @@
 // 圍爐 Hearthround：第 5 輪紀錄檔的唯讀複核（不用任何金鑰、不送交易）。
 // 用法：timeout 300 node spike/evm/verify-round.mjs out-testnet-evm-v5.json
+//      timeout 300 node spike/evm/verify-round.mjs out-testnet-evm-v5-standing.json（常駐案件紀錄檔：收據、位元組碼、P／C／Q1／模組帳實）
 //   環境變數：EVM_RPC（預設取紀錄檔的 rpc）、ME_REST（預設取紀錄檔的 meRest）、
 //            TAG（位元組碼比對的 git tag，預設 testnet-r5；WORKTREE＝用目前工作目錄的原始碼，只給本機演練用）、
 //            VERIFY_OUT（輸出檔，預設 spike/evm/verify-v5.json）。
@@ -31,7 +32,7 @@ const o = JSON.parse(readFileSync(outPath, "utf8"));
 const EVM_RPC = process.env.EVM_RPC ?? o.rpc;
 const ME_REST = process.env.ME_REST ?? o.meRest;
 const TAG = process.env.TAG ?? "testnet-r5";
-const VERIFY_OUT = resolve(process.env.VERIFY_OUT ?? resolve(here, "verify-v5.json"));
+const VERIFY_OUT = resolve(process.env.VERIFY_OUT ?? resolve(here, o.kind === "standing" ? "verify-v5-standing.json" : "verify-v5.json"));
 const chain = defineChain({ id: o.chainId, name: "ME testnet EVM", nativeCurrency: { name: "MEC", symbol: "MEC", decimals: 18 }, rpcUrls: { default: { http: [EVM_RPC] } } });
 const pub = createPublicClient({ chain, transport: http(EVM_RPC, { timeout: 20_000, retryCount: 2 }) });
 const J = (x) => JSON.parse(JSON.stringify(x, (_, v) => (typeof v === "bigint" ? v.toString() : v)));
@@ -104,7 +105,8 @@ const failedSteps = o.steps.filter((s) => !s.ok).length;
 check("紀錄檔失敗步數為 0", failedSteps === 0, { steps: o.steps.length, failed: failedSteps, simulated: o.steps.filter((s) => s.simulated).length });
 
 // ---------- 2. 位元組碼 ----------
-const KIND = { anchors: "CredentialAnchor", regMe: "IdentityRegistry", regDemo: "IdentityRegistry", module: "SuccessionModule", compR: "Compliance", compS: "Compliance", tokenR: "SecurityToken", tokenS: "SecurityToken" };
+// 常駐案件紀錄檔（kind＝standing）自帶 contractTypes；主輪紀錄檔用固定對照
+const KIND = o.contractTypes ?? { anchors: "CredentialAnchor", regMe: "IdentityRegistry", regDemo: "IdentityRegistry", module: "SuccessionModule", compR: "Compliance", compS: "Compliance", tokenR: "SecurityToken", tokenS: "SecurityToken" };
 const mask = (hex, refs) => {
   const b = Buffer.from(hex.replace(/^0x/, ""), "hex");
   for (const list of Object.values(refs ?? {})) for (const { start, length } of list) b.fill(0, start, start + length);
@@ -124,6 +126,40 @@ for (const [k, name] of Object.entries(KIND)) {
 
 // ---------- 3. 讀合約狀態 ----------
 const call = (k, fn, args = []) => pub.readContract({ address: o.contracts[k], abi: ART[KIND[k]].abi, functionName: fn, args });
+
+// ---------- 3s. 常駐案件紀錄檔（standing-v5）：P 卡在 2/3、對照組 C、遊樂場 Q1 結案、模組帳實 ----------
+if (o.kind === "standing") {
+  const P = o.cases.P, caseP = BigInt(P.caseId);
+  const [status, consentCount, heirs, pool, div, nonce] = await call("module", "caseStatus", [caseP]);
+  check("常駐案件 P：狀態 3、簽章 2/3、共有帳 9,000 股、提案序號 1", Number(status) === 3 && Number(consentCount) === 2 && Number(heirs) === 3 && pool === 9000n && Number(nonce) === Number(P.proposalNonce), { caseId: P.caseId, status, consentCount, heirs, pool, dividendWei: div, nonce });
+  const balsP = await Promise.all(P.addresses.heirs.map((h) => call("tokenP", "balanceOf", [h])));
+  const modP = await call("tokenP", "balanceOf", [o.contracts.module]);
+  check("常駐案件 P：三位繼承人 0／0／0 股、模組 9,000 股（0 股移動）", balsP.every((b) => b === 0n) && modP === 9000n, { heirs: balsP, module: modP });
+  const C = o.control, rcC = await pub.getTransactionReceipt({ hash: C.tx });
+  const cH = await call("tokenC", "balanceOf", [C.heir1]), cD = await call("tokenC", "balanceOf", [C.deceased]);
+  const cMod = await call("tokenC", "successionModule");
+  check("對照組 C：forcedTransfer 1 筆成功、heirC1 9,000、deceasedC 0、沒有繼承模組", rcC.status === "success" && eqAddr(rcC.from, C.agent) && String(rcC.blockNumber) === String(C.block) && cH === 9000n && cD === 0n && /^0x0{40}$/.test(cMod), { tx: C.tx, block: rcC.blockNumber, gasUsed: rcC.gasUsed, heir1: cH, deceased: cD, successionModule: cMod });
+  const F = o.cases.Q1.finish;
+  const rcF = await pub.getTransactionReceipt({ hash: F.executeTx });
+  const [stQ1] = await call("module", "caseStatus", [BigInt(o.cases.Q1.caseId)]);
+  const q1 = await Promise.all(o.cases.Q1.addresses.heirs.map((h) => call("tokenQ1", "balanceOf", [h])));
+  const q1Paid = decodeLogs(rcF.logs).filter((e) => e.event === "DividendPaid").map((e) => e.args.amount);
+  check("遊樂場 Q1 結案：狀態 4、三人各 3,000 股、DividendPaid 各 100,000,000,000,000 wei", rcF.status === "success" && Number(stQ1) === 4 && q1.every((b) => b === 3000n) && q1Paid.length === 3 && q1Paid.every((a) => a === 100_000_000_000_000n), { tx: F.executeTx, block: rcF.blockNumber, status: stQ1, shares: q1, dividendPaid: q1Paid });
+  const modBal = await pub.getBalance({ address: o.contracts.module });
+  const held = await call("module", "dividendHeld");
+  check("模組 MEC 餘額＝dividendHeld 且為 1e10 倍數", modBal === held && held % 10n ** 10n === 0n, { moduleNativeWei: modBal, dividendHeldWei: held });
+  const failedS = checks.filter((c) => !c.ok);
+  const resultS = {
+    file: outPath.split(/[\\/]/).pop(), verifiedAt: new Date().toISOString(), rpc: EVM_RPC, tag: TAG, tagCommit,
+    pass: failedS.length === 0,
+    counts: { checks: checks.length, failed: failedS.length, tx: txCount, steps: o.steps.length, simulated: o.steps.filter((s) => s.simulated).length },
+    bytecode, checks,
+  };
+  writeFileSync(VERIFY_OUT, JSON.stringify(J(resultS), null, 2) + "\n");
+  console.log(resultS.pass ? `全部通過（${checks.length} 項）` : `失敗 ${failedS.length} 項`, "→", VERIFY_OUT);
+  process.exit(resultS.pass ? 0 : 1);
+}
+
 const S = o.summary, sum = { R: {}, S: {} };
 const EXP_S_PAID = 166_660_000_000_000n, EXP_S_ESC = 166_680_000_000_000n, EXP_R = 75_000_000_000_000n;
 

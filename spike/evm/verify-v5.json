@@ -1,6 +1,6 @@
 {
   "file": "out-testnet-evm-v5.json",
-  "verifiedAt": "2026-11-12T07:12:06.926Z",
+  "verifiedAt": "2026-11-12T08:13:13.752Z",
   "rpc": "http://118.175.0.249:8545",
   "tag": "testnet-r5",
   "tagCommit": "fec0e06b9270b236bc71621843499d8eea06306a",
@@ -121,8 +121,8 @@
         "escrowedDividendWei": "75000000000000"
       }
     },
-    "moduleNativeWei": "150000000000000",
-    "dividendHeldWei": "150000000000000",
+    "moduleNativeWei": "1050000000000000",
+    "dividendHeldWei": "1050000000000000",
     "memberMainNonce": 0,
     "rest": {
       "height": 5277314,
@@ -307,8 +307,8 @@
     {
       "name": "模組 MEC 餘額＝dividendHeld 且為 1e10 倍數",
       "ok": true,
-      "moduleNativeWei": "150000000000000",
-      "dividendHeldWei": "150000000000000"
+      "moduleNativeWei": "1050000000000000",
+      "dividendHeldWei": "1050000000000000"
     },
     {
       "name": "隊員主帳戶 EVM nonce 仍為 0（沒有用它送交易）",
