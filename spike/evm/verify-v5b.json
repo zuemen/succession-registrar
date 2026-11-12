@@ -1,0 +1,461 @@
+{
+  "file": "out-testnet-evm-v5b.json",
+  "verifiedAt": "2026-11-12T13:42:50.943Z",
+  "rpc": "http://118.175.0.249:8545",
+  "tag": "8a553f8",
+  "tagCommit": "8a553f861130ef612392183298aceb72a04a3437",
+  "pass": true,
+  "counts": {
+    "checks": 36,
+    "failed": 0,
+    "tx": 93,
+    "steps": 121,
+    "simulated": 28
+  },
+  "bytecode": {
+    "anchors": {
+      "address": "0x638187cb0a4e43447f646ab693425af7366be9d7",
+      "contract": "CredentialAnchor",
+      "bytes": 2059,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 0
+    },
+    "regMe": {
+      "address": "0x2d718c1a62421a7efbcd5cdbe5954e083d4fce5e",
+      "contract": "IdentityRegistry",
+      "bytes": 5887,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 4
+    },
+    "regDemo": {
+      "address": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+      "contract": "IdentityRegistry",
+      "bytes": 5887,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 4
+    },
+    "module": {
+      "address": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "contract": "SuccessionModule",
+      "bytes": 22229,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 14
+    },
+    "compR": {
+      "address": "0xaada931c4405157e7a050b6c8aa910bd5db985e3",
+      "contract": "Compliance",
+      "bytes": 1241,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 3
+    },
+    "tokenR": {
+      "address": "0xd0f1e98b2dd081b7c5b1f8875b8106ae73f6d38d",
+      "contract": "SecurityToken",
+      "bytes": 5127,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 0
+    },
+    "compS": {
+      "address": "0x420809244d0724c2a427929815cd8aa7c93aa1f4",
+      "contract": "Compliance",
+      "bytes": 1241,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 3
+    },
+    "tokenS": {
+      "address": "0xfa98601b34e693eacffe6e43c2b5af32aaa91f69",
+      "contract": "SecurityToken",
+      "bytes": 5127,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 0
+    },
+    "compX": {
+      "address": "0x6c86fbbe536390bbef5acf2b7ab9051b4310c3fb",
+      "contract": "Compliance",
+      "bytes": 1241,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 3
+    },
+    "tokenX": {
+      "address": "0x11f6bcd1b41ecab9d82fa7a7926d03938ec3d062",
+      "contract": "SecurityToken",
+      "bytes": 5127,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 0
+    }
+  },
+  "numbers": {
+    "S": {
+      "spouse": {
+        "shares": "3000",
+        "deltaWei": "166660000000000",
+        "dividendPaidEvent": "166660000000000",
+        "source": "鏈上 5282117→5282118 歷史餘額"
+      },
+      "child1": {
+        "shares": "3000",
+        "deltaWei": "166660000000000",
+        "dividendPaidEvent": "166660000000000",
+        "source": "鏈上 5282117→5282118 歷史餘額"
+      },
+      "child2": {
+        "escrowed": {
+          "heirDid": "0xa5fa1606e4d0c903d36fa67f435903a9d45f831640e45038982ec54e76fbcf5b",
+          "amount": "3000",
+          "dividend": "166680000000000"
+        },
+        "released": {
+          "wallet": "0xcD1bD47b107455504e8f39B84107236c9aC50C6B",
+          "amount": "3000",
+          "dividend": "166680000000000"
+        }
+      }
+    },
+    "R": {
+      "1788228745702": {
+        "mode": "直接撥付",
+        "shares": "2500",
+        "deltaWei": "75000000000000",
+        "source": "鏈上 5282070→5282071 歷史餘額"
+      },
+      "1788228745703": {
+        "mode": "直接撥付",
+        "shares": "2500",
+        "deltaWei": "75000000000000",
+        "source": "鏈上 5282070→5282071 歷史餘額"
+      },
+      "隊員 ME ID": {
+        "mode": "託管",
+        "escrowedShares": "2500",
+        "escrowedDividendWei": "75000000000000"
+      },
+      "2602273538161": {
+        "mode": "託管",
+        "escrowedShares": "2500",
+        "escrowedDividendWei": "75000000000000"
+      }
+    },
+    "moduleNativeWei": "150000000000000",
+    "dividendHeldWei": "150000000000000",
+    "memberMainNonce": 0,
+    "rest": {
+      "height": 5282044,
+      "kycLevel": "KYC_LEVEL_TWO",
+      "status": "DID_STATUS_ACTIVE",
+      "hasSub": false,
+      "sameAddress": true
+    }
+  },
+  "checks": [
+    {
+      "name": "每筆交易收據成功、寄件位址與紀錄相同",
+      "ok": 93,
+      "tx": 93
+    },
+    {
+      "name": "紀錄檔失敗步數為 0",
+      "ok": true,
+      "steps": 121,
+      "failed": 0,
+      "simulated": 28
+    },
+    {
+      "name": "位元組碼與 8a553f8（8a553f8611）相同：anchors",
+      "ok": true,
+      "address": "0x638187cb0a4e43447f646ab693425af7366be9d7",
+      "bytes": 2059,
+      "localBytes": 2059,
+      "immutableSlotsMasked": 0
+    },
+    {
+      "name": "位元組碼與 8a553f8（8a553f8611）相同：regMe",
+      "ok": true,
+      "address": "0x2d718c1a62421a7efbcd5cdbe5954e083d4fce5e",
+      "bytes": 5887,
+      "localBytes": 5887,
+      "immutableSlotsMasked": 4
+    },
+    {
+      "name": "位元組碼與 8a553f8（8a553f8611）相同：regDemo",
+      "ok": true,
+      "address": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+      "bytes": 5887,
+      "localBytes": 5887,
+      "immutableSlotsMasked": 4
+    },
+    {
+      "name": "位元組碼與 8a553f8（8a553f8611）相同：module",
+      "ok": true,
+      "address": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "bytes": 22229,
+      "localBytes": 22229,
+      "immutableSlotsMasked": 14
+    },
+    {
+      "name": "位元組碼與 8a553f8（8a553f8611）相同：compR",
+      "ok": true,
+      "address": "0xaada931c4405157e7a050b6c8aa910bd5db985e3",
+      "bytes": 1241,
+      "localBytes": 1241,
+      "immutableSlotsMasked": 3
+    },
+    {
+      "name": "位元組碼與 8a553f8（8a553f8611）相同：tokenR",
+      "ok": true,
+      "address": "0xd0f1e98b2dd081b7c5b1f8875b8106ae73f6d38d",
+      "bytes": 5127,
+      "localBytes": 5127,
+      "immutableSlotsMasked": 0
+    },
+    {
+      "name": "位元組碼與 8a553f8（8a553f8611）相同：compS",
+      "ok": true,
+      "address": "0x420809244d0724c2a427929815cd8aa7c93aa1f4",
+      "bytes": 1241,
+      "localBytes": 1241,
+      "immutableSlotsMasked": 3
+    },
+    {
+      "name": "位元組碼與 8a553f8（8a553f8611）相同：tokenS",
+      "ok": true,
+      "address": "0xfa98601b34e693eacffe6e43c2b5af32aaa91f69",
+      "bytes": 5127,
+      "localBytes": 5127,
+      "immutableSlotsMasked": 0
+    },
+    {
+      "name": "位元組碼與 8a553f8（8a553f8611）相同：compX",
+      "ok": true,
+      "address": "0x6c86fbbe536390bbef5acf2b7ab9051b4310c3fb",
+      "bytes": 1241,
+      "localBytes": 1241,
+      "immutableSlotsMasked": 3
+    },
+    {
+      "name": "位元組碼與 8a553f8（8a553f8611）相同：tokenX",
+      "ok": true,
+      "address": "0x11f6bcd1b41ecab9d82fa7a7926d03938ec3d062",
+      "bytes": 5127,
+      "localBytes": 5127,
+      "immutableSlotsMasked": 0
+    },
+    {
+      "name": "S spouse 持有 3,000 股（鏈上）",
+      "ok": true,
+      "shares": "3000"
+    },
+    {
+      "name": "S child1 持有 3,000 股（鏈上）",
+      "ok": true,
+      "shares": "3000"
+    },
+    {
+      "name": "S child2 持有 3,000 股（鏈上）",
+      "ok": true,
+      "shares": "3000"
+    },
+    {
+      "name": "S spouse 分割前後 MEC 餘額差 166,660,000,000,000 wei",
+      "ok": true,
+      "delta": "166660000000000",
+      "dividendPaidEvent": "166660000000000",
+      "source": "鏈上 5282117→5282118 歷史餘額"
+    },
+    {
+      "name": "S child1 分割前後 MEC 餘額差 166,660,000,000,000 wei",
+      "ok": true,
+      "delta": "166660000000000",
+      "dividendPaidEvent": "166660000000000",
+      "source": "鏈上 5282117→5282118 歷史餘額"
+    },
+    {
+      "name": "S 次子託管股利 166,680,000,000,000 wei（Escrowed 事件）",
+      "ok": true,
+      "escrowed": [
+        {
+          "heirDid": "0xa5fa1606e4d0c903d36fa67f435903a9d45f831640e45038982ec54e76fbcf5b",
+          "amount": "3000",
+          "dividend": "166680000000000"
+        }
+      ]
+    },
+    {
+      "name": "S 次子 EscrowReleased 166,680,000,000,000 wei＋3,000 股",
+      "ok": true,
+      "released": [
+        {
+          "wallet": "0xcD1bD47b107455504e8f39B84107236c9aC50C6B",
+          "amount": "3000",
+          "dividend": "166680000000000"
+        }
+      ]
+    },
+    {
+      "name": "S 結束後模組持有 S 股 0",
+      "ok": true,
+      "moduleSharesS": "0"
+    },
+    {
+      "name": "R 1788228745702 直接撥付 2,500 股＋餘額差 75,000,000,000,000 wei",
+      "ok": true,
+      "shares": "2500",
+      "delta": "75000000000000",
+      "dividendPaidEvent": "75000000000000",
+      "source": "鏈上 5282070→5282071 歷史餘額"
+    },
+    {
+      "name": "R 1788228745703 直接撥付 2,500 股＋餘額差 75,000,000,000,000 wei",
+      "ok": true,
+      "shares": "2500",
+      "delta": "75000000000000",
+      "dividendPaidEvent": "75000000000000",
+      "source": "鏈上 5282070→5282071 歷史餘額"
+    },
+    {
+      "name": "R 隊員 ME ID 託管 2,500 股＋75,000,000,000,000 wei",
+      "ok": true,
+      "shares": "0",
+      "escrowedShares": "2500",
+      "escrowedDividendWei": "75000000000000"
+    },
+    {
+      "name": "R 2602273538161 託管 2,500 股＋75,000,000,000,000 wei",
+      "ok": true,
+      "shares": "0",
+      "escrowedShares": "2500",
+      "escrowedDividendWei": "75000000000000"
+    },
+    {
+      "name": "隊員那一格判斷與鏈上一致（乙）",
+      "ok": true,
+      "kind": "乙",
+      "mainKeyType": 0,
+      "authPubKeyType": null,
+      "meHeight": 5282044,
+      "authHeight": 5282044
+    },
+    {
+      "name": "模組 MEC 餘額＝dividendHeld 且為 1e10 倍數",
+      "ok": true,
+      "moduleNativeWei": "150000000000000",
+      "dividendHeldWei": "150000000000000"
+    },
+    {
+      "name": "隊員主帳戶 EVM nonce 仍為 0（沒有用它送交易）",
+      "ok": true,
+      "nonce": 0
+    },
+    {
+      "name": "隊員 DidInfo 中繼成功、事件 kycLevel＝2",
+      "ok": true,
+      "tx": "0x70aa68c5dc9af1b47e620536cc5733c22e975955f955adce66addde699cb2ec0",
+      "block": "5282045",
+      "kycLevel": 2,
+      "meHeight": "5282044",
+      "mainKeyType": 0,
+      "walletSource": 0
+    },
+    {
+      "name": "REST 同高度重查與中繼一致",
+      "ok": true,
+      "height": 5282044,
+      "kycLevel": "KYC_LEVEL_TWO",
+      "status": "DID_STATUS_ACTIVE",
+      "hasSub": false,
+      "sameAddress": true
+    },
+    {
+      "name": "2b K1 來源 2、isVerified（模擬身分）",
+      "ok": true,
+      "wallet": "0xdC368592B11F80b22FE3122B24309045bDE26129",
+      "source": 2,
+      "isVerified": true
+    },
+    {
+      "name": "2b K2 自證後來源 3，交易寄件人是 K2（模擬身分）",
+      "ok": true,
+      "wallet": "0xAb903B8F7F4D7Df3393ba4D72087AF75E19B8F2E",
+      "source": 3,
+      "tx": "0xaccf4e6a87ad6c6a3b337f182b5e181ce82ea0d9a4924ea60f3bff790c5bf2d4"
+    },
+    {
+      "name": "2b 陌生人替 K2 自證被擋（eth_call 模擬）",
+      "ok": true
+    },
+    {
+      "name": "P1-1 受理後改派的新經辦／新覆核 5 個動作都被擋（NotOperator／NotApprover，eth_call 模擬）",
+      "ok": true,
+      "steps": [
+        {
+          "step": "S 攻擊：改派後的新覆核想分割共有帳被擋",
+          "by": "0x5770E55D8e9D8555eb39411B5c0Ad24D6CaD30e0",
+          "reverted": "NotApprover"
+        },
+        {
+          "step": "S 攻擊：改派後的新經辦想提自己的分割案被擋",
+          "by": "0xfE67900dcd5F1DE90f0258082b76748CbE030019",
+          "reverted": "NotOperator"
+        },
+        {
+          "step": "S 攻擊：改派後的新經辦想提出撤件被擋",
+          "by": "0xfE67900dcd5F1DE90f0258082b76748CbE030019",
+          "reverted": "NotOperator"
+        },
+        {
+          "step": "S 攻擊：改派後的新覆核想撤件被擋",
+          "by": "0x5770E55D8e9D8555eb39411B5c0Ad24D6CaD30e0",
+          "reverted": "NotApprover"
+        },
+        {
+          "step": "X 攻擊：改派後的新覆核想核准撤件被擋",
+          "by": "0x5770E55D8e9D8555eb39411B5c0Ad24D6CaD30e0",
+          "reverted": "NotApprover"
+        }
+      ]
+    },
+    {
+      "name": "P1-1 S 案綁定受理當時的經辦／覆核；代幣股務代理已改派；S 仍由原覆核分割完成（狀態 4）",
+      "ok": true,
+      "caseOperator": "0x21ec8419b11A394159d23c622e958Ce61D71DF9f",
+      "caseApprover": "0x03Fbdff650F7051649AD13Be97852b90F989e41C",
+      "registrarNow": [
+        "0xfE67900dcd5F1DE90f0258082b76748CbE030019",
+        "0x5770E55D8e9D8555eb39411B5c0Ad24D6CaD30e0"
+      ],
+      "swapTx": "0xbbc849057d8694d636dff2a9aa5a633537a8d3793bc0c20cd02fc1396d17d310",
+      "status": 4
+    },
+    {
+      "name": "P1-1 撤件兩段式：經辦申請前覆核撤不了、經辦自己核准不了、覆核不能代提（模擬）",
+      "ok": true,
+      "steps": [
+        {
+          "step": "X 覆核不能自己撤件（經辦還沒申請）",
+          "reverted": "CancelNotRequested"
+        },
+        {
+          "step": "X 經辦不能自己核准撤件",
+          "reverted": "NotApprover"
+        },
+        {
+          "step": "X 覆核不能代經辦提出撤件",
+          "reverted": "NotOperator"
+        }
+      ]
+    },
+    {
+      "name": "P1-1 撤件兩段式：經辦申請後案件仍是已受理、仍凍結；原覆核核准後狀態 5、解凍",
+      "ok": true,
+      "caseId": "3",
+      "requestTx": "0x33f6b34ed343a8369fc9930c0b34e00c4041e343fa7c5d5e8b42689e2593e0fe",
+      "cancelTx": "0x37140377a786e2827ae754e879f6d6642e70ec5beff6fb951ffcb3aafecd81b3",
+      "afterRequest": {
+        "status": 1,
+        "cancelRequested": true,
+        "deceasedFrozen": true
+      },
+      "statusNow": 5,
+      "frozenNow": false
+    }
+  ]
+}
