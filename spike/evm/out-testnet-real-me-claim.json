@@ -1,0 +1,280 @@
+{
+  "round": "5b-real-me-claim",
+  "kind": "實測",
+  "chainId": 400,
+  "rpc": "http://118.175.0.249:8545",
+  "meRest": "http://118.175.0.249:1317",
+  "startedAt": "2026-11-12T15:18:57.557Z",
+  "contracts": {
+    "module": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+    "registry": "0x2d718c1a62421a7efbcd5cdbe5954e083d4fce5e",
+    "tokenR": "0xd0f1e98b2dd081b7c5b1f8875b8106ae73f6d38d",
+    "compR": "0xaada931c4405157e7a050b6c8aa910bd5db985e3"
+  },
+  "caseId": "1",
+  "didHash": "0x70be23133b70ce7376a6d10018759ee582b6edec6e308d58a3ab14bc2c048574",
+  "mainAccount": "0xAc26159ac2f7Af1cA4b24C45b205c94C92816673",
+  "mainAccountMe": "me14snptxkz77h3ef9jf3zmypwffjfgzenn7tvy83",
+  "steps": [
+    {
+      "step": "eth_chainId＝400",
+      "ok": true,
+      "at": "2026-11-12T15:18:58.054Z",
+      "chainId": 400
+    },
+    {
+      "step": "deployer 轉 0.01 MEC 給本人主帳戶付 gas",
+      "ok": true,
+      "at": "2026-11-12T15:19:09.434Z",
+      "tx": "0x960b9f3d9c2c1fe5768c341220af321037a5feb1e61cd92dfff3538e99855319",
+      "from": "0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c",
+      "to": "0xAc26159ac2f7Af1cA4b24C45b205c94C92816673",
+      "value": "100000000000000",
+      "block": "5283340"
+    },
+    {
+      "step": "本人主帳戶送 proveMainAccount 自證（eth_call 模擬）",
+      "ok": true,
+      "at": "2026-11-12T15:19:10.063Z",
+      "fn": "proveMainAccount",
+      "simulated": true
+    },
+    {
+      "step": "本人主帳戶送 proveMainAccount 自證",
+      "ok": true,
+      "at": "2026-11-12T15:19:15.914Z",
+      "tx": "0x69017219a067bbd04222339e396a3485340876a405972f871425367290860152",
+      "from": "0xAc26159ac2f7Af1cA4b24C45b205c94C92816673",
+      "to": "0x2d718c1a62421a7efbcd5cdbe5954e083d4fce5e",
+      "fn": "proveMainAccount",
+      "block": "5283342",
+      "gasUsed": "121928",
+      "effectiveGasPrice": "7",
+      "feeWei": "853496",
+      "mainBalanceBeforeWei": "100000000000000"
+    },
+    {
+      "step": "註冊表：本人 ME ID 收股錢包＝主帳戶（來源 3 主帳戶自證）、identity 對上、isVerified",
+      "ok": true,
+      "at": "2026-11-12T15:19:16.341Z",
+      "walletOf": {
+        "wallet": "0xAc26159ac2f7Af1cA4b24C45b205c94C92816673",
+        "source": 3
+      },
+      "identityOfMain": "0x70be23133b70ce7376a6d10018759ee582b6edec6e308d58a3ab14bc2c048574",
+      "isVerified": true
+    },
+    {
+      "step": "本人主帳戶送 claimEscrow（R 案）（eth_call 模擬）",
+      "ok": true,
+      "at": "2026-11-12T15:19:16.549Z",
+      "fn": "claimEscrow",
+      "simulated": true
+    },
+    {
+      "step": "本人主帳戶送 claimEscrow（R 案）",
+      "ok": true,
+      "at": "2026-11-12T15:19:22.430Z",
+      "tx": "0xac5fb4543100aa8dae972449a5660b151a9f2c939aaaeba21bee980f01953d1f",
+      "from": "0xAc26159ac2f7Af1cA4b24C45b205c94C92816673",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "claimEscrow",
+      "block": "5283343",
+      "gasUsed": "143344",
+      "effectiveGasPrice": "7",
+      "feeWei": "1003408",
+      "mainBalanceBeforeWei": "99990000000000"
+    },
+    {
+      "step": "驗證：託管 2,500→0、主帳戶持股＋2,500、MEC 股利＋0.0075（扣 gas 前）",
+      "ok": false,
+      "at": "2026-11-12T15:19:22.854Z",
+      "escrowSharesBefore": "2500",
+      "escrowSharesAfter": "0",
+      "escrowDivBefore": "75000000000000",
+      "escrowDivAfter": "0",
+      "mainSharesBefore": "0",
+      "mainSharesAfter": "2500",
+      "claimNativeDeltaNetWei": "74990000000000",
+      "claimFeeWei": "1003408",
+      "claimNativeDeltaGrossWei": "74990001003408",
+      "moduleHeldForBefore": "5000",
+      "moduleHeldForAfter": "2500",
+      "moduleDividendHeldBefore": "1050000000000000",
+      "moduleDividendHeldAfter": "975000000000000"
+    },
+    {
+      "step": "ME Cosmos REST 主帳戶 pub_key 型別（送過 EVM 交易後）",
+      "ok": true,
+      "at": "2026-11-12T15:19:23.258Z",
+      "before": null,
+      "after": null,
+      "sequenceAfter": "2",
+      "meHeight": null
+    }
+  ],
+  "snapshots": {
+    "before": {
+      "block": "5283338",
+      "mainNativeWei": "0",
+      "mainTokenRShares": "0",
+      "escrowedShares": "2500",
+      "escrowedDividendWei": "75000000000000",
+      "registryMeDid": {
+        "kycLevel": 2,
+        "active": true,
+        "subAccount": "0x0000000000000000000000000000000000000000",
+        "meHeight": "5282044",
+        "mainAccount": "0xAc26159ac2f7Af1cA4b24C45b205c94C92816673",
+        "mainKeyType": 0,
+        "wallet": "0x0000000000000000000000000000000000000000",
+        "walletSource": 0
+      },
+      "walletOf": {
+        "wallet": "0x0000000000000000000000000000000000000000",
+        "source": 0
+      },
+      "identityOfMain": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "isVerifiedMain": false,
+      "moduleHeldForTokenR": "5000",
+      "moduleDividendHeldWei": "1050000000000000",
+      "mainNonce": 0
+    },
+    "afterFund": {
+      "block": "5283340",
+      "mainNativeWei": "100000000000000",
+      "mainTokenRShares": "0",
+      "escrowedShares": "2500",
+      "escrowedDividendWei": "75000000000000",
+      "registryMeDid": {
+        "kycLevel": 2,
+        "active": true,
+        "subAccount": "0x0000000000000000000000000000000000000000",
+        "meHeight": "5282044",
+        "mainAccount": "0xAc26159ac2f7Af1cA4b24C45b205c94C92816673",
+        "mainKeyType": 0,
+        "wallet": "0x0000000000000000000000000000000000000000",
+        "walletSource": 0
+      },
+      "walletOf": {
+        "wallet": "0x0000000000000000000000000000000000000000",
+        "source": 0
+      },
+      "identityOfMain": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "isVerifiedMain": false,
+      "moduleHeldForTokenR": "5000",
+      "moduleDividendHeldWei": "1050000000000000",
+      "mainNonce": 0
+    },
+    "afterProve": {
+      "block": "5283342",
+      "mainNativeWei": "99990000000000",
+      "mainTokenRShares": "0",
+      "escrowedShares": "2500",
+      "escrowedDividendWei": "75000000000000",
+      "registryMeDid": {
+        "kycLevel": 2,
+        "active": true,
+        "subAccount": "0x0000000000000000000000000000000000000000",
+        "meHeight": "5282044",
+        "mainAccount": "0xAc26159ac2f7Af1cA4b24C45b205c94C92816673",
+        "mainKeyType": 0,
+        "wallet": "0xAc26159ac2f7Af1cA4b24C45b205c94C92816673",
+        "walletSource": 3
+      },
+      "walletOf": {
+        "wallet": "0xAc26159ac2f7Af1cA4b24C45b205c94C92816673",
+        "source": 3
+      },
+      "identityOfMain": "0x70be23133b70ce7376a6d10018759ee582b6edec6e308d58a3ab14bc2c048574",
+      "isVerifiedMain": true,
+      "moduleHeldForTokenR": "5000",
+      "moduleDividendHeldWei": "1050000000000000",
+      "mainNonce": 1
+    },
+    "afterClaim": {
+      "block": "5283343",
+      "mainNativeWei": "174980000000000",
+      "mainTokenRShares": "2500",
+      "escrowedShares": "0",
+      "escrowedDividendWei": "0",
+      "registryMeDid": {
+        "kycLevel": 2,
+        "active": true,
+        "subAccount": "0x0000000000000000000000000000000000000000",
+        "meHeight": "5282044",
+        "mainAccount": "0xAc26159ac2f7Af1cA4b24C45b205c94C92816673",
+        "mainKeyType": 0,
+        "wallet": "0xAc26159ac2f7Af1cA4b24C45b205c94C92816673",
+        "walletSource": 3
+      },
+      "walletOf": {
+        "wallet": "0xAc26159ac2f7Af1cA4b24C45b205c94C92816673",
+        "source": 3
+      },
+      "identityOfMain": "0x70be23133b70ce7376a6d10018759ee582b6edec6e308d58a3ab14bc2c048574",
+      "isVerifiedMain": true,
+      "moduleHeldForTokenR": "2500",
+      "moduleDividendHeldWei": "975000000000000",
+      "mainNonce": 2
+    }
+  },
+  "authBefore": {
+    "url": "http://118.175.0.249:1317/cosmos/auth/v1beta1/accounts/me14snptxkz77h3ef9jf3zmypwffjfgzenn7tvy83",
+    "httpStatus": 200,
+    "meHeight": null,
+    "accountType": "/cosmos.auth.v1beta1.BaseAccount",
+    "pubKeyType": null,
+    "pubKey": null,
+    "sequence": "0"
+  },
+  "gasPriceWei": "7",
+  "prove": {
+    "hash": "0x69017219a067bbd04222339e396a3485340876a405972f871425367290860152",
+    "fee": "853496"
+  },
+  "claim": {
+    "hash": "0xac5fb4543100aa8dae972449a5660b151a9f2c939aaaeba21bee980f01953d1f",
+    "fee": "1003408"
+  },
+  "verify": {
+    "escrowSharesBefore": "2500",
+    "escrowSharesAfter": "0",
+    "escrowDivBefore": "75000000000000",
+    "escrowDivAfter": "0",
+    "mainSharesBefore": "0",
+    "mainSharesAfter": "2500",
+    "claimNativeDeltaNetWei": "74990000000000",
+    "claimFeeWei": "1003408",
+    "claimNativeDeltaGrossWei": "74990001003408",
+    "moduleHeldForBefore": "5000",
+    "moduleHeldForAfter": "2500",
+    "moduleDividendHeldBefore": "1050000000000000",
+    "moduleDividendHeldAfter": "975000000000000",
+    "ok": true,
+    "note": "實測：每筆交易餘額實扣 1e10 wei（0.000001 MEC），而 gasUsed×effectiveGasPrice（7 wei/gas）只約 1e6 wei。推論：ME EVM 原生餘額以 1e10 wei 為最小單位、手續費向上取整。驗證以餘額差算實扣手續費；原腳本以 gasUsed×price 算的檢查（ok_originalCheck）因此為 false。",
+    "proveFeeChargedWei": "10000000000",
+    "claimFeeChargedWei": "10000000000",
+    "claimNativeDeltaGrossByChargedFeeWei": "75000000000000",
+    "okByChargedFee": true,
+    "ok_originalCheck": false
+  },
+  "authAfter": {
+    "url": "http://118.175.0.249:1317/cosmos/auth/v1beta1/accounts/me14snptxkz77h3ef9jf3zmypwffjfgzenn7tvy83",
+    "httpStatus": 200,
+    "meHeight": null,
+    "accountType": "/cosmos.auth.v1beta1.BaseAccount",
+    "pubKeyType": null,
+    "pubKey": null,
+    "sequence": "2"
+  },
+  "finishedAt": "2026-11-12T15:19:23.259Z",
+  "authRecheck": {
+    "at": "2026-11-12T15:19:40Z",
+    "meHeight": "5283347",
+    "accountType": "/cosmos.auth.v1beta1.BaseAccount",
+    "pubKey": null,
+    "sequence": "2",
+    "account_number": "526"
+  }
+}
