@@ -6,7 +6,7 @@
 ## 實際架構
 ```
 瀏覽器 ──https──> Cloudflare Pages（succession-registrar）
-                  ├─ 靜態站 web/dist（三頁；資料是 public/demo-case-v4.json 第 4 輪實測快照）
+                  ├─ 靜態站 web/dist（三頁；資料是 public/demo-case-v5.json 第 5 輪實測快照＋public/standing.json 常駐案件；第 4 輪的 demo-case-v4.json 已被第 5 輪取代、留檔不用）
                   └─ Pages Functions /api/evm、/api/me/...（web/functions → web/server/proxy.js）
                         ├─ ① 直連測試網 http://118.175.0.249:8545／:1317（逾時 4 秒）
                         └─ ② ① 失敗 → 轉送 FALLBACK_PROXY（Vercel Functions，proxy-vercel/）──http──> 測試網
