@@ -1,12 +1,14 @@
 # 線上入口部署（Cloudflare Pages＋Vercel 讀鏈備援代理；2026-11-12 已上線）
 
+> **2026-11-12 晚注意**：repo 已改讀第 5b 輪資料（`web/public/demo-case-v5b.json`、`standing.json` 常駐案件案號 4、模組 `0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b`），但線上站**尚未重新部署**，仍是第 5 輪快照（案號 3）。本人確認後照下方「Pages 部署步驟」部署，部署後再走一次完整 UI 驗證。
+
 - 網址：https://succession-registrar.pages.dev （網址不含學號或個人代號）
 - 讀鏈備援代理：https://succession-registrar-proxy.vercel.app （只給 Pages Functions 轉送用，網頁不直接打）
 
 ## 實際架構
 ```
 瀏覽器 ──https──> Cloudflare Pages（succession-registrar）
-                  ├─ 靜態站 web/dist（三頁；資料是 public/demo-case-v5.json 第 5 輪實測快照＋public/standing.json 常駐案件；第 4 輪的 demo-case-v4.json 已被第 5 輪取代、留檔不用）
+                  ├─ 靜態站 web/dist（三頁；資料是 public/demo-case-v5b.json 第 5b 輪實測快照＋public/standing.json 常駐案件（由第 5b 輪轉出，案號 4）；第 5 輪的 demo-case-v5.json、standing-v5.json 與第 4 輪的 demo-case-v4.json 都已被取代、留檔不用）
                   └─ Pages Functions /api/evm、/api/me/...（web/functions → web/server/proxy.js）
                         ├─ ① 直連測試網 http://118.175.0.249:8545／:1317（逾時 4 秒）
                         └─ ② ① 失敗 → 轉送 FALLBACK_PROXY（Vercel Functions，proxy-vercel/）──http──> 測試網
