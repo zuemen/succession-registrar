@@ -44,7 +44,7 @@ export type DemoCase = {
     S: { holders: Record<string, { address: string; shares: string; nativeWei: string; nativeDeltaAtPartitionWei: string; escrowedShares: string }> };
     moduleShares: { R: string; S: string };
   };
-  timeline: { R: Step[]; S: Step[]; rule2b?: Step[] };
+  timeline: { R: Step[]; S: Step[]; rule2b?: Step[]; X?: Step[] };
 };
 
 export type CaseKey = "R" | "S";
@@ -287,4 +287,5 @@ export const balKey = (t: string, h: string) => `${t}:${h}`.toLowerCase();
 export const rPaid = (d: DemoCase) => R_HEIRS.filter((x) => d.summary.R.holders[x]?.escrowedShares === "0");
 /** 實測紀錄裡被合約擋下的錯誤有幾種 */
 export const revertKinds = (d: DemoCase) =>
-  new Set([...d.timeline.R, ...d.timeline.S, ...(d.timeline.rule2b ?? [])].filter((s) => s.simulated).map((s) => s.reverted)).size;
+  // 所有時間軸都算（第 5b 輪起含撤件小案 X，CancelNotRequested 只出現在 X）
+  new Set(Object.values(d.timeline).flatMap((tl) => tl ?? []).filter((s) => s.simulated).map((s) => s.reverted)).size;
