@@ -1,6 +1,6 @@
 // 圍爐 Hearthround 第 5 輪常駐案件（standing-v5、make-playground、finish-playground）共用：連線、金鑰、紀錄檔、送交易與模擬。
 // 只連 ME 測試網 EVM（chain id 400）或本機 anvil 演練；只用 heirscan/.secrets 的拋棄式測試鑰；只印位址與 tx，不印私鑰。
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createPublicClient, createWalletClient, http, defineChain, BaseError, ContractFunctionRevertedError } from "viem";
@@ -18,7 +18,15 @@ export const J = (x) => JSON.stringify(x, (_, v) => (typeof v === "bigint" ? v.t
 export const STANDING_FILE = "out-testnet-evm-v5-standing.json";
 const RECEIPT_TIMEOUT = 120_000;
 
-export const art = (name) => JSON.parse(readFileSync(resolve(ART, `${name}.sol/${name}.json`), "utf8"));
+/** 建置產物：預設 out/<名>.sol/<名>.json；同檔多合約（例如 DemoAssets.sol 裡的 DemoERC20）就在 out/ 底下找 <名>.json */
+export const art = (name) => {
+  let f = resolve(ART, `${name}.sol/${name}.json`);
+  if (!existsSync(f)) {
+    const dir = readdirSync(ART).find((d) => existsSync(resolve(ART, d, `${name}.json`)));
+    if (dir) f = resolve(ART, dir, `${name}.json`);
+  }
+  return JSON.parse(readFileSync(f, "utf8"));
+};
 export const ABI = Object.fromEntries(["CredentialAnchor", "IdentityRegistry", "Compliance", "SecurityToken", "SuccessionModule"].map((n) => [n, art(n).abi]));
 
 /**

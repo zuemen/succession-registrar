@@ -7,7 +7,7 @@ import { makeMockIssuer, issue, present, memoryStatusList, verifyPresentation } 
 import { toEvmAnchor, didRef } from "../../../engine/src/succession.ts";
 import { SHARES, DIVIDEND, CONSENT_TYPES, consentDigestArgs, consentDomain } from "./shared.mjs";
 
-async function makeVcs(ctx, tag, D, HEIRS) {
+export async function makeVcs(ctx, tag, D, HEIRS) {
   const { out, save } = ctx;
   out.vc ??= {};
   if (out.vc[tag]) return out.vc[tag];
