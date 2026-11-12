@@ -28,7 +28,11 @@ def docx_to_md(src: Path) -> str:
             if not text:
                 continue
             style = (para.style.name or "").lower()
-            if style.startswith("heading") or style.startswith("標題"):
+            if style.startswith("list"):
+                lines.append("- " + text)
+            elif style == "title":
+                lines.append("# " + text)
+            elif style.startswith("heading") or style.startswith("標題"):
                 level = "".join(ch for ch in style if ch.isdigit()) or "2"
                 lines.append("#" * min(int(level) + 1, 6) + " " + text)
             else:
@@ -62,7 +66,11 @@ def main() -> None:
     manual_dir.mkdir(parents=True, exist_ok=True)
     for src in sorted((COMP / "04_說明書").glob("*.docx")):
         shutil.copy2(src, manual_dir / src.name)
-        (manual_dir / (src.stem + ".md")).write_text(docx_to_md(src), encoding="utf-8")
+        hand_md = src.with_suffix(".md")
+        if hand_md.exists():  # 比賽資料夾有手寫的同名 md（例：法律輔佐需求單）就直接用
+            shutil.copy2(hand_md, manual_dir / hand_md.name)
+        else:
+            (manual_dir / (src.stem + ".md")).write_text(docx_to_md(src), encoding="utf-8")
         copied.append(f"04_說明書/{src.name}（＋.md）")
     plan = COMP / "00_發想" / "剩餘計畫_至交件.md"
     if plan.exists():
