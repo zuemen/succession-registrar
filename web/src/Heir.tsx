@@ -84,7 +84,7 @@ export function Heir({ d, live }: { d: DemoCase; live: Live | null }) {
               {nom?.tx && <p className="hint">我的推派交易 <code title={nom.tx}>{short(nom.tx, 10)}</code></p>}
             </>
           ) : (
-            <p className="muted">本案沒有推派代表（同上，沒有私鑰）。</p>
+            <p className="muted">本案沒有推派代表（同上，這一案不用任何繼承人的錢包簽名）。</p>
           )}
         </div>
 

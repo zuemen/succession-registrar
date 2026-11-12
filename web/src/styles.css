@@ -190,4 +190,11 @@ ul.plain { padding-left: 18px; margin: 6px 0; }
   .rail button { border-color: var(--line); }
   .stats b { font-size: 18px; }
   header.top { position: static; }
+  /* ME ID 表在手機改成一列一張卡，避免四欄擠成細條 */
+  table.did thead { display: none; }
+  table.did tr { display: block; border-bottom: 1px solid var(--line); padding: 8px 0; }
+  table.did td { display: block; border: none; padding: 2px 0; }
+  table.did td:last-child small { display: inline; margin-right: 8px; }
+  table.did td:last-child br { display: none; }
+  .oneline .sep { display: none; }
 }
