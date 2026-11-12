@@ -1,0 +1,1617 @@
+{
+  "round": "W-C",
+  "kind": "estate",
+  "local": false,
+  "chainId": 400,
+  "rpc": "http://118.175.0.249:8545",
+  "steps": [
+    {
+      "step": "deploy vault",
+      "ok": true,
+      "at": "2026-11-12T15:37:35.229Z",
+      "tx": "0x034f83892b28ab13f45b165590fe0ceba361bdf75e5552b2f7017fa0a773ee79",
+      "from": "0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c",
+      "contract": "EstateVault",
+      "address": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "gasUsed": "5274585",
+      "block": "5283565"
+    },
+    {
+      "step": "deploy dusd",
+      "ok": true,
+      "at": "2026-11-12T15:37:40.889Z",
+      "tx": "0x4539676582c30a69a106d94a7d908ada1d58a77f3066fe2aa86d6a4a6fd65737",
+      "from": "0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c",
+      "contract": "DemoERC20",
+      "address": "0x887e364d795ff896ff3cb50f2631b62ef69ccba3",
+      "gasUsed": "538097",
+      "block": "5283566"
+    },
+    {
+      "step": "deploy dart",
+      "ok": true,
+      "at": "2026-11-12T15:37:46.554Z",
+      "tx": "0x9b15f2df1760288acf6d7bd92f342685fa9a185564d2a98072c53560027f9e9a",
+      "from": "0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c",
+      "contract": "DemoERC721",
+      "address": "0x8cf78f6c8cb04852901a080fdbe1f8cda0645400",
+      "gasUsed": "634121",
+      "block": "5283567"
+    },
+    {
+      "step": "fund deceasedE 2026-11-12T15:37:53.667Z",
+      "ok": true,
+      "at": "2026-11-12T15:37:53.667Z",
+      "tx": "0x11a54eed45e4d3b52a687e832dc0220f02d01e5689f4cc191522860cf9dba7bf",
+      "from": "0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c",
+      "to": "0x70b49dc0C07F4f32f3628Ad8878d6D1E2819F910",
+      "value": "260010000000000",
+      "block": "5283569"
+    },
+    {
+      "step": "fund deceasedF 2026-11-12T15:37:59.533Z",
+      "ok": true,
+      "at": "2026-11-12T15:37:59.533Z",
+      "tx": "0xcaf5fc5357cdb9d60b577b32645dd59e22ec4d266d8778de486a2630b030fe12",
+      "from": "0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c",
+      "to": "0x88d4094C6e1142a4beEEb701DC92c3Fabd0B3dC1",
+      "value": "160010000000000",
+      "block": "5283570"
+    },
+    {
+      "step": "fund issuerE 2026-11-12T15:38:05.386Z",
+      "ok": true,
+      "at": "2026-11-12T15:38:05.386Z",
+      "tx": "0x6caea8a5292a9aa8c39e53fccce8d3cf3296e7a592b6300992a75be2689261a7",
+      "from": "0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c",
+      "to": "0x977EE13eE91e9A7b23b558bd7CB162BFFcFbeFA0",
+      "value": "30010000000000",
+      "block": "5283571"
+    },
+    {
+      "step": "fund opE 2026-11-12T15:38:11.244Z",
+      "ok": true,
+      "at": "2026-11-12T15:38:11.244Z",
+      "tx": "0xa9e18eda25fad6ba28aabf94b179e66dca2c60a09b9bc9c64f1e45387194ff36",
+      "from": "0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c",
+      "to": "0xE3B85713e6842185e5721eE825F6B75CC7412B12",
+      "value": "30010000000000",
+      "block": "5283572"
+    },
+    {
+      "step": "fund apE 2026-11-12T15:38:21.527Z",
+      "ok": true,
+      "at": "2026-11-12T15:38:21.527Z",
+      "tx": "0xe6ae79ef92df4fd9061e09169b247c9e78e4ababe6e68df5fb4cad0d9c74a543",
+      "from": "0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c",
+      "to": "0x6fc27E06dF7498A3714871760a1949931c415135",
+      "value": "30010000000000",
+      "block": "5283574"
+    },
+    {
+      "step": "fund issuerF 2026-11-12T15:38:31.802Z",
+      "ok": true,
+      "at": "2026-11-12T15:38:31.802Z",
+      "tx": "0x98a260dec745859115f17b5f2477537d6deb785b8301888636a6f327ab077d02",
+      "from": "0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c",
+      "to": "0x79598C2bB2FC41b11D383D395940A974036faeB3",
+      "value": "30010000000000",
+      "block": "5283576"
+    },
+    {
+      "step": "fund opF 2026-11-12T15:38:37.680Z",
+      "ok": true,
+      "at": "2026-11-12T15:38:37.680Z",
+      "tx": "0x2222205768b9786c43cc11cee8ce7e9ce2d4032e65c53ef2c6a94b0d1ae1c156",
+      "from": "0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c",
+      "to": "0xB6919B26C84e9A1370B0B028e55C8aBe7b3d585F",
+      "value": "30010000000000",
+      "block": "5283578"
+    },
+    {
+      "step": "fund apF 2026-11-12T15:38:43.528Z",
+      "ok": true,
+      "at": "2026-11-12T15:38:43.528Z",
+      "tx": "0xff6362789783b9e3fdea84af2ba0e0ba43ac69bfc9552075fa9763697465780b",
+      "from": "0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c",
+      "to": "0xeE3b315D6A159d3d5b85e38002c00045dda0c65F",
+      "value": "30010000000000",
+      "block": "5283579"
+    },
+    {
+      "step": "fund heirE3 2026-11-12T15:38:49.421Z",
+      "ok": true,
+      "at": "2026-11-12T15:38:49.421Z",
+      "tx": "0xcef6d8e9acabc6815f5db2136f145656f7321e19b9caafb931ceecaddb49d403",
+      "from": "0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c",
+      "to": "0x6bc85B117C3579A4f53bc03F9f61674c15238fc7",
+      "value": "30010000000000",
+      "block": "5283580"
+    },
+    {
+      "step": "E 示範註冊表登記 被繼承人（模擬身分）",
+      "ok": true,
+      "at": "2026-11-12T15:38:51.891Z",
+      "tx": "0xfba8f8b77c094e9c772312222a73743d034367c1b90371848a5171dc620ffc36",
+      "from": "0xa3551066f1cEfe4Eb888f6289F2E63a4e396aDfe",
+      "to": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+      "fn": "registerIdentity",
+      "gasUsed": "71106",
+      "block": "5283581"
+    },
+    {
+      "step": "E 示範 KYC 被繼承人=2（模擬）",
+      "ok": true,
+      "at": "2026-11-12T15:38:57.540Z",
+      "tx": "0x3c6d8ed5c2cf6723f265bc4dd8d641783bc55373ccf3ec55bde1d1c298427f8b",
+      "from": "0x197efD144Bb2c24198fb66D4fa10b264A9476f59",
+      "to": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+      "fn": "setClaim",
+      "gasUsed": "51138",
+      "block": "5283582"
+    },
+    {
+      "step": "E 示範註冊表登記 繼承人 1（模擬身分）",
+      "ok": true,
+      "at": "2026-11-12T15:39:03.192Z",
+      "tx": "0xf2416714df10d072c7690147bdc72c61d19a3cccaa4dbc742fbf2b8e992a1799",
+      "from": "0xa3551066f1cEfe4Eb888f6289F2E63a4e396aDfe",
+      "to": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+      "fn": "registerIdentity",
+      "gasUsed": "71106",
+      "block": "5283583"
+    },
+    {
+      "step": "E 示範 KYC 繼承人 1=2（模擬）",
+      "ok": true,
+      "at": "2026-11-12T15:39:08.851Z",
+      "tx": "0x05c8ddfdc32601f63d06f115d19951f976cb1f9236f4d388721b048ae4198573",
+      "from": "0x197efD144Bb2c24198fb66D4fa10b264A9476f59",
+      "to": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+      "fn": "setClaim",
+      "gasUsed": "51138",
+      "block": "5283584"
+    },
+    {
+      "step": "E 示範註冊表登記 繼承人 2（模擬身分）",
+      "ok": true,
+      "at": "2026-11-12T15:39:14.521Z",
+      "tx": "0x4bd1636e2fe68c3f664a66c38dcccb0a1297e87c13973c815adcddd3a09ea4d0",
+      "from": "0xa3551066f1cEfe4Eb888f6289F2E63a4e396aDfe",
+      "to": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+      "fn": "registerIdentity",
+      "gasUsed": "71094",
+      "block": "5283585"
+    },
+    {
+      "step": "E 示範 KYC 繼承人 2=2（模擬）",
+      "ok": true,
+      "at": "2026-11-12T15:39:20.174Z",
+      "tx": "0x1fbee0e6511754762aae7be56101aea8eaa7e726b07688de587ea2b03c3ec00c",
+      "from": "0x197efD144Bb2c24198fb66D4fa10b264A9476f59",
+      "to": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+      "fn": "setClaim",
+      "gasUsed": "51126",
+      "block": "5283586"
+    },
+    {
+      "step": "E 示範註冊表登記 繼承人 3（模擬身分）",
+      "ok": true,
+      "at": "2026-11-12T15:39:30.239Z",
+      "tx": "0x6475e0e5a150ca7bb856ae98f43d1b46f3685bc81a820ef23446b57b7b27dceb",
+      "from": "0xa3551066f1cEfe4Eb888f6289F2E63a4e396aDfe",
+      "to": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+      "fn": "registerIdentity",
+      "gasUsed": "71106",
+      "block": "5283588"
+    },
+    {
+      "step": "E 示範 KYC 繼承人 3=1（模擬）",
+      "ok": true,
+      "at": "2026-11-12T15:39:40.309Z",
+      "tx": "0x0ffc1e4829b3e36cd44285699acb4dabd7b13b3055989098fe51f17c3c9a6502",
+      "from": "0x197efD144Bb2c24198fb66D4fa10b264A9476f59",
+      "to": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+      "fn": "setClaim",
+      "gasUsed": "51138",
+      "block": "5283590"
+    },
+    {
+      "step": "deploy compE",
+      "ok": true,
+      "at": "2026-11-12T15:39:50.379Z",
+      "tx": "0xe1c0c8d63ea925be20cfe35daf67c88b62d81fcec5809f135c6643ef3e6d6ecd",
+      "from": "0x977EE13eE91e9A7b23b558bd7CB162BFFcFbeFA0",
+      "contract": "Compliance",
+      "address": "0x763bfd1476d814c8da280bf26f2fa8439c7ac9ea",
+      "gasUsed": "350294",
+      "block": "5283592"
+    },
+    {
+      "step": "deploy tokenE",
+      "ok": true,
+      "at": "2026-11-12T15:39:56.061Z",
+      "tx": "0x939a284143e32dc4074804334e66d9b6028d5539e7092a4db26208eccd885522",
+      "from": "0x977EE13eE91e9A7b23b558bd7CB162BFFcFbeFA0",
+      "contract": "SecurityToken",
+      "address": "0x96e9eaa042fb4d78e2cf3fbc460638f978966c99",
+      "gasUsed": "1333051",
+      "block": "5283594"
+    },
+    {
+      "step": "E bindToken",
+      "ok": true,
+      "at": "2026-11-12T15:40:01.709Z",
+      "tx": "0x7f87fecfcc9851357034edf762229b6fa8938aed4b096e613729b308ad876359",
+      "from": "0x977EE13eE91e9A7b23b558bd7CB162BFFcFbeFA0",
+      "to": "0x763bfd1476d814c8da280bf26f2fa8439c7ac9ea",
+      "fn": "bindToken",
+      "gasUsed": "47321",
+      "block": "5283595"
+    },
+    {
+      "step": "E 發行公司 addAgent self（發股用）",
+      "ok": true,
+      "at": "2026-11-12T15:40:07.361Z",
+      "tx": "0x09cd3c39c18291e6ee44dbe26c7b0682d8de563d64ea640d49da073330d6f236",
+      "from": "0x977EE13eE91e9A7b23b558bd7CB162BFFcFbeFA0",
+      "to": "0x96e9eaa042fb4d78e2cf3fbc460638f978966c99",
+      "fn": "addAgent",
+      "gasUsed": "47294",
+      "block": "5283596"
+    },
+    {
+      "step": "E setSuccessionModule",
+      "ok": true,
+      "at": "2026-11-12T15:40:13.017Z",
+      "tx": "0xa6adb9b954592f1272958b1855d973d2d5473ca67d9a55f0b55dd6379abc149a",
+      "from": "0x977EE13eE91e9A7b23b558bd7CB162BFFcFbeFA0",
+      "to": "0x96e9eaa042fb4d78e2cf3fbc460638f978966c99",
+      "fn": "setSuccessionModule",
+      "gasUsed": "70819",
+      "block": "5283597"
+    },
+    {
+      "step": "E 發 9,000 股給被繼承人",
+      "ok": true,
+      "at": "2026-11-12T15:40:18.674Z",
+      "tx": "0xa6d08d7394c10f824b5d6bd8144d4f92a8a89bf1d2d5850dd8318a998bb212c9",
+      "from": "0x977EE13eE91e9A7b23b558bd7CB162BFFcFbeFA0",
+      "to": "0x96e9eaa042fb4d78e2cf3fbc460638f978966c99",
+      "fn": "mint",
+      "gasUsed": "89507",
+      "block": "5283598"
+    },
+    {
+      "step": "E 發行公司 removeAgent self",
+      "ok": true,
+      "at": "2026-11-12T15:40:24.315Z",
+      "tx": "0x884d774f693fe14e7feb62d495b7be9830e0c7bde357eccd276dec5e439188dc",
+      "from": "0x977EE13eE91e9A7b23b558bd7CB162BFFcFbeFA0",
+      "to": "0x96e9eaa042fb4d78e2cf3fbc460638f978966c99",
+      "fn": "removeAgent",
+      "gasUsed": "32368",
+      "block": "5283599"
+    },
+    {
+      "step": "E 委任股務代理（經辦、覆核）",
+      "ok": true,
+      "at": "2026-11-12T15:40:34.390Z",
+      "tx": "0x8e9be0a94512733c612cecef42c916701b817e5eeeb451b0618b8091e88f7ee2",
+      "from": "0x977EE13eE91e9A7b23b558bd7CB162BFFcFbeFA0",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "appointRegistrar",
+      "gasUsed": "74510",
+      "block": "5283601"
+    },
+    {
+      "step": "E 鑄 dUSD 給被繼承人（示範）",
+      "ok": true,
+      "at": "2026-11-12T15:40:44.476Z",
+      "tx": "0x1b305b4351f6429626a652c05dcf3efe487e1667704f3527f6f9ed65d085c73d",
+      "from": "0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c",
+      "to": "0x887e364d795ff896ff3cb50f2631b62ef69ccba3",
+      "fn": "mint",
+      "gasUsed": "68372",
+      "block": "5283603"
+    },
+    {
+      "step": "E 鑄 NFT #1 給被繼承人（示範）",
+      "ok": true,
+      "at": "2026-11-12T15:40:54.564Z",
+      "tx": "0x20586e47844a08b39654b5b2266f86222dd6b6158012c5355b006585ddf773ad",
+      "from": "0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c",
+      "to": "0x8cf78f6c8cb04852901a080fdbe1f8cda0645400",
+      "fn": "mint",
+      "gasUsed": "68581",
+      "block": "5283605"
+    },
+    {
+      "step": "E 鑄 NFT #2 給被繼承人（示範）",
+      "ok": true,
+      "at": "2026-11-12T15:41:00.234Z",
+      "tx": "0xe2f9a8b29927721bd5b8db1f28ef40d6b5960c8552e4f5b160280eee8f3ea205",
+      "from": "0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c",
+      "to": "0x8cf78f6c8cb04852901a080fdbe1f8cda0645400",
+      "fn": "mint",
+      "gasUsed": "51481",
+      "block": "5283607"
+    },
+    {
+      "step": "E 生前 setupPlan（本人錢包；繼承人 ME ID 雜湊提示）",
+      "ok": true,
+      "at": "2026-11-12T15:41:05.901Z",
+      "tx": "0x779c76f2bcf2b18e6111acf3f26002a5de02010f326ca7cc69ba45195673dfa4",
+      "from": "0x70b49dc0C07F4f32f3628Ad8878d6D1E2819F910",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "setupPlan",
+      "gasUsed": "269340",
+      "block": "5283608"
+    },
+    {
+      "step": "E 存入 MEC 200000000000000 wei",
+      "ok": true,
+      "at": "2026-11-12T15:41:11.786Z",
+      "tx": "0x3f71e6b1f5e74f584c5ac1f6eaa57a70f10508a95cea694033700f5d0f99edfe",
+      "from": "0x70b49dc0C07F4f32f3628Ad8878d6D1E2819F910",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "depositMEC",
+      "gasUsed": "88274",
+      "block": "5283609",
+      "value": "200000000000000"
+    },
+    {
+      "step": "E approve dUSD 給金庫",
+      "ok": true,
+      "at": "2026-11-12T15:41:17.450Z",
+      "tx": "0x5b12c526bcff6a94f4552e7696513ac4e284dfbda596d9eed677e84e5680a347",
+      "from": "0x70b49dc0C07F4f32f3628Ad8878d6D1E2819F910",
+      "to": "0x887e364d795ff896ff3cb50f2631b62ef69ccba3",
+      "fn": "approve",
+      "gasUsed": "46201",
+      "block": "5283610"
+    },
+    {
+      "step": "E 存入 dUSD",
+      "ok": true,
+      "at": "2026-11-12T15:41:23.132Z",
+      "tx": "0xd6657a0d3c88eae1c06e817e070a4e1bdb7c53a6849b4f1bedb0512f0ab6d887",
+      "from": "0x70b49dc0C07F4f32f3628Ad8878d6D1E2819F910",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "depositERC20",
+      "gasUsed": "175170",
+      "block": "5283611"
+    },
+    {
+      "step": "E approve NFT #1",
+      "ok": true,
+      "at": "2026-11-12T15:41:33.205Z",
+      "tx": "0x1a60a67476538211c36430ec5c83c15d7c0c2a3e2ce9eee72723f4aec3212277",
+      "from": "0x70b49dc0C07F4f32f3628Ad8878d6D1E2819F910",
+      "to": "0x8cf78f6c8cb04852901a080fdbe1f8cda0645400",
+      "fn": "approve",
+      "gasUsed": "48356",
+      "block": "5283613"
+    },
+    {
+      "step": "E 存入 NFT #1",
+      "ok": true,
+      "at": "2026-11-12T15:41:43.295Z",
+      "tx": "0x4de2816ffd120d9a653707191ccb2b2988ba27c0bd0efc0aad6df831280677f7",
+      "from": "0x70b49dc0C07F4f32f3628Ad8878d6D1E2819F910",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "depositNFT",
+      "gasUsed": "155687",
+      "block": "5283615"
+    },
+    {
+      "step": "E approve NFT #2",
+      "ok": true,
+      "at": "2026-11-12T15:41:53.347Z",
+      "tx": "0xb874fc6cd4c1d03468852ff003422fe6faeb253f633271e74bdd8d3f3a138537",
+      "from": "0x70b49dc0C07F4f32f3628Ad8878d6D1E2819F910",
+      "to": "0x8cf78f6c8cb04852901a080fdbe1f8cda0645400",
+      "fn": "approve",
+      "gasUsed": "48356",
+      "block": "5283617"
+    },
+    {
+      "step": "E 存入 NFT #2",
+      "ok": true,
+      "at": "2026-11-12T15:42:03.411Z",
+      "tx": "0xdabab39f4397aa1bcdf5f88b29b1b873268f2fd0b4b623837cf69aef1d4722a4",
+      "from": "0x70b49dc0C07F4f32f3628Ad8878d6D1E2819F910",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "depositNFT",
+      "gasUsed": "121487",
+      "block": "5283619"
+    },
+    {
+      "step": "E 錨定 Death（模擬）",
+      "ok": true,
+      "at": "2026-11-12T15:42:10.529Z",
+      "tx": "0x88f5c718d5bf3d248a6525c1ce38591de7ebb1688f8ec7fa7ef4f9865d4e9eed",
+      "from": "0xDE2D45c825e0353F105aDB86b9E1d4Ab6c1106B3",
+      "to": "0x638187cb0a4e43447f646ab693425af7366be9d7",
+      "fn": "anchor",
+      "gasUsed": "97393",
+      "block": "5283621"
+    },
+    {
+      "step": "E 錨定 Heirship（模擬）",
+      "ok": true,
+      "at": "2026-11-12T15:42:16.180Z",
+      "tx": "0x7f50ab66a8c4cf743623ff35621ecbf27cc21be3a2e456b5054615ff2d6ea662",
+      "from": "0xDE2D45c825e0353F105aDB86b9E1d4Ab6c1106B3",
+      "to": "0x638187cb0a4e43447f646ab693425af7366be9d7",
+      "fn": "anchor",
+      "gasUsed": "117677",
+      "block": "5283622"
+    },
+    {
+      "step": "E 錨定 TaxClearance（模擬）",
+      "ok": true,
+      "at": "2026-11-12T15:42:21.828Z",
+      "tx": "0x9af90d8262c4b8827b0f91f2cac5df63f6408ec04d973486c9a041400acaa5ae",
+      "from": "0x931aE2950Ae32E60F95bb0D17F809187862e939B",
+      "to": "0x638187cb0a4e43447f646ab693425af7366be9d7",
+      "fn": "anchor",
+      "gasUsed": "117665",
+      "block": "5283623"
+    },
+    {
+      "step": "E lockOnDeath（死亡錨點有效 → 金庫鎖定）",
+      "ok": true,
+      "at": "2026-11-12T15:42:27.485Z",
+      "tx": "0xcdee3122c09b6c7d92bc6d37975367a89384afdc1af2562c45f679f5d1792bd6",
+      "from": "0xE3B85713e6842185e5721eE825F6B75CC7412B12",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "lockOnDeath",
+      "gasUsed": "65370",
+      "block": "5283624"
+    },
+    {
+      "step": "E 模擬：被繼承人私鑰持有人撤回 MEC → 擋",
+      "ok": true,
+      "at": "2026-11-12T15:42:27.697Z",
+      "simulated": true,
+      "by": "0x70b49dc0C07F4f32f3628Ad8878d6D1E2819F910",
+      "fn": "withdraw",
+      "reverted": "IsLocked",
+      "expected": "IsLocked"
+    },
+    {
+      "step": "E 受理（凍結被繼承人）",
+      "ok": true,
+      "at": "2026-11-12T15:42:37.786Z",
+      "tx": "0x95e5a8d4e6b8fec227cbbc04f41903e65a3d09dc8953d735dd4da60a026eae4a",
+      "from": "0xE3B85713e6842185e5721eE825F6B75CC7412B12",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "openCase",
+      "gasUsed": "269097",
+      "block": "5283626"
+    },
+    {
+      "step": "E 金庫綁定同一個案號",
+      "ok": true,
+      "at": "2026-11-12T15:42:43.653Z",
+      "tx": "0x80cfea534115d88073ff49dce592078675e1ec7983576be4e4b88e23bffc5542",
+      "from": "0xE3B85713e6842185e5721eE825F6B75CC7412B12",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "bindCase",
+      "gasUsed": "105583",
+      "block": "5283628"
+    },
+    {
+      "step": "E 送件（繼承人 3 位）",
+      "ok": true,
+      "at": "2026-11-12T15:42:49.313Z",
+      "tx": "0xc0c8e8f81f1d67c95f2f4d62f27dc98dc5655cb4222e26dfd5be410a3702beea",
+      "from": "0xE3B85713e6842185e5721eE825F6B75CC7412B12",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "submitPlan",
+      "gasUsed": "260194",
+      "block": "5283629"
+    },
+    {
+      "step": "E 補完稅證明",
+      "ok": true,
+      "at": "2026-11-12T15:42:54.978Z",
+      "tx": "0xe0b1f669d7bc39ec1ac87b808d1ed8e558c8b29c3479117223e1618288d8ba20",
+      "from": "0xE3B85713e6842185e5721eE825F6B75CC7412B12",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "attachTaxClearance",
+      "gasUsed": "74010",
+      "block": "5283630"
+    },
+    {
+      "step": "E 覆核登記公同共有（9,000 股進共有帳）",
+      "ok": true,
+      "at": "2026-11-12T15:43:00.677Z",
+      "tx": "0x2f0e53ea2123311be2fd77dc463be7baaa9677855e8773cc27f052c50b8d6bcf",
+      "from": "0x6fc27E06dF7498A3714871760a1949931c415135",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "holdInCommon",
+      "gasUsed": "187236",
+      "block": "5283631"
+    },
+    {
+      "step": "E 提出分割案（份數 [2,1,1]）",
+      "ok": true,
+      "at": "2026-11-12T15:43:06.335Z",
+      "tx": "0x455b97fcd5b00471623b8b761f2bd49502807a58b8ccdf981e5b4f808153ff07",
+      "from": "0xE3B85713e6842185e5721eE825F6B75CC7412B12",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "proposePartition",
+      "gasUsed": "147854",
+      "block": "5283632"
+    },
+    {
+      "step": "E NFT 歸屬表 [1,2]（繼承人序號）",
+      "ok": true,
+      "at": "2026-11-12T15:43:16.218Z",
+      "tx": "0x44ab011c04f74aba7b84e2197ea498cb8b54af4a15c2b30c7ab22a12d6d08481",
+      "from": "0xE3B85713e6842185e5721eE825F6B75CC7412B12",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "setNftAllocation",
+      "gasUsed": "230897",
+      "block": "5283634"
+    },
+    {
+      "step": "E 繼承人 1 簽模組分割同意（EIP-712 PartitionConsent）",
+      "ok": true,
+      "at": "2026-11-12T15:43:26.945Z",
+      "tx": "0xc32d46e8bb0607272390f15db7eb96ff0a1375323faf8fd503eaf90aaa7d61ca",
+      "from": "0xE3B85713e6842185e5721eE825F6B75CC7412B12",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "submitConsent",
+      "gasUsed": "89982",
+      "block": "5283636"
+    },
+    {
+      "step": "E 繼承人 1 簽金庫 NFT 歸屬同意（EIP-712 EstateConsent）",
+      "ok": true,
+      "at": "2026-11-12T15:43:32.853Z",
+      "tx": "0x272fc8d64616173f2022d5d0ade22c623ba5e630ed4ec3a587df44f70b013201",
+      "from": "0xE3B85713e6842185e5721eE825F6B75CC7412B12",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "submitEstateConsent",
+      "gasUsed": "172842",
+      "block": "5283638"
+    },
+    {
+      "step": "E 繼承人 2 簽模組分割同意（EIP-712 PartitionConsent）",
+      "ok": true,
+      "at": "2026-11-12T15:43:38.972Z",
+      "tx": "0x995f5bd22ae63a0bab7e74f91be7c259819fc6e8b7eab08afdd8028bef2afc1e",
+      "from": "0xE3B85713e6842185e5721eE825F6B75CC7412B12",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "submitConsent",
+      "gasUsed": "89982",
+      "block": "5283639"
+    },
+    {
+      "step": "E 繼承人 2 簽金庫 NFT 歸屬同意（EIP-712 EstateConsent）",
+      "ok": true,
+      "at": "2026-11-12T15:43:44.893Z",
+      "tx": "0x65253d998973cd6344064a11960b2360aec174c210904088404d1049b68f15e5",
+      "from": "0xE3B85713e6842185e5721eE825F6B75CC7412B12",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "submitEstateConsent",
+      "gasUsed": "155766",
+      "block": "5283640"
+    },
+    {
+      "step": "E 2/3 模擬：覆核分割 → 擋",
+      "ok": true,
+      "at": "2026-11-12T15:43:46.542Z",
+      "simulated": true,
+      "by": "0x6fc27E06dF7498A3714871760a1949931c415135",
+      "fn": "executePartition",
+      "reverted": "ConsentsIncomplete",
+      "args": [
+        "2",
+        "3"
+      ],
+      "expected": "ConsentsIncomplete"
+    },
+    {
+      "step": "E 2/3 模擬：任何人撥付金庫 → 擋",
+      "ok": true,
+      "at": "2026-11-12T15:43:46.757Z",
+      "simulated": true,
+      "by": "0xE3B85713e6842185e5721eE825F6B75CC7412B12",
+      "fn": "distribute",
+      "reverted": "WrongCaseStatus",
+      "expected": "WrongCaseStatus"
+    },
+    {
+      "step": "E 2/3 模擬：deployer 提領金庫 MEC → 擋",
+      "ok": true,
+      "at": "2026-11-12T15:43:46.962Z",
+      "simulated": true,
+      "by": "0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c",
+      "fn": "withdraw",
+      "reverted": "NotOwner",
+      "expected": "NotOwner"
+    },
+    {
+      "step": "E 2/3 模擬：opE 提領金庫 MEC → 擋",
+      "ok": true,
+      "at": "2026-11-12T15:43:47.210Z",
+      "simulated": true,
+      "by": "0xE3B85713e6842185e5721eE825F6B75CC7412B12",
+      "fn": "withdraw",
+      "reverted": "NotOwner",
+      "expected": "NotOwner"
+    },
+    {
+      "step": "E 2/3 模擬：apE 提領金庫 MEC → 擋",
+      "ok": true,
+      "at": "2026-11-12T15:43:47.415Z",
+      "simulated": true,
+      "by": "0x6fc27E06dF7498A3714871760a1949931c415135",
+      "fn": "withdraw",
+      "reverted": "NotOwner",
+      "expected": "NotOwner"
+    },
+    {
+      "step": "E 2/3 模擬：issuerE 提領金庫 MEC → 擋",
+      "ok": true,
+      "at": "2026-11-12T15:43:47.636Z",
+      "simulated": true,
+      "by": "0x977EE13eE91e9A7b23b558bd7CB162BFFcFbeFA0",
+      "fn": "withdraw",
+      "reverted": "NotOwner",
+      "expected": "NotOwner"
+    },
+    {
+      "step": "E 2/3 模擬：退回 → 擋（案件沒撤）",
+      "ok": true,
+      "at": "2026-11-12T15:43:47.843Z",
+      "simulated": true,
+      "by": "0xE3B85713e6842185e5721eE825F6B75CC7412B12",
+      "fn": "refund",
+      "reverted": "WrongCaseStatus",
+      "expected": "WrongCaseStatus"
+    },
+    {
+      "step": "E 繼承人 3 簽模組分割同意（EIP-712 PartitionConsent）",
+      "ok": true,
+      "at": "2026-11-12T15:43:53.961Z",
+      "tx": "0x4d31aa5f4b38003d9767b649d92a0e72924a19f2271fd821afcb4f43bbde0668",
+      "from": "0xE3B85713e6842185e5721eE825F6B75CC7412B12",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "submitConsent",
+      "gasUsed": "89962",
+      "block": "5283642"
+    },
+    {
+      "step": "E 繼承人 3 簽金庫 NFT 歸屬同意（EIP-712 EstateConsent）",
+      "ok": true,
+      "at": "2026-11-12T15:43:59.886Z",
+      "tx": "0x9a0e880b7729147ef60a7ffeb0e1715514cdc54f70a1676d4e16c70f3b658980",
+      "from": "0xE3B85713e6842185e5721eE825F6B75CC7412B12",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "submitEstateConsent",
+      "gasUsed": "155754",
+      "block": "5283643"
+    },
+    {
+      "step": "E 覆核分割（模組：9,000 股依 [2,1,1]）",
+      "ok": true,
+      "at": "2026-11-12T15:44:11.244Z",
+      "tx": "0xef72591b7d0a281a881651c64b9c4d8713dfe8674d8ad26482faa5ca737b0ef9",
+      "from": "0x6fc27E06dF7498A3714871760a1949931c415135",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "executePartition",
+      "gasUsed": "305753",
+      "block": "5283645"
+    },
+    {
+      "step": "E 金庫一筆撥付（MEC＋dUSD＋NFT，依同一份 [2,1,1] 與歸屬表）",
+      "ok": true,
+      "at": "2026-11-12T15:44:21.353Z",
+      "tx": "0xd8229559f2307da1b536c6dae89f3fde70e5c977327947a733c3f60af879c88d",
+      "from": "0xE3B85713e6842185e5721eE825F6B75CC7412B12",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "distribute",
+      "gasUsed": "505493",
+      "block": "5283647"
+    },
+    {
+      "step": "E 繼承人 3 取得資格（KYC 1→2，模擬）",
+      "ok": true,
+      "at": "2026-11-12T15:44:35.623Z",
+      "tx": "0x7faa8701aea256ff78dcf87dec83811431cefd0e5252b7851cae6f7c9a07281c",
+      "from": "0x197efD144Bb2c24198fb66D4fa10b264A9476f59",
+      "to": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+      "fn": "setClaim",
+      "gasUsed": "34038",
+      "block": "5283650"
+    },
+    {
+      "step": "E 模擬：繼承人 2 冒領繼承人 3 的託管 → 擋",
+      "ok": true,
+      "at": "2026-11-12T15:44:35.835Z",
+      "simulated": true,
+      "by": "0xF137820006dAe0acc3e49297760B20c564c4F765",
+      "fn": "claimEscrow",
+      "reverted": "NotHeirWallet",
+      "expected": "NotHeirWallet"
+    },
+    {
+      "step": "E 繼承人 3 自己錢包領回金庫託管（MEC＋dUSD＋NFT #2）",
+      "ok": true,
+      "at": "2026-11-12T15:44:41.937Z",
+      "tx": "0x60c30dfadbfcdb012a9e8ca8f60b0eadd63482296a1f6ba63156275a752b790e",
+      "from": "0x6bc85B117C3579A4f53bc03F9f61674c15238fc7",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "claimEscrow",
+      "gasUsed": "192777",
+      "block": "5283652"
+    },
+    {
+      "step": "E 繼承人 3 自己錢包領回模組託管（股份）",
+      "ok": true,
+      "at": "2026-11-12T15:44:47.616Z",
+      "tx": "0xc1e7989b2ba65d59026ec8534db88e5b7e1770d7b92e8c7ed3736d0a58bf2a76",
+      "from": "0x6bc85B117C3579A4f53bc03F9f61674c15238fc7",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "claimEscrow",
+      "gasUsed": "128638",
+      "block": "5283653"
+    },
+    {
+      "step": "F 示範註冊表登記 被繼承人（模擬身分）",
+      "ok": true,
+      "at": "2026-11-12T15:45:00.178Z",
+      "tx": "0x162cf6961134d0d5a78a1420f7ccaa679e453d5e832daf31312db4ede194cfc1",
+      "from": "0xa3551066f1cEfe4Eb888f6289F2E63a4e396aDfe",
+      "to": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+      "fn": "registerIdentity",
+      "gasUsed": "71106",
+      "block": "5283655"
+    },
+    {
+      "step": "F 示範 KYC 被繼承人=2（模擬）",
+      "ok": true,
+      "at": "2026-11-12T15:45:10.263Z",
+      "tx": "0x5ad68b17e03c84b0383bea2966903327b9e22c382b66dc5e1676c9dd1859d893",
+      "from": "0x197efD144Bb2c24198fb66D4fa10b264A9476f59",
+      "to": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+      "fn": "setClaim",
+      "gasUsed": "51138",
+      "block": "5283657"
+    },
+    {
+      "step": "F 示範註冊表登記 繼承人 1（模擬身分）",
+      "ok": true,
+      "at": "2026-11-12T15:45:20.354Z",
+      "tx": "0x34d0602fe2c545f547a340a6a10252810aa96ecbeadbfc93cfbba49068972a59",
+      "from": "0xa3551066f1cEfe4Eb888f6289F2E63a4e396aDfe",
+      "to": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+      "fn": "registerIdentity",
+      "gasUsed": "71106",
+      "block": "5283659"
+    },
+    {
+      "step": "F 示範 KYC 繼承人 1=2（模擬）",
+      "ok": true,
+      "at": "2026-11-12T15:45:26.022Z",
+      "tx": "0x51482b7a5be1e33cd03992e9cf9ae5b3b34cb574bd5e91051caa07a1ed4b6df1",
+      "from": "0x197efD144Bb2c24198fb66D4fa10b264A9476f59",
+      "to": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+      "fn": "setClaim",
+      "gasUsed": "51138",
+      "block": "5283661"
+    },
+    {
+      "step": "F 示範註冊表登記 繼承人 2（模擬身分）",
+      "ok": true,
+      "at": "2026-11-12T15:45:31.685Z",
+      "tx": "0x9f4dac29a74d9f5d43d6f75b51e5571ee02a0d6cc3021d42afbbea71c6e73b47",
+      "from": "0xa3551066f1cEfe4Eb888f6289F2E63a4e396aDfe",
+      "to": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+      "fn": "registerIdentity",
+      "gasUsed": "71106",
+      "block": "5283662"
+    },
+    {
+      "step": "F 示範 KYC 繼承人 2=2（模擬）",
+      "ok": true,
+      "at": "2026-11-12T15:45:37.331Z",
+      "tx": "0x1ef8637862d52a4b729f6a236ce302c149e8d9822180526ee8eba2b681701f09",
+      "from": "0x197efD144Bb2c24198fb66D4fa10b264A9476f59",
+      "to": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+      "fn": "setClaim",
+      "gasUsed": "51138",
+      "block": "5283663"
+    },
+    {
+      "step": "F 示範註冊表登記 繼承人 3（模擬身分）",
+      "ok": true,
+      "at": "2026-11-12T15:45:42.985Z",
+      "tx": "0x9154d859fe6fadc273ea3772e1d732a82d8fa52aa979093b7b1bdc7c5db6ccc9",
+      "from": "0xa3551066f1cEfe4Eb888f6289F2E63a4e396aDfe",
+      "to": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+      "fn": "registerIdentity",
+      "gasUsed": "71106",
+      "block": "5283664"
+    },
+    {
+      "step": "F 示範 KYC 繼承人 3=1（模擬）",
+      "ok": true,
+      "at": "2026-11-12T15:45:48.638Z",
+      "tx": "0x0eb4676e0086d7c42773ab2f923f2c286727db722bf5fdd671a1c2b7d72660a6",
+      "from": "0x197efD144Bb2c24198fb66D4fa10b264A9476f59",
+      "to": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+      "fn": "setClaim",
+      "gasUsed": "51138",
+      "block": "5283665"
+    },
+    {
+      "step": "deploy compF",
+      "ok": true,
+      "at": "2026-11-12T15:45:54.286Z",
+      "tx": "0x43c3b77ed0c16c13df18c158bafa36ba833a357c488aecc7dc8e0a668a3deaa6",
+      "from": "0x79598C2bB2FC41b11D383D395940A974036faeB3",
+      "contract": "Compliance",
+      "address": "0x725393ad9efe43d30efa3d8779e06268535afc10",
+      "gasUsed": "350294",
+      "block": "5283666"
+    },
+    {
+      "step": "deploy tokenF",
+      "ok": true,
+      "at": "2026-11-12T15:46:04.369Z",
+      "tx": "0x166678007ccf56caddf04e963a16b009a111aa7b7468d6ae948355a7c6d7718b",
+      "from": "0x79598C2bB2FC41b11D383D395940A974036faeB3",
+      "contract": "SecurityToken",
+      "address": "0xead128e32437c2c24152326bf7b5c564ec13d9e1",
+      "gasUsed": "1333051",
+      "block": "5283668"
+    },
+    {
+      "step": "F bindToken",
+      "ok": true,
+      "at": "2026-11-12T15:46:14.431Z",
+      "tx": "0x689bac7e83a25b0ddd7ffd08834ce41b02bd8eb61bc53a108ab74b7890b91a04",
+      "from": "0x79598C2bB2FC41b11D383D395940A974036faeB3",
+      "to": "0x725393ad9efe43d30efa3d8779e06268535afc10",
+      "fn": "bindToken",
+      "gasUsed": "47321",
+      "block": "5283670"
+    },
+    {
+      "step": "F 發行公司 addAgent self（發股用）",
+      "ok": true,
+      "at": "2026-11-12T15:46:20.089Z",
+      "tx": "0x08089aae6ddb6f1efd2c3c4bbe79a6b81e2fa4de407649dd37016eef01c032af",
+      "from": "0x79598C2bB2FC41b11D383D395940A974036faeB3",
+      "to": "0xead128e32437c2c24152326bf7b5c564ec13d9e1",
+      "fn": "addAgent",
+      "gasUsed": "47294",
+      "block": "5283672"
+    },
+    {
+      "step": "F setSuccessionModule",
+      "ok": true,
+      "at": "2026-11-12T15:46:25.756Z",
+      "tx": "0x3d2b57867ff1ff24b0081c0ae0eeedc43ee50442869f5a6fa98e9d6ec271bdcd",
+      "from": "0x79598C2bB2FC41b11D383D395940A974036faeB3",
+      "to": "0xead128e32437c2c24152326bf7b5c564ec13d9e1",
+      "fn": "setSuccessionModule",
+      "gasUsed": "70819",
+      "block": "5283673"
+    },
+    {
+      "step": "F 發 9,000 股給被繼承人",
+      "ok": true,
+      "at": "2026-11-12T15:46:31.405Z",
+      "tx": "0xcc38607283c89b62643d18209999066bd557af9dcc764330f8c1a1153479b133",
+      "from": "0x79598C2bB2FC41b11D383D395940A974036faeB3",
+      "to": "0xead128e32437c2c24152326bf7b5c564ec13d9e1",
+      "fn": "mint",
+      "gasUsed": "89507",
+      "block": "5283674"
+    },
+    {
+      "step": "F 發行公司 removeAgent self",
+      "ok": true,
+      "at": "2026-11-12T15:46:37.043Z",
+      "tx": "0x4b84ab47e10e985f7a78c582d08c09aabffbdcae695a529fbae492cd4c007b8a",
+      "from": "0x79598C2bB2FC41b11D383D395940A974036faeB3",
+      "to": "0xead128e32437c2c24152326bf7b5c564ec13d9e1",
+      "fn": "removeAgent",
+      "gasUsed": "32368",
+      "block": "5283675"
+    },
+    {
+      "step": "F 委任股務代理（經辦、覆核）",
+      "ok": true,
+      "at": "2026-11-12T15:46:42.711Z",
+      "tx": "0xdffb1891f0ec11f979f6b29251fd3856c338749d3346fa1911d7513f435d73c5",
+      "from": "0x79598C2bB2FC41b11D383D395940A974036faeB3",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "appointRegistrar",
+      "gasUsed": "74498",
+      "block": "5283676"
+    },
+    {
+      "step": "F 鑄 dUSD 給被繼承人（示範）",
+      "ok": true,
+      "at": "2026-11-12T15:46:48.359Z",
+      "tx": "0x3eeb64de0db078d33972eeeb612c2774cfc3cfb3d60d23224a58575e9846a39c",
+      "from": "0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c",
+      "to": "0x887e364d795ff896ff3cb50f2631b62ef69ccba3",
+      "fn": "mint",
+      "gasUsed": "51260",
+      "block": "5283677"
+    },
+    {
+      "step": "F 鑄 NFT #3 給被繼承人（示範）",
+      "ok": true,
+      "at": "2026-11-12T15:46:58.459Z",
+      "tx": "0xca8f8811bf541ff7323549b9c489a90a8ff761f20be32218d9f0ecea7867aef1",
+      "from": "0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c",
+      "to": "0x8cf78f6c8cb04852901a080fdbe1f8cda0645400",
+      "fn": "mint",
+      "gasUsed": "68581",
+      "block": "5283679"
+    },
+    {
+      "step": "F 鑄 NFT #4 給被繼承人（示範）",
+      "ok": true,
+      "at": "2026-11-12T15:47:08.546Z",
+      "tx": "0x2fea238830975b5f9dc8588b58dee800cdb36e1debaf6ba0d86041c06a1549ac",
+      "from": "0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c",
+      "to": "0x8cf78f6c8cb04852901a080fdbe1f8cda0645400",
+      "fn": "mint",
+      "gasUsed": "51481",
+      "block": "5283681"
+    },
+    {
+      "step": "F 生前 setupPlan（本人錢包；繼承人 ME ID 雜湊提示）",
+      "ok": true,
+      "at": "2026-11-12T15:47:18.626Z",
+      "tx": "0xce55826992f148b0d8771011900438a6dd4f90a2f10246d20b821e01b3b283d1",
+      "from": "0x88d4094C6e1142a4beEEb701DC92c3Fabd0B3dC1",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "setupPlan",
+      "gasUsed": "252240",
+      "block": "5283683"
+    },
+    {
+      "step": "F 存入 MEC 100000000000000 wei",
+      "ok": true,
+      "at": "2026-11-12T15:47:24.509Z",
+      "tx": "0x65b15d88bf2768b6f226c06c812adc5e11d93c4c8787315e98dbcfba03a153de",
+      "from": "0x88d4094C6e1142a4beEEb701DC92c3Fabd0B3dC1",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "depositMEC",
+      "gasUsed": "88274",
+      "block": "5283685",
+      "value": "100000000000000"
+    },
+    {
+      "step": "F approve dUSD 給金庫",
+      "ok": true,
+      "at": "2026-11-12T15:47:30.154Z",
+      "tx": "0x34ae4cdf3ff3537658985b094809e794347d3f720b46c1cf56e7bfeaf7efd10a",
+      "from": "0x88d4094C6e1142a4beEEb701DC92c3Fabd0B3dC1",
+      "to": "0x887e364d795ff896ff3cb50f2631b62ef69ccba3",
+      "fn": "approve",
+      "gasUsed": "46189",
+      "block": "5283686"
+    },
+    {
+      "step": "F 存入 dUSD",
+      "ok": true,
+      "at": "2026-11-12T15:47:35.822Z",
+      "tx": "0x16803ef6f8c189bb77eeaec49dce96309911d3bcea44cbabf3dc567f09e607e4",
+      "from": "0x88d4094C6e1142a4beEEb701DC92c3Fabd0B3dC1",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "depositERC20",
+      "gasUsed": "175158",
+      "block": "5283687"
+    },
+    {
+      "step": "F approve NFT #3",
+      "ok": true,
+      "at": "2026-11-12T15:47:41.464Z",
+      "tx": "0x44adaa806ae24e059a78c4760f594f8f3f6ba54bdaee946350a7ffdeffc69e31",
+      "from": "0x88d4094C6e1142a4beEEb701DC92c3Fabd0B3dC1",
+      "to": "0x8cf78f6c8cb04852901a080fdbe1f8cda0645400",
+      "fn": "approve",
+      "gasUsed": "48356",
+      "block": "5283688"
+    },
+    {
+      "step": "F 存入 NFT #3",
+      "ok": true,
+      "at": "2026-11-12T15:47:47.122Z",
+      "tx": "0x109604de604136cb1bc447adbdcacaf06c738106a5864e1b66d9a568bae65099",
+      "from": "0x88d4094C6e1142a4beEEb701DC92c3Fabd0B3dC1",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "depositNFT",
+      "gasUsed": "155687",
+      "block": "5283689"
+    },
+    {
+      "step": "F approve NFT #4",
+      "ok": true,
+      "at": "2026-11-12T15:47:56.994Z",
+      "tx": "0x90f00d9dda2c5aeca7d22b0340e770f0870032b24898622e38ed5cc2c56b2cc7",
+      "from": "0x88d4094C6e1142a4beEEb701DC92c3Fabd0B3dC1",
+      "to": "0x8cf78f6c8cb04852901a080fdbe1f8cda0645400",
+      "fn": "approve",
+      "gasUsed": "48356",
+      "block": "5283691"
+    },
+    {
+      "step": "F 存入 NFT #4",
+      "ok": true,
+      "at": "2026-11-12T15:48:07.110Z",
+      "tx": "0xeeed33d793d07ef082c4f193015e69f0bfc46683109cd70d4080629240867595",
+      "from": "0x88d4094C6e1142a4beEEb701DC92c3Fabd0B3dC1",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "depositNFT",
+      "gasUsed": "121487",
+      "block": "5283693"
+    },
+    {
+      "step": "F 錨定 Death（模擬）",
+      "ok": true,
+      "at": "2026-11-12T15:48:14.529Z",
+      "tx": "0xc2a45b0c3fe96eb945823a6cb65419d9d88a907ff940c4b6571a684b931d4239",
+      "from": "0xDE2D45c825e0353F105aDB86b9E1d4Ab6c1106B3",
+      "to": "0x638187cb0a4e43447f646ab693425af7366be9d7",
+      "fn": "anchor",
+      "gasUsed": "97393",
+      "block": "5283695"
+    },
+    {
+      "step": "F 錨定 Heirship（模擬）",
+      "ok": true,
+      "at": "2026-11-12T15:48:20.224Z",
+      "tx": "0x1d52fbed73335787b11d772f23070906fc9526b9e0699a15fc6924e071a75564",
+      "from": "0xDE2D45c825e0353F105aDB86b9E1d4Ab6c1106B3",
+      "to": "0x638187cb0a4e43447f646ab693425af7366be9d7",
+      "fn": "anchor",
+      "gasUsed": "117677",
+      "block": "5283696"
+    },
+    {
+      "step": "F 錨定 TaxClearance（模擬）",
+      "ok": true,
+      "at": "2026-11-12T15:48:25.907Z",
+      "tx": "0x863c0c2d296716d112de2ac2e0396578f3deda867d28e1bae59191e9b5d25ddf",
+      "from": "0x931aE2950Ae32E60F95bb0D17F809187862e939B",
+      "to": "0x638187cb0a4e43447f646ab693425af7366be9d7",
+      "fn": "anchor",
+      "gasUsed": "117677",
+      "block": "5283697"
+    },
+    {
+      "step": "F lockOnDeath（死亡錨點有效 → 金庫鎖定）",
+      "ok": true,
+      "at": "2026-11-12T15:48:31.585Z",
+      "tx": "0x7bf05735b47733dbd2d391b1a7da84ad4ae0fee8492200dcc0d0c8e59acb6d2c",
+      "from": "0xB6919B26C84e9A1370B0B028e55C8aBe7b3d585F",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "lockOnDeath",
+      "gasUsed": "65370",
+      "block": "5283698"
+    },
+    {
+      "step": "F 模擬：被繼承人私鑰持有人撤回 MEC → 擋",
+      "ok": true,
+      "at": "2026-11-12T15:48:31.798Z",
+      "simulated": true,
+      "by": "0x88d4094C6e1142a4beEEb701DC92c3Fabd0B3dC1",
+      "fn": "withdraw",
+      "reverted": "IsLocked",
+      "expected": "IsLocked"
+    },
+    {
+      "step": "F 受理（凍結被繼承人）",
+      "ok": true,
+      "at": "2026-11-12T15:48:41.898Z",
+      "tx": "0x8ec21cb87710ed0ecfc5ff18e8426bb1e4209060b0ee5601c91284dba58cfca0",
+      "from": "0xB6919B26C84e9A1370B0B028e55C8aBe7b3d585F",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "openCase",
+      "gasUsed": "269097",
+      "block": "5283700"
+    },
+    {
+      "step": "F 金庫綁定同一個案號",
+      "ok": true,
+      "at": "2026-11-12T15:48:52.182Z",
+      "tx": "0xe4db892c15f4f0dd0b58bf3ed5d0e19de8bb9385014913d8af4603f1929a0395",
+      "from": "0xB6919B26C84e9A1370B0B028e55C8aBe7b3d585F",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "bindCase",
+      "gasUsed": "105583",
+      "block": "5283702"
+    },
+    {
+      "step": "F 送件（繼承人 3 位）",
+      "ok": true,
+      "at": "2026-11-12T15:48:57.849Z",
+      "tx": "0x1a15666a2f4339ebd4d21d689ed105c44f04390eabfa31ff0783fe60b48f9732",
+      "from": "0xB6919B26C84e9A1370B0B028e55C8aBe7b3d585F",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "submitPlan",
+      "gasUsed": "260206",
+      "block": "5283704"
+    },
+    {
+      "step": "F 補完稅證明",
+      "ok": true,
+      "at": "2026-11-12T15:49:03.520Z",
+      "tx": "0xa75eff21e2df6451ab17b6546a1371f3cbd88f819a1812268627c8a2be8e7c97",
+      "from": "0xB6919B26C84e9A1370B0B028e55C8aBe7b3d585F",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "attachTaxClearance",
+      "gasUsed": "74022",
+      "block": "5283705"
+    },
+    {
+      "step": "F 覆核登記公同共有（9,000 股進共有帳）",
+      "ok": true,
+      "at": "2026-11-12T15:49:09.198Z",
+      "tx": "0xaa77ffdf06e3b781c75c8624892a0a3c02144df87feec614b335e53ed6fffe3e",
+      "from": "0xeE3b315D6A159d3d5b85e38002c00045dda0c65F",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "holdInCommon",
+      "gasUsed": "187236",
+      "block": "5283706"
+    },
+    {
+      "step": "F 提出分割案（份數 [2,1,1]）",
+      "ok": true,
+      "at": "2026-11-12T15:49:14.860Z",
+      "tx": "0x90e97e05c74b6c37efceec06a64b7200a4e3ccddccc1701b2133d4e35bf77f47",
+      "from": "0xB6919B26C84e9A1370B0B028e55C8aBe7b3d585F",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "proposePartition",
+      "gasUsed": "147854",
+      "block": "5283707"
+    },
+    {
+      "step": "F NFT 歸屬表 [0,1]（繼承人序號）",
+      "ok": true,
+      "at": "2026-11-12T15:49:20.558Z",
+      "tx": "0x14fc796ec6cfd410b48357f2ef93138530a103451b7a024b0f912fdfa6ed1c98",
+      "from": "0xB6919B26C84e9A1370B0B028e55C8aBe7b3d585F",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "setNftAllocation",
+      "gasUsed": "230885",
+      "block": "5283708"
+    },
+    {
+      "step": "F 繼承人 1 簽模組分割同意（EIP-712 PartitionConsent）",
+      "ok": true,
+      "at": "2026-11-12T15:49:31.248Z",
+      "tx": "0xc20bbedd0a3631507b3dc918738271f660acef808c52bdb08324ff3e5710f4b3",
+      "from": "0xB6919B26C84e9A1370B0B028e55C8aBe7b3d585F",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "submitConsent",
+      "gasUsed": "89982",
+      "block": "5283710"
+    },
+    {
+      "step": "F 繼承人 1 簽金庫 NFT 歸屬同意（EIP-712 EstateConsent）",
+      "ok": true,
+      "at": "2026-11-12T15:49:37.151Z",
+      "tx": "0x2ce947489ac2e74215c32f2af9d40e5fc62d20ec9f19e8b803fa37a8e23ff4d3",
+      "from": "0xB6919B26C84e9A1370B0B028e55C8aBe7b3d585F",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "submitEstateConsent",
+      "gasUsed": "172842",
+      "block": "5283712"
+    },
+    {
+      "step": "F 繼承人 2 簽模組分割同意（EIP-712 PartitionConsent）",
+      "ok": true,
+      "at": "2026-11-12T15:49:43.227Z",
+      "tx": "0x8f1b13c045dcbe63170eb273070a4cb85b80cfbaf7ea263901e2ea8908275848",
+      "from": "0xB6919B26C84e9A1370B0B028e55C8aBe7b3d585F",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "submitConsent",
+      "gasUsed": "89994",
+      "block": "5283713"
+    },
+    {
+      "step": "F 繼承人 2 簽金庫 NFT 歸屬同意（EIP-712 EstateConsent）",
+      "ok": true,
+      "at": "2026-11-12T15:49:49.111Z",
+      "tx": "0x6c06199cc2cf3095fccf1b1bb90d59cc38a52a7b2ed5f2e4a2a2819589e22fe1",
+      "from": "0xB6919B26C84e9A1370B0B028e55C8aBe7b3d585F",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "submitEstateConsent",
+      "gasUsed": "155754",
+      "block": "5283714"
+    },
+    {
+      "step": "F 2/3 模擬：覆核分割 → 擋",
+      "ok": true,
+      "at": "2026-11-12T15:49:50.749Z",
+      "simulated": true,
+      "by": "0xeE3b315D6A159d3d5b85e38002c00045dda0c65F",
+      "fn": "executePartition",
+      "reverted": "ConsentsIncomplete",
+      "args": [
+        "2",
+        "3"
+      ],
+      "expected": "ConsentsIncomplete"
+    },
+    {
+      "step": "F 2/3 模擬：撥付金庫 → 擋",
+      "ok": true,
+      "at": "2026-11-12T15:49:50.957Z",
+      "simulated": true,
+      "by": "0xB6919B26C84e9A1370B0B028e55C8aBe7b3d585F",
+      "fn": "distribute",
+      "reverted": "WrongCaseStatus",
+      "expected": "WrongCaseStatus"
+    }
+  ],
+  "contracts": {
+    "anchors": "0x638187cb0a4e43447f646ab693425af7366be9d7",
+    "regDemo": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+    "module": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+    "vault": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+    "dusd": "0x887e364d795ff896ff3cb50f2631b62ef69ccba3",
+    "dart": "0x8cf78f6c8cb04852901a080fdbe1f8cda0645400",
+    "compE": "0x763bfd1476d814c8da280bf26f2fa8439c7ac9ea",
+    "tokenE": "0x96e9eaa042fb4d78e2cf3fbc460638f978966c99",
+    "compF": "0x725393ad9efe43d30efa3d8779e06268535afc10",
+    "tokenF": "0xead128e32437c2c24152326bf7b5c564ec13d9e1"
+  },
+  "contractTypes": {
+    "anchors": "CredentialAnchor",
+    "regDemo": "IdentityRegistry",
+    "module": "SuccessionModule",
+    "vault": "EstateVault",
+    "dusd": "DemoERC20",
+    "dart": "DemoERC721",
+    "compE": "Compliance",
+    "tokenE": "SecurityToken",
+    "compF": "Compliance",
+    "tokenF": "SecurityToken"
+  },
+  "base": {
+    "from": "out-testnet-evm-v5b-standing.json（第 5b 輪）",
+    "anchors": "0x638187cb0a4e43447f646ab693425af7366be9d7",
+    "regDemo": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+    "module": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b"
+  },
+  "deployerBalanceBefore": "14287380000000000",
+  "bytecode": {
+    "EstateVault": 24061,
+    "SuccessionModule": 22229,
+    "limit": 24576
+  },
+  "cases": {
+    "E": {
+      "tag": "E",
+      "label": "整份遺產金庫完整一輪（模擬身分）",
+      "simulated": true,
+      "nftIds": [
+        1,
+        2
+      ],
+      "dids": {
+        "deceased": "did:me:demo-estate-e-deceased-1794497930244",
+        "heirs": [
+          "did:me:demo-estate-e-heir1-1794497930244",
+          "did:me:demo-estate-e-heir2-1794497930244",
+          "did:me:demo-estate-e-heir3-1794497930244"
+        ]
+      },
+      "addresses": {
+        "issuer": "0x977EE13eE91e9A7b23b558bd7CB162BFFcFbeFA0",
+        "operator": "0xE3B85713e6842185e5721eE825F6B75CC7412B12",
+        "approver": "0x6fc27E06dF7498A3714871760a1949931c415135",
+        "deceased": "0x70b49dc0C07F4f32f3628Ad8878d6D1E2819F910",
+        "heirs": [
+          "0x94332D68654f0fe1598112E50717Cf567f8C230F",
+          "0xF137820006dAe0acc3e49297760B20c564c4F765",
+          "0x6bc85B117C3579A4f53bc03F9f61674c15238fc7"
+        ]
+      },
+      "tokenKey": "tokenE",
+      "token": "0x96e9eaa042fb4d78e2cf3fbc460638f978966c99",
+      "planId": "1",
+      "setupTx": "0x779c76f2bcf2b18e6111acf3f26002a5de02010f326ca7cc69ba45195673dfa4",
+      "afterDeposit": {
+        "vaultMec": "200000000000000",
+        "vaultMecHeld": "200000000000000",
+        "vaultDusd": "1000000000000000000001",
+        "nftOwners": {
+          "#1": "0x37cAc322C2b83e0FC242413e9b54319420294ae4",
+          "#2": "0x37cAc322C2b83e0FC242413e9b54319420294ae4"
+        },
+        "sharesInModule": "0",
+        "plan": {
+          "status": 1,
+          "caseId": "0",
+          "mec": "200000000000000"
+        }
+      },
+      "caseId": "48",
+      "allocationHash": "0xe3f07fc3e9c47e5cc1bacb981f3d8b7d7243c77d4e9ca2d39ea7e6dfa172c762",
+      "planHash": "0xfc60c67f5bdd517247ae74ce7bfe2264ef90f98de6f74ac67d84698a13b507b1",
+      "consents": {
+        "heir1": {
+          "module": "0xc32d46e8bb0607272390f15db7eb96ff0a1375323faf8fd503eaf90aaa7d61ca",
+          "vault": "0x272fc8d64616173f2022d5d0ade22c623ba5e630ed4ec3a587df44f70b013201"
+        },
+        "heir2": {
+          "module": "0x995f5bd22ae63a0bab7e74f91be7c259819fc6e8b7eab08afdd8028bef2afc1e",
+          "vault": "0x65253d998973cd6344064a11960b2360aec174c210904088404d1049b68f15e5"
+        },
+        "heir3": {
+          "module": "0x4d31aa5f4b38003d9767b649d92a0e72924a19f2271fd821afcb4f43bbde0668",
+          "vault": "0x9a0e880b7729147ef60a7ffeb0e1715514cdc54f70a1676d4e16c70f3b658980"
+        }
+      },
+      "at2of3": {
+        "vaultMec": "200000000000000",
+        "vaultMecHeld": "200000000000000",
+        "vaultDusd": "1000000000000000000001",
+        "nftOwners": {
+          "#1": "0x37cAc322C2b83e0FC242413e9b54319420294ae4",
+          "#2": "0x37cAc322C2b83e0FC242413e9b54319420294ae4"
+        },
+        "sharesInModule": "9000",
+        "plan": {
+          "status": 1,
+          "caseId": "48",
+          "mec": "200000000000000"
+        }
+      },
+      "beforeDistribute": {
+        "heir1": {
+          "mec": "0",
+          "dusd": "0"
+        },
+        "heir2": {
+          "mec": "0",
+          "dusd": "0"
+        },
+        "heir3": {
+          "mec": "30010000000000",
+          "dusd": "0"
+        }
+      },
+      "afterDistribute": {
+        "heirs": {
+          "heir1": {
+            "mecDelta": "100000000000000",
+            "dusd": "500000000000000000000",
+            "shares": "4500"
+          },
+          "heir2": {
+            "mecDelta": "50000000000000",
+            "dusd": "250000000000000000000",
+            "shares": "2250"
+          },
+          "heir3": {
+            "mecDelta": "0",
+            "dusd": "0",
+            "shares": "0"
+          }
+        },
+        "escrowHeir3": {
+          "mec": "50000000000000",
+          "dusd": "250000000000000000001",
+          "nfts": "1",
+          "moduleShares": "2250"
+        },
+        "vault": {
+          "vaultMec": "50000000000000",
+          "vaultMecHeld": "50000000000000",
+          "vaultDusd": "250000000000000000001",
+          "nftOwners": {
+            "#1": "0xF137820006dAe0acc3e49297760B20c564c4F765",
+            "#2": "0x37cAc322C2b83e0FC242413e9b54319420294ae4"
+          },
+          "sharesInModule": "2250",
+          "plan": {
+            "status": 2,
+            "caseId": "48",
+            "mec": "0"
+          }
+        },
+        "executeTx": "0xef72591b7d0a281a881651c64b9c4d8713dfe8674d8ad26482faa5ca737b0ef9",
+        "distributeTx": "0xd8229559f2307da1b536c6dae89f3fde70e5c977327947a733c3f60af879c88d",
+        "distributeGas": "505493"
+      },
+      "claimBefore": {
+        "mec": "30010000000000",
+        "dusd": "0"
+      },
+      "afterClaim": {
+        "heir3MecDeltaInclFees": "49980000000000",
+        "claimedEvents": [
+          {
+            "kind": 0,
+            "asset": "0x0000000000000000000000000000000000000000",
+            "amountOrId": "50000000000000",
+            "wallet": "0x6bc85B117C3579A4f53bc03F9f61674c15238fc7"
+          },
+          {
+            "kind": 1,
+            "asset": "0x887e364D795FF896Ff3CB50F2631b62ef69CcbA3",
+            "amountOrId": "250000000000000000001",
+            "wallet": "0x6bc85B117C3579A4f53bc03F9f61674c15238fc7"
+          },
+          {
+            "kind": 2,
+            "asset": "0x8cF78F6C8CB04852901A080fDbe1F8CdA0645400",
+            "amountOrId": "2",
+            "wallet": "0x6bc85B117C3579A4f53bc03F9f61674c15238fc7"
+          }
+        ],
+        "heir3DusdDelta": "250000000000000000001",
+        "nft2Owner": "0x6bc85B117C3579A4f53bc03F9f61674c15238fc7",
+        "heir3Shares": "2250",
+        "vault": {
+          "vaultMec": "0",
+          "vaultMecHeld": "0",
+          "vaultDusd": "0",
+          "nftOwners": {
+            "#1": "0xF137820006dAe0acc3e49297760B20c564c4F765",
+            "#2": "0x6bc85B117C3579A4f53bc03F9f61674c15238fc7"
+          },
+          "sharesInModule": "0",
+          "plan": {
+            "status": 2,
+            "caseId": "48",
+            "mec": "0"
+          }
+        },
+        "claimTx": "0x60c30dfadbfcdb012a9e8ca8f60b0eadd63482296a1f6ba63156275a752b790e",
+        "claimGas": "192777",
+        "moduleClaimTx": "0xc1e7989b2ba65d59026ec8534db88e5b7e1770d7b92e8c7ed3736d0a58bf2a76"
+      }
+    },
+    "F": {
+      "tag": "F",
+      "label": "常駐整份遺產案件（停在 2/3 簽）",
+      "simulated": true,
+      "nftIds": [
+        3,
+        4
+      ],
+      "dids": {
+        "deceased": "did:me:demo-estate-f-deceased-1794498290099",
+        "heirs": [
+          "did:me:demo-estate-f-heir1-1794498290099",
+          "did:me:demo-estate-f-heir2-1794498290099",
+          "did:me:demo-estate-f-heir3-1794498290099"
+        ]
+      },
+      "addresses": {
+        "issuer": "0x79598C2bB2FC41b11D383D395940A974036faeB3",
+        "operator": "0xB6919B26C84e9A1370B0B028e55C8aBe7b3d585F",
+        "approver": "0xeE3b315D6A159d3d5b85e38002c00045dda0c65F",
+        "deceased": "0x88d4094C6e1142a4beEEb701DC92c3Fabd0B3dC1",
+        "heirs": [
+          "0x99181A801b8d3e018F3015e8A6a6ca2aF4D9FEd8",
+          "0xaFa2066A7a976551c73825ab45a046860A9b608A",
+          "0x88A02763791651A1cb9b0Db2e3D9a17A45467338"
+        ]
+      },
+      "tokenKey": "tokenF",
+      "token": "0xead128e32437c2c24152326bf7b5c564ec13d9e1",
+      "planId": "2",
+      "setupTx": "0xce55826992f148b0d8771011900438a6dd4f90a2f10246d20b821e01b3b283d1",
+      "afterDeposit": {
+        "vaultMec": "100000000000000",
+        "vaultMecHeld": "100000000000000",
+        "vaultDusd": "300000000000000000000",
+        "nftOwners": {
+          "#3": "0x37cAc322C2b83e0FC242413e9b54319420294ae4",
+          "#4": "0x37cAc322C2b83e0FC242413e9b54319420294ae4"
+        },
+        "sharesInModule": "0",
+        "plan": {
+          "status": 1,
+          "caseId": "0",
+          "mec": "100000000000000"
+        }
+      },
+      "caseId": "49",
+      "allocationHash": "0x31268fef4abca0e3a8415466044b6981dbc4a624c473367edc33240dbf236129",
+      "planHash": "0x58f54c861c2a4155f6b2aefd537dfb5f6cf25efd577c854ecb698863c5e7b5e2",
+      "consents": {
+        "heir1": {
+          "module": "0xc20bbedd0a3631507b3dc918738271f660acef808c52bdb08324ff3e5710f4b3",
+          "vault": "0x2ce947489ac2e74215c32f2af9d40e5fc62d20ec9f19e8b803fa37a8e23ff4d3"
+        },
+        "heir2": {
+          "module": "0x8f1b13c045dcbe63170eb273070a4cb85b80cfbaf7ea263901e2ea8908275848",
+          "vault": "0x6c06199cc2cf3095fccf1b1bb90d59cc38a52a7b2ed5f2e4a2a2819589e22fe1"
+        }
+      },
+      "at2of3": {
+        "vaultMec": "100000000000000",
+        "vaultMecHeld": "100000000000000",
+        "vaultDusd": "300000000000000000000",
+        "nftOwners": {
+          "#3": "0x37cAc322C2b83e0FC242413e9b54319420294ae4",
+          "#4": "0x37cAc322C2b83e0FC242413e9b54319420294ae4"
+        },
+        "sharesInModule": "9000",
+        "plan": {
+          "status": 1,
+          "caseId": "49",
+          "mec": "100000000000000"
+        }
+      }
+    }
+  },
+  "vc": {
+    "estate-E": {
+      "Death": {
+        "vcHash": "0x4492e6775a4a29d3f1bf0de33c2d83b18969855a1cdc2354081f861bbc2099a4",
+        "kind": 1,
+        "subject": "0xe0556c4aef18a99fe69c3782a18a43a7e1883df8f16fd4d6a7ad83d2dc6f8fa8",
+        "claimHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "Heirship": {
+        "vcHash": "0xd367d20e73648b836b49943f306f304f40b6231e6b59f8d4f8aa6bc58b6ee5a8",
+        "kind": 2,
+        "subject": "0xe0556c4aef18a99fe69c3782a18a43a7e1883df8f16fd4d6a7ad83d2dc6f8fa8",
+        "claimHash": "0x41c05ef56e0d80e1388980d33a92c983f80a08ccbe2c1697bac63b35f21e3b76"
+      },
+      "TaxClearance": {
+        "vcHash": "0x3742f97863fd39c3f2a17700c0b02d323d22a6620e0c92dbc6b4c7ad866fbaa1",
+        "kind": 3,
+        "subject": "0xe0556c4aef18a99fe69c3782a18a43a7e1883df8f16fd4d6a7ad83d2dc6f8fa8",
+        "claimHash": "0x0a307c02617553192be63f5f893b5eb4d2c7c75031ad0e450952dcc3b418a916"
+      }
+    },
+    "estate-F": {
+      "Death": {
+        "vcHash": "0xa93de5c31bc2a5b6fad62c2eb879f4ed09339d186113cd4fe51cc93248963397",
+        "kind": 1,
+        "subject": "0xc924ddf14fe3ad2f1bd9aeec9a249da11a37eac3dfef60dc985d1ccdf7995e25",
+        "claimHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "Heirship": {
+        "vcHash": "0x6431dd8ad8f91ffd5077b9602ea602f31f709f46da70157eca646fa1927cfd37",
+        "kind": 2,
+        "subject": "0xc924ddf14fe3ad2f1bd9aeec9a249da11a37eac3dfef60dc985d1ccdf7995e25",
+        "claimHash": "0xee69da691507239a6a67ef64257a9b0fe9df188e15fd4246356f479ba7ff3ed8"
+      },
+      "TaxClearance": {
+        "vcHash": "0x49a4d00aed04d384a2b44e7ccf05910711bcf7017645e9a2886fb95a7587068f",
+        "kind": 3,
+        "subject": "0xc924ddf14fe3ad2f1bd9aeec9a249da11a37eac3dfef60dc985d1ccdf7995e25",
+        "claimHash": "0x0a307c02617553192be63f5f893b5eb4d2c7c75031ad0e450952dcc3b418a916"
+      }
+    }
+  },
+  "heirF3": "0x88A02763791651A1cb9b0Db2e3D9a17A45467338",
+  "note": "所有身分都是模擬身分；heirF3 的私鑰產生後即丟棄（沒有存檔），常駐案件 F 永遠湊不齊 3/3；示範代幣、NFT 不是真資產。",
+  "deployerBalanceAfter": "13657110000000000",
+  "summary": {
+    "steps": 115,
+    "txs": 103,
+    "simulated": 12,
+    "failed": 0,
+    "invariant": {
+      "vaultMec": "100000000000000",
+      "mecHeld": "100000000000000",
+      "vaultDusd": "300000000000000000000",
+      "dusdHeld": "300000000000000000000"
+    }
+  }
+}
