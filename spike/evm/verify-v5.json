@@ -1,0 +1,356 @@
+{
+  "file": "out-testnet-evm-v5.json",
+  "verifiedAt": "2026-11-12T07:12:06.926Z",
+  "rpc": "http://118.175.0.249:8545",
+  "tag": "testnet-r5",
+  "tagCommit": "fec0e06b9270b236bc71621843499d8eea06306a",
+  "pass": true,
+  "counts": {
+    "checks": 30,
+    "failed": 0,
+    "tx": 78,
+    "steps": 98,
+    "simulated": 20
+  },
+  "bytecode": {
+    "anchors": {
+      "address": "0x805e1162775c2028e4f98803d7d8276cddce6b69",
+      "contract": "CredentialAnchor",
+      "bytes": 2059,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 0
+    },
+    "regMe": {
+      "address": "0x12292d65805fa937175255ff8dcc5a69f6a04a46",
+      "contract": "IdentityRegistry",
+      "bytes": 5887,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 4
+    },
+    "regDemo": {
+      "address": "0xc1955cdb8aea6d83a7012de0950cf7628f62e7b5",
+      "contract": "IdentityRegistry",
+      "bytes": 5887,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 4
+    },
+    "module": {
+      "address": "0x2c76341dc1c347605226ef7a5d4c4c7f7d8ce694",
+      "contract": "SuccessionModule",
+      "bytes": 21780,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 14
+    },
+    "compR": {
+      "address": "0xdc39eeac24db170fda133a2c6bda592263197bf2",
+      "contract": "Compliance",
+      "bytes": 1241,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 3
+    },
+    "compS": {
+      "address": "0xf4cf25830663efbe1238e1fc2687adda285cdb7a",
+      "contract": "Compliance",
+      "bytes": 1241,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 3
+    },
+    "tokenR": {
+      "address": "0x1f91cbf3231055f2ee25aa907ad1cfe52efa2817",
+      "contract": "SecurityToken",
+      "bytes": 5127,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 0
+    },
+    "tokenS": {
+      "address": "0xe0e0f0f116549e14b7d36b996a51c12b1c3b2a4a",
+      "contract": "SecurityToken",
+      "bytes": 5127,
+      "sameAsTag": true,
+      "immutableSlotsMasked": 0
+    }
+  },
+  "numbers": {
+    "S": {
+      "spouse": {
+        "shares": "3000",
+        "deltaWei": "166660000000000",
+        "dividendPaidEvent": "166660000000000",
+        "source": "鏈上 5277381→5277382 歷史餘額"
+      },
+      "child1": {
+        "shares": "3000",
+        "deltaWei": "166660000000000",
+        "dividendPaidEvent": "166660000000000",
+        "source": "鏈上 5277381→5277382 歷史餘額"
+      },
+      "child2": {
+        "escrowed": {
+          "heirDid": "0x8426c9f84e488a9ef5cf0cc4096f5dcc3f4811286e9b07e61e074bec6a042a8f",
+          "amount": "3000",
+          "dividend": "166680000000000"
+        },
+        "released": {
+          "wallet": "0xcD1bD47b107455504e8f39B84107236c9aC50C6B",
+          "amount": "3000",
+          "dividend": "166680000000000"
+        }
+      }
+    },
+    "R": {
+      "1788228745702": {
+        "mode": "直接撥付",
+        "shares": "2500",
+        "deltaWei": "75000000000000",
+        "source": "鏈上 5277338→5277339 歷史餘額"
+      },
+      "1788228745703": {
+        "mode": "直接撥付",
+        "shares": "2500",
+        "deltaWei": "75000000000000",
+        "source": "鏈上 5277338→5277339 歷史餘額"
+      },
+      "隊員 ME ID": {
+        "mode": "託管",
+        "escrowedShares": "2500",
+        "escrowedDividendWei": "75000000000000"
+      },
+      "2602273538161": {
+        "mode": "託管",
+        "escrowedShares": "2500",
+        "escrowedDividendWei": "75000000000000"
+      }
+    },
+    "moduleNativeWei": "150000000000000",
+    "dividendHeldWei": "150000000000000",
+    "memberMainNonce": 0,
+    "rest": {
+      "height": 5277314,
+      "kycLevel": "KYC_LEVEL_TWO",
+      "status": "DID_STATUS_ACTIVE",
+      "hasSub": false,
+      "sameAddress": true
+    }
+  },
+  "checks": [
+    {
+      "name": "每筆交易收據成功、寄件位址與紀錄相同",
+      "ok": 78,
+      "tx": 78
+    },
+    {
+      "name": "紀錄檔失敗步數為 0",
+      "ok": true,
+      "steps": 98,
+      "failed": 0,
+      "simulated": 20
+    },
+    {
+      "name": "位元組碼與 testnet-r5（fec0e06b92）相同：anchors",
+      "ok": true,
+      "address": "0x805e1162775c2028e4f98803d7d8276cddce6b69",
+      "bytes": 2059,
+      "localBytes": 2059,
+      "immutableSlotsMasked": 0
+    },
+    {
+      "name": "位元組碼與 testnet-r5（fec0e06b92）相同：regMe",
+      "ok": true,
+      "address": "0x12292d65805fa937175255ff8dcc5a69f6a04a46",
+      "bytes": 5887,
+      "localBytes": 5887,
+      "immutableSlotsMasked": 4
+    },
+    {
+      "name": "位元組碼與 testnet-r5（fec0e06b92）相同：regDemo",
+      "ok": true,
+      "address": "0xc1955cdb8aea6d83a7012de0950cf7628f62e7b5",
+      "bytes": 5887,
+      "localBytes": 5887,
+      "immutableSlotsMasked": 4
+    },
+    {
+      "name": "位元組碼與 testnet-r5（fec0e06b92）相同：module",
+      "ok": true,
+      "address": "0x2c76341dc1c347605226ef7a5d4c4c7f7d8ce694",
+      "bytes": 21780,
+      "localBytes": 21780,
+      "immutableSlotsMasked": 14
+    },
+    {
+      "name": "位元組碼與 testnet-r5（fec0e06b92）相同：compR",
+      "ok": true,
+      "address": "0xdc39eeac24db170fda133a2c6bda592263197bf2",
+      "bytes": 1241,
+      "localBytes": 1241,
+      "immutableSlotsMasked": 3
+    },
+    {
+      "name": "位元組碼與 testnet-r5（fec0e06b92）相同：compS",
+      "ok": true,
+      "address": "0xf4cf25830663efbe1238e1fc2687adda285cdb7a",
+      "bytes": 1241,
+      "localBytes": 1241,
+      "immutableSlotsMasked": 3
+    },
+    {
+      "name": "位元組碼與 testnet-r5（fec0e06b92）相同：tokenR",
+      "ok": true,
+      "address": "0x1f91cbf3231055f2ee25aa907ad1cfe52efa2817",
+      "bytes": 5127,
+      "localBytes": 5127,
+      "immutableSlotsMasked": 0
+    },
+    {
+      "name": "位元組碼與 testnet-r5（fec0e06b92）相同：tokenS",
+      "ok": true,
+      "address": "0xe0e0f0f116549e14b7d36b996a51c12b1c3b2a4a",
+      "bytes": 5127,
+      "localBytes": 5127,
+      "immutableSlotsMasked": 0
+    },
+    {
+      "name": "S spouse 持有 3,000 股（鏈上）",
+      "ok": true,
+      "shares": "3000"
+    },
+    {
+      "name": "S child1 持有 3,000 股（鏈上）",
+      "ok": true,
+      "shares": "3000"
+    },
+    {
+      "name": "S child2 持有 3,000 股（鏈上）",
+      "ok": true,
+      "shares": "3000"
+    },
+    {
+      "name": "S spouse 分割前後 MEC 餘額差 166,660,000,000,000 wei",
+      "ok": true,
+      "delta": "166660000000000",
+      "dividendPaidEvent": "166660000000000",
+      "source": "鏈上 5277381→5277382 歷史餘額"
+    },
+    {
+      "name": "S child1 分割前後 MEC 餘額差 166,660,000,000,000 wei",
+      "ok": true,
+      "delta": "166660000000000",
+      "dividendPaidEvent": "166660000000000",
+      "source": "鏈上 5277381→5277382 歷史餘額"
+    },
+    {
+      "name": "S 次子託管股利 166,680,000,000,000 wei（Escrowed 事件）",
+      "ok": true,
+      "escrowed": [
+        {
+          "heirDid": "0x8426c9f84e488a9ef5cf0cc4096f5dcc3f4811286e9b07e61e074bec6a042a8f",
+          "amount": "3000",
+          "dividend": "166680000000000"
+        }
+      ]
+    },
+    {
+      "name": "S 次子 EscrowReleased 166,680,000,000,000 wei＋3,000 股",
+      "ok": true,
+      "released": [
+        {
+          "wallet": "0xcD1bD47b107455504e8f39B84107236c9aC50C6B",
+          "amount": "3000",
+          "dividend": "166680000000000"
+        }
+      ]
+    },
+    {
+      "name": "S 結束後模組持有 S 股 0",
+      "ok": true,
+      "moduleSharesS": "0"
+    },
+    {
+      "name": "R 1788228745702 直接撥付 2,500 股＋餘額差 75,000,000,000,000 wei",
+      "ok": true,
+      "shares": "2500",
+      "delta": "75000000000000",
+      "dividendPaidEvent": "75000000000000",
+      "source": "鏈上 5277338→5277339 歷史餘額"
+    },
+    {
+      "name": "R 1788228745703 直接撥付 2,500 股＋餘額差 75,000,000,000,000 wei",
+      "ok": true,
+      "shares": "2500",
+      "delta": "75000000000000",
+      "dividendPaidEvent": "75000000000000",
+      "source": "鏈上 5277338→5277339 歷史餘額"
+    },
+    {
+      "name": "R 隊員 ME ID 託管 2,500 股＋75,000,000,000,000 wei",
+      "ok": true,
+      "shares": "0",
+      "escrowedShares": "2500",
+      "escrowedDividendWei": "75000000000000"
+    },
+    {
+      "name": "R 2602273538161 託管 2,500 股＋75,000,000,000,000 wei",
+      "ok": true,
+      "shares": "0",
+      "escrowedShares": "2500",
+      "escrowedDividendWei": "75000000000000"
+    },
+    {
+      "name": "隊員那一格判斷與鏈上一致（乙）",
+      "ok": true,
+      "kind": "乙",
+      "mainKeyType": 0,
+      "authPubKeyType": null,
+      "meHeight": 5277314,
+      "authHeight": 5277314
+    },
+    {
+      "name": "模組 MEC 餘額＝dividendHeld 且為 1e10 倍數",
+      "ok": true,
+      "moduleNativeWei": "150000000000000",
+      "dividendHeldWei": "150000000000000"
+    },
+    {
+      "name": "隊員主帳戶 EVM nonce 仍為 0（沒有用它送交易）",
+      "ok": true,
+      "nonce": 0
+    },
+    {
+      "name": "隊員 DidInfo 中繼成功、事件 kycLevel＝2",
+      "ok": true,
+      "tx": "0x848ea337e878bf8511ab7fb92c161b92601ed71892020f91b286b9f8d552ccf6",
+      "block": "5277316",
+      "kycLevel": 2,
+      "meHeight": "5277314",
+      "mainKeyType": 0,
+      "walletSource": 0
+    },
+    {
+      "name": "REST 同高度重查與中繼一致",
+      "ok": true,
+      "height": 5277314,
+      "kycLevel": "KYC_LEVEL_TWO",
+      "status": "DID_STATUS_ACTIVE",
+      "hasSub": false,
+      "sameAddress": true
+    },
+    {
+      "name": "2b K1 來源 2、isVerified（模擬身分）",
+      "ok": true,
+      "wallet": "0xdC368592B11F80b22FE3122B24309045bDE26129",
+      "source": 2,
+      "isVerified": true
+    },
+    {
+      "name": "2b K2 自證後來源 3，交易寄件人是 K2（模擬身分）",
+      "ok": true,
+      "wallet": "0xAb903B8F7F4D7Df3393ba4D72087AF75E19B8F2E",
+      "source": 3,
+      "tx": "0x948051fda013278f0d03e21073004e32a7d14eaa6d904f9bd00c15734f6c10e4"
+    },
+    {
+      "name": "2b 陌生人替 K2 自證被擋（eth_call 模擬）",
+      "ok": true
+    }
+  ]
+}

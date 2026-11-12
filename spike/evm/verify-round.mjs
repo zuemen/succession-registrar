@@ -64,9 +64,10 @@ function buildArtifacts() {
     ref = execFileSync("git", ["-C", ROOT, "rev-parse", `${TAG}^{commit}`], { encoding: "utf8", timeout: 20_000 }).trim();
     const tar = join(dir, "src.tar");
     execFileSync("git", ["-C", ROOT, "archive", "--format=tar", "-o", tar, TAG, "contracts/succession-evm"], { timeout: 60_000 });
-    execFileSync("tar", ["-xf", tar.replace(/\\/g, "/"), "-C", dir.replace(/\\/g, "/")], { timeout: 60_000 });
+    // 用相對路徑：Git Bash 的 GNU tar 會把「C:」當成遠端主機
+    execFileSync("tar", ["-xf", "src.tar"], { cwd: dir, timeout: 60_000 });
   }
-  execFileSync("forge", ["build", "--skip", "test", "--skip", "script"], { cwd: proj, timeout: 300_000, stdio: ["ignore", "ignore", "inherit"] });
+  execFileSync("forge", ["build", "--skip", "test", "--skip", "script"], { cwd: proj, timeout: 300_000, stdio: "pipe" });
   const art = (n) => JSON.parse(readFileSync(join(proj, `out/${n}.sol/${n}.json`), "utf8"));
   const res = Object.fromEntries(["CredentialAnchor", "IdentityRegistry", "Compliance", "SecurityToken", "SuccessionModule"].map((n) => [n, art(n)]));
   rmSync(dir, { recursive: true, force: true });
