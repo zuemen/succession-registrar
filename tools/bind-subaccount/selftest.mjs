@@ -14,7 +14,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const SECRETS = resolve(here, "../../.secrets");
 const KEYFILE = resolve(SECRETS, "bind-selftest.json");
 const OUT = resolve(here, "selftest-result.json");
-const USER_MAIN = "me14snptxkz77h3ef9jf3zmypwffjfgzenn7tvy83";
+// T6 要查的主帳戶由環境變數 ME_MAIN 給（個人帳戶位址不寫死在程式裡）；沒給就略過 T6
+const USER_MAIN = process.env.ME_MAIN ?? "";
 const res = { at: new Date().toISOString(), chain: L.NET.chainId, tests: [] };
 const rec = (name, ok, extra = {}) => {
   res.tests.push({ name, ok, ...extra });
@@ -87,7 +88,9 @@ if (p4.ok) {
 }
 
 // T6 唯讀 simulate：creator＝本人 ME ID 主帳戶，隨機公鑰（不是本人的鑰；simulate 不驗簽、不上鏈、不改狀態）
-for (const algo of ["keccak", "ripemd"]) {
+// 注意：T6 的結果只反映「送進去的公鑰型別」，不能用來判斷該主帳戶是 Keccak 型還是 Cosmos 型
+// （對任何鏈上公鑰還是空的帳戶都會得到同樣結果）；帳戶型別只能看 auth 帳戶的 pub_key.@type。
+for (const algo of USER_MAIN ? ["keccak", "ripemd"] : []) {
   const priv = secp256k1.utils.randomPrivateKey();
   const s = { priv, pub: secp256k1.getPublicKey(priv, true), algo };
   const msg = L.anyMsgCreateSubAccount({ creator: USER_MAIN, ...L.subAccountFor(s.pub) });

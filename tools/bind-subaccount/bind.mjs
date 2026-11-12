@@ -10,7 +10,12 @@ import readline from "node:readline";
 import * as L from "./lib.mjs";
 
 const args = process.argv.slice(2);
-const TARGET = args.find((a) => a.startsWith("me1")) ?? "me14snptxkz77h3ef9jf3zmypwffjfgzenn7tvy83";
+// 主帳戶位址一律由命令列或環境變數 ME_MAIN 給，不寫死在程式裡（個人帳戶位址不進版控）
+const TARGET = args.find((a) => a.startsWith("me1")) ?? process.env.ME_MAIN;
+if (!TARGET) {
+  console.error("用法：node bind.mjs <主帳戶 me1…> [send]（或設環境變數 ME_MAIN）");
+  process.exit(2);
+}
 const SEND = args.includes("send");
 const line = (s = "") => console.log(s);
 

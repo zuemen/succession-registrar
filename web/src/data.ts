@@ -124,7 +124,7 @@ export function plainStep(s: string): string {
     .replace(/^ME 中繼 DidInfo 隊員 ME ID/, "從 ME 鏈上讀隊員 ME ID（真人）的資料寫進身分註冊表（只讀，不簽任何東西）")
     .replace(/bindToken/, "合規模組綁定代幣")
     .replace(/addAgent self/, "發行公司暫時把自己設成代幣管理者")
-    .replace(/setSuccessionModule（模組成為 agent，之後不能移除）/, "設定繼承模組（之後不能移除，發行公司也不能單方過戶）")
+    .replace(/setSuccessionModule（模組成為 agent，之後不能移除）/, "設定繼承模組（之後不能移除；案件進行中發行公司加回管理權限也強轉不了）")
     .replace(/removeAgent self（發行公司不能繞過閘門）/, "發行公司移除自己的管理權限（不能繞過閘門）")
     .replace(/removeAgent self/, "發行公司移除自己的管理權限")
     .replace(/發行公司（已不是 agent）不能強制過戶/, "發行公司（已不是管理者）不能強制過戶")
