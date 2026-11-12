@@ -2,11 +2,11 @@
   "note": "ME 測試網 EVM（chain id 400）第 5 輪常駐案件 P（卡在 2/3 簽名、永遠不結案）與對照組 C（一般 ERC-3643 forcedTransfer）。所有身分都是模擬身分；示範代幣不是真股票；第三位繼承人的私鑰產生後即丟棄。",
   "round": 5,
   "source": "out-testnet-evm-v5-standing.json",
-  "generatedAt": "2026-11-12T07:54:29.136Z",
+  "generatedAt": "2026-11-12T08:05:13.524Z",
   "chainId": 400,
   "rpc": "http://118.175.0.249:8545",
   "module": "0x2c76341dc1c347605226ef7a5d4c4c7f7d8ce694",
-  "token": "0xb1cb0ab3c903445dd88b56c7df46aed8872eebd2",
+  "stock": "0xb1cb0ab3c903445dd88b56c7df46aed8872eebd2",
   "caseId": "3",
   "proposalNonce": 1,
   "shares": 9000,
@@ -125,7 +125,7 @@
     "deceasedBalance": "0"
   },
   "control": {
-    "token": "0x357c608431a35a1c99a5f6d6a307eed0b6fd4a15",
+    "stock": "0x357c608431a35a1c99a5f6d6a307eed0b6fd4a15",
     "agent": "0xac3A34CB9d7CebBA4E0F84D088bf876AC1E5CA57",
     "deceased": "0xDf36aC44794683b189fb61961E43Fa906aD2A99E",
     "heir1": "0xA47Da2E28E613a4980b902A59C91d0D113dE1363",

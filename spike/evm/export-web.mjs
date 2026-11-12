@@ -168,7 +168,7 @@ export function buildStanding(o) {
     chainId: o.chainId,
     rpc,
     module: o.contracts.module,
-    token: P.token,
+    stock: P.token, // 欄位不叫 token：gitleaks 的 generic-api-key 會把「token＋十六進位位址」誤判成金鑰
     caseId: P.caseId,
     proposalNonce: P.proposalNonce,
     shares: 9000,
@@ -194,7 +194,7 @@ export function buildStanding(o) {
       deceasedBalance: S.balances.deceased,
     },
     control: {
-      token: C.token, agent: C.agent, deceased: C.deceased, heir1: C.heir1,
+      stock: C.token, agent: C.agent, deceased: C.deceased, heir1: C.heir1,
       tx: C.tx, block: C.block, gasUsed: C.gasUsed, status: C.status,
       measures: C.measures, balancesAfter: C.balancesAfter, positioning: C.positioning,
     },
@@ -231,7 +231,7 @@ export function exportStanding(outFile = resolve(here, "out-testnet-evm-v5-stand
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url) && process.argv[2] === "--standing") {
   // node export-web.mjs --standing [紀錄檔]
   const d = exportStanding(process.argv[3] ? resolve(process.argv[3]) : undefined);
-  console.log("已寫常駐案件前端資料 web/public/standing.json：案號", d.caseId, "代幣", d.token, "快照區塊", d.snapshot.block);
+  console.log("已寫常駐案件前端資料 web/public/standing.json：案號", d.caseId, "代幣", d.stock, "快照區塊", d.snapshot.block);
 } else if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url) && process.argv[2] === "--v5") {
   // node export-web.mjs --v5 [紀錄檔]
   const d = exportWebV5(process.argv[3] ? resolve(process.argv[3]) : undefined);

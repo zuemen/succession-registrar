@@ -20,7 +20,7 @@ export type StandingData = {
   chainId: number;
   rpc: string;
   module: string;
-  token: string;
+  stock: string; // 示範代幣合約位址
   caseId: string;
   proposalNonce: number;
   shares: number;
@@ -32,7 +32,7 @@ export type StandingData = {
     block: number; at: string; status: number; consentCount: number; heirs: number; commonPool: string; commonDividendWei: string;
     proposalNonce: number; consented: boolean[]; heirBalances: string[]; moduleBalance: string; deceasedBalance: string;
   };
-  control: { token: string; tx: string; block: string; measures: { transactions: number; sharesMoved: number }; balancesAfter: { heir1: string; deceased: string } };
+  control: { stock: string; tx: string; block: string; measures: { transactions: number; sharesMoved: number }; balancesAfter: { heir1: string; deceased: string } };
   recheck: { rpc: string; cast: string[]; curl: string[]; script: string };
 };
 
@@ -68,7 +68,7 @@ async function readStanding(s: StandingData): Promise<View> {
   const [cs, ...rest] = await Promise.all([
     call(s.module, encodeCaseStatus(s.caseId)),
     ...[0, 1, 2].map((i) => call(s.module, encodeConsented(s.caseId, s.proposalNonce, i))),
-    ...s.addresses.heirs.map((h) => call(s.token, encodeBalanceOf(h))),
+    ...s.addresses.heirs.map((h) => call(s.stock, encodeBalanceOf(h))),
   ]);
   const st = decodeCaseStatus(cs);
   return {
