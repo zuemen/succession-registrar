@@ -5,14 +5,15 @@
 // 本機 wrangler pages dev 沒設 TRY_API（.dev.vars 寫 TRY_API= 留空）時，照舊在這裡直接跑。
 import { handleTry } from "../../../server/try.js";
 import pool from "../../../server/try-pool.json" with { type: "json" };
+import meid from "../../../server/try-meid.json" with { type: "json" };
 
 const fail = (status, code, error) =>
   new Response(JSON.stringify({ ok: false, code, error }), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 
 export async function onRequest({ request, env }) {
-  if (!env.TRY_API) return handleTry(request, env, { pool });
+  if (!env.TRY_API) return handleTry(request, env, { pool, meid });
   const u = new URL(request.url);
-  const m = u.pathname.match(/^\/api\/try\/(start|sign|info|stats|faucet)$/);
+  const m = u.pathname.match(/^\/api\/try\/(start|sign|info|stats|faucet|meid|meid-case|meid-sign|meid-stats)$/);
   if (!m) return fail(404, "NOT_FOUND", "沒有這個端點。");
   if (request.method !== "GET" && request.method !== "POST") return fail(405, "METHOD", "只收 GET／POST。");
   const body = request.method === "POST" ? await request.text() : undefined;

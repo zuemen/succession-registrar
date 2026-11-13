@@ -1,0 +1,1138 @@
+{
+ "note": "圍爐 Hearthround M1「用你的 ME ID 參加」：正式身分註冊表與真 ME ID 體驗案件（make-meid-pool.mjs 產生）。被繼承人是 ME 測試網既有測試帳號，不是真人遺產。不含金鑰。",
+ "chainId": 400,
+ "module": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+ "regMe": "0x2d718c1a62421a7efbcd5cdbe5954e083d4fce5e",
+ "anchors": "0x638187cb0a4e43447f646ab693425af7366be9d7",
+ "regMeFromBlock": 5282022,
+ "logRange": 10000,
+ "symbol": "TRY-MEID",
+ "shares": "1000",
+ "generatedAt": "2026-11-13T05:22:00.074Z",
+ "cases": [
+  {
+   "caseId": "50",
+   "token": "0x7eb0ce08054267d8208d4a1fd2493bb9b6cea45c",
+   "deceased": "0x277c6db71ed51c59bba07452cd8d4b9fa26ba9b4",
+   "deceasedRef": "0x399c023ae8b452a57455f4edbe86fa2b00830a082a1856ff806374544705aa98",
+   "taxVc": "0x2972d299abcae64671d6e678aa48a854841ca1f95c4c0fa646593ff589a28629"
+  },
+  {
+   "caseId": "51",
+   "token": "0x7eb0ce08054267d8208d4a1fd2493bb9b6cea45c",
+   "deceased": "0xfa46f1bcbaec8a942636543a1eba6fc5c3377906",
+   "deceasedRef": "0x80f51bef58bc8d46e0c91ce9a992b9b4024c81341ed8c09ca81f0e72f1949e09",
+   "taxVc": "0x98aabc222a88f7d52c50d8241747f31457a76a2928167a3836e5ce38cf97eb8c"
+  },
+  {
+   "caseId": "52",
+   "token": "0x7eb0ce08054267d8208d4a1fd2493bb9b6cea45c",
+   "deceased": "0x6fb39754ebd27ca55d27bf250e81e6fbbc3948db",
+   "deceasedRef": "0xd13649618e64b48c2ecf1fe36d5be03fddf5b858fdc3229975ea5a3999bd75dc",
+   "taxVc": "0xb937900bd4b5d10acb93527b8b34cbf7cd58e790bf8291e0eb82754bf3be24da"
+  },
+  {
+   "caseId": "53",
+   "token": "0xe04bbeb55f33d7a4d21fa894e0cec959a2508abb",
+   "deceased": "0x277c6db71ed51c59bba07452cd8d4b9fa26ba9b4",
+   "deceasedRef": "0x399c023ae8b452a57455f4edbe86fa2b00830a082a1856ff806374544705aa98",
+   "taxVc": "0x2972d299abcae64671d6e678aa48a854841ca1f95c4c0fa646593ff589a28629"
+  },
+  {
+   "caseId": "54",
+   "token": "0xe04bbeb55f33d7a4d21fa894e0cec959a2508abb",
+   "deceased": "0xfa46f1bcbaec8a942636543a1eba6fc5c3377906",
+   "deceasedRef": "0x80f51bef58bc8d46e0c91ce9a992b9b4024c81341ed8c09ca81f0e72f1949e09",
+   "taxVc": "0x98aabc222a88f7d52c50d8241747f31457a76a2928167a3836e5ce38cf97eb8c"
+  },
+  {
+   "caseId": "55",
+   "token": "0xe04bbeb55f33d7a4d21fa894e0cec959a2508abb",
+   "deceased": "0x6fb39754ebd27ca55d27bf250e81e6fbbc3948db",
+   "deceasedRef": "0xd13649618e64b48c2ecf1fe36d5be03fddf5b858fdc3229975ea5a3999bd75dc",
+   "taxVc": "0xb937900bd4b5d10acb93527b8b34cbf7cd58e790bf8291e0eb82754bf3be24da"
+  }
+ ],
+ "abi": {
+  "module": [
+   {
+    "type": "function",
+    "name": "attachTaxClearance",
+    "inputs": [
+     {
+      "name": "caseId",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "taxVc",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+   },
+   {
+    "type": "function",
+    "name": "caseStatus",
+    "inputs": [
+     {
+      "name": "caseId",
+      "type": "uint256",
+      "internalType": "uint256"
+     }
+    ],
+    "outputs": [
+     {
+      "name": "status",
+      "type": "uint8",
+      "internalType": "uint8"
+     },
+     {
+      "name": "consentCount",
+      "type": "uint32",
+      "internalType": "uint32"
+     },
+     {
+      "name": "heirs",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "commonPool",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "commonDividend",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "proposalNonce",
+      "type": "uint32",
+      "internalType": "uint32"
+     }
+    ],
+    "stateMutability": "view"
+   },
+   {
+    "type": "function",
+    "name": "consentDigest",
+    "inputs": [
+     {
+      "name": "caseId",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "heirIdx",
+      "type": "uint256",
+      "internalType": "uint256"
+     }
+    ],
+    "outputs": [
+     {
+      "name": "",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     }
+    ],
+    "stateMutability": "view"
+   },
+   {
+    "type": "function",
+    "name": "consented",
+    "inputs": [
+     {
+      "name": "",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "",
+      "type": "uint32",
+      "internalType": "uint32"
+     },
+     {
+      "name": "",
+      "type": "uint256",
+      "internalType": "uint256"
+     }
+    ],
+    "outputs": [
+     {
+      "name": "",
+      "type": "bool",
+      "internalType": "bool"
+     }
+    ],
+    "stateMutability": "view"
+   },
+   {
+    "type": "function",
+    "name": "escrowed",
+    "inputs": [
+     {
+      "name": "",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     }
+    ],
+    "outputs": [
+     {
+      "name": "",
+      "type": "uint256",
+      "internalType": "uint256"
+     }
+    ],
+    "stateMutability": "view"
+   },
+   {
+    "type": "function",
+    "name": "executePartition",
+    "inputs": [
+     {
+      "name": "caseId",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "courtVc",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+   },
+   {
+    "type": "function",
+    "name": "getCase",
+    "inputs": [
+     {
+      "name": "caseId",
+      "type": "uint256",
+      "internalType": "uint256"
+     }
+    ],
+    "outputs": [
+     {
+      "name": "",
+      "type": "tuple",
+      "internalType": "struct SuccessionModule.Case",
+      "components": [
+       {
+        "name": "token",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "deceased",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "deceasedDid",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       },
+       {
+        "name": "status",
+        "type": "uint8",
+        "internalType": "enum SuccessionModule.Status"
+       },
+       {
+        "name": "openedAt",
+        "type": "uint64",
+        "internalType": "uint64"
+       },
+       {
+        "name": "openedBy",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "deathVc",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       },
+       {
+        "name": "heirshipVc",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       },
+       {
+        "name": "taxVc",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       },
+       {
+        "name": "courtVc",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       },
+       {
+        "name": "commonPool",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "commonDividend",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "heirDids",
+        "type": "bytes32[]",
+        "internalType": "bytes32[]"
+       },
+       {
+        "name": "wallets",
+        "type": "address[]",
+        "internalType": "address[]"
+       },
+       {
+        "name": "bps",
+        "type": "uint16[]",
+        "internalType": "uint16[]"
+       },
+       {
+        "name": "proposalNonce",
+        "type": "uint32",
+        "internalType": "uint32"
+       },
+       {
+        "name": "planHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       },
+       {
+        "name": "consentCount",
+        "type": "uint32",
+        "internalType": "uint32"
+       },
+       {
+        "name": "repIdx",
+        "type": "uint8",
+        "internalType": "uint8"
+       },
+       {
+        "name": "operator",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "approver",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "cancelRequested",
+        "type": "bool",
+        "internalType": "bool"
+       }
+      ]
+     }
+    ],
+    "stateMutability": "view"
+   },
+   {
+    "type": "function",
+    "name": "holdInCommon",
+    "inputs": [
+     {
+      "name": "caseId",
+      "type": "uint256",
+      "internalType": "uint256"
+     }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+   },
+   {
+    "type": "function",
+    "name": "proposePartition",
+    "inputs": [
+     {
+      "name": "caseId",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "bps",
+      "type": "uint16[]",
+      "internalType": "uint16[]"
+     }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+   },
+   {
+    "type": "function",
+    "name": "submitConsent",
+    "inputs": [
+     {
+      "name": "caseId",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "heirIdx",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "sig",
+      "type": "bytes",
+      "internalType": "bytes"
+     }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+   },
+   {
+    "type": "function",
+    "name": "submitPlan",
+    "inputs": [
+     {
+      "name": "caseId",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "heirshipVc",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     },
+     {
+      "name": "heirDids",
+      "type": "bytes32[]",
+      "internalType": "bytes32[]"
+     },
+     {
+      "name": "wallets",
+      "type": "address[]",
+      "internalType": "address[]"
+     }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+   },
+   {
+    "type": "event",
+    "name": "ConsentGiven",
+    "inputs": [
+     {
+      "name": "caseId",
+      "type": "uint256",
+      "indexed": true,
+      "internalType": "uint256"
+     },
+     {
+      "name": "proposalNonce",
+      "type": "uint32",
+      "indexed": true,
+      "internalType": "uint32"
+     },
+     {
+      "name": "heirDid",
+      "type": "bytes32",
+      "indexed": true,
+      "internalType": "bytes32"
+     },
+     {
+      "name": "signer",
+      "type": "address",
+      "indexed": false,
+      "internalType": "address"
+     }
+    ],
+    "anonymous": false
+   },
+   {
+    "type": "error",
+    "name": "AlreadyConsented",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "AlreadyVoted",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "BadPlan",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "BadQuorum",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "BadSignature",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "CancelNotRequested",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "CaseAlreadyOpen",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "ConsentsIncomplete",
+    "inputs": [
+     {
+      "name": "have",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "need",
+      "type": "uint256",
+      "internalType": "uint256"
+     }
+    ]
+   },
+   {
+    "type": "error",
+    "name": "ContentMismatch",
+    "inputs": [
+     {
+      "name": "kind",
+      "type": "uint8",
+      "internalType": "uint8"
+     }
+    ]
+   },
+   {
+    "type": "error",
+    "name": "DividendNotGranular",
+    "inputs": [
+     {
+      "name": "amount",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "granularity",
+      "type": "uint256",
+      "internalType": "uint256"
+     }
+    ]
+   },
+   {
+    "type": "error",
+    "name": "InClosurePeriod",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "InvalidCredential",
+    "inputs": [
+     {
+      "name": "kind",
+      "type": "uint8",
+      "internalType": "uint8"
+     }
+    ]
+   },
+   {
+    "type": "error",
+    "name": "NoProposal",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "NotAgentOfToken",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "NotApprover",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "NotEligible",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "NotHeir",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "NotIssuerOwner",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "NotOperator",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "NotRepresentative",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "NothingEscrowed",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "NothingToWithdraw",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "Reentrancy",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "SameOperatorApprover",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "TaxClearanceMissing",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "UnknownDeceased",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "WrongStatus",
+    "inputs": []
+   }
+  ],
+  "registry": [
+   {
+    "type": "function",
+    "name": "identity",
+    "inputs": [
+     {
+      "name": "wallet",
+      "type": "address",
+      "internalType": "address"
+     }
+    ],
+    "outputs": [
+     {
+      "name": "",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     }
+    ],
+    "stateMutability": "view"
+   },
+   {
+    "type": "function",
+    "name": "isTrustedIssuer",
+    "inputs": [
+     {
+      "name": "",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "",
+      "type": "address",
+      "internalType": "address"
+     }
+    ],
+    "outputs": [
+     {
+      "name": "",
+      "type": "bool",
+      "internalType": "bool"
+     }
+    ],
+    "stateMutability": "view"
+   },
+   {
+    "type": "function",
+    "name": "isVerified",
+    "inputs": [
+     {
+      "name": "wallet",
+      "type": "address",
+      "internalType": "address"
+     }
+    ],
+    "outputs": [
+     {
+      "name": "",
+      "type": "bool",
+      "internalType": "bool"
+     }
+    ],
+    "stateMutability": "view"
+   },
+   {
+    "type": "function",
+    "name": "meDid",
+    "inputs": [
+     {
+      "name": "",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     }
+    ],
+    "outputs": [
+     {
+      "name": "kycLevel",
+      "type": "uint8",
+      "internalType": "uint8"
+     },
+     {
+      "name": "active",
+      "type": "bool",
+      "internalType": "bool"
+     },
+     {
+      "name": "subAccount",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "meHeight",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
+      "name": "mainAccount",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "mainKeyType",
+      "type": "uint8",
+      "internalType": "uint8"
+     },
+     {
+      "name": "wallet",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "walletSource",
+      "type": "uint8",
+      "internalType": "uint8"
+     }
+    ],
+    "stateMutability": "view"
+   },
+   {
+    "type": "function",
+    "name": "relayDidInfo",
+    "inputs": [
+     {
+      "name": "did",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     },
+     {
+      "name": "kycLevel",
+      "type": "uint8",
+      "internalType": "uint8"
+     },
+     {
+      "name": "active",
+      "type": "bool",
+      "internalType": "bool"
+     },
+     {
+      "name": "subAccount",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "mainAccount",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "mainKeyType",
+      "type": "uint8",
+      "internalType": "uint8"
+     },
+     {
+      "name": "meHeight",
+      "type": "uint64",
+      "internalType": "uint64"
+     }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+   },
+   {
+    "type": "function",
+    "name": "walletOf",
+    "inputs": [
+     {
+      "name": "did",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     }
+    ],
+    "outputs": [
+     {
+      "name": "wallet",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "source",
+      "type": "uint8",
+      "internalType": "uint8"
+     }
+    ],
+    "stateMutability": "view"
+   },
+   {
+    "type": "event",
+    "name": "MeDidInfoRelayed",
+    "inputs": [
+     {
+      "name": "did",
+      "type": "bytes32",
+      "indexed": true,
+      "internalType": "bytes32"
+     },
+     {
+      "name": "kycLevel",
+      "type": "uint8",
+      "indexed": false,
+      "internalType": "uint8"
+     },
+     {
+      "name": "active",
+      "type": "bool",
+      "indexed": false,
+      "internalType": "bool"
+     },
+     {
+      "name": "subAccount",
+      "type": "address",
+      "indexed": true,
+      "internalType": "address"
+     },
+     {
+      "name": "mainAccount",
+      "type": "address",
+      "indexed": false,
+      "internalType": "address"
+     },
+     {
+      "name": "mainKeyType",
+      "type": "uint8",
+      "indexed": false,
+      "internalType": "uint8"
+     },
+     {
+      "name": "wallet",
+      "type": "address",
+      "indexed": true,
+      "internalType": "address"
+     },
+     {
+      "name": "walletSource",
+      "type": "uint8",
+      "indexed": false,
+      "internalType": "uint8"
+     },
+     {
+      "name": "meHeight",
+      "type": "uint64",
+      "indexed": false,
+      "internalType": "uint64"
+     },
+     {
+      "name": "relayer",
+      "type": "address",
+      "indexed": false,
+      "internalType": "address"
+     }
+    ],
+    "anonymous": false
+   },
+   {
+    "type": "error",
+    "name": "InconsistentDidInfo",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "ManualIdentityDisabled",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "NotAgent",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "NotMainAccount",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "NotOwner",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "NotRegistered",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "NotTrustedIssuer",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "StaleMeHeight",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "WalletTaken",
+    "inputs": []
+   }
+  ],
+  "anchors": [
+   {
+    "type": "function",
+    "name": "anchor",
+    "inputs": [
+     {
+      "name": "vcHash",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     },
+     {
+      "name": "kind",
+      "type": "uint8",
+      "internalType": "uint8"
+     },
+     {
+      "name": "subject",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     },
+     {
+      "name": "claimHash",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+   },
+   {
+    "type": "function",
+    "name": "get",
+    "inputs": [
+     {
+      "name": "vcHash",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     }
+    ],
+    "outputs": [
+     {
+      "name": "",
+      "type": "tuple",
+      "internalType": "struct CredentialAnchor.Anchor",
+      "components": [
+       {
+        "name": "kind",
+        "type": "uint8",
+        "internalType": "uint8"
+       },
+       {
+        "name": "issuer",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "subject",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       },
+       {
+        "name": "claimHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       },
+       {
+        "name": "anchoredAt",
+        "type": "uint64",
+        "internalType": "uint64"
+       },
+       {
+        "name": "revoked",
+        "type": "bool",
+        "internalType": "bool"
+       }
+      ]
+     }
+    ],
+    "stateMutability": "view"
+   },
+   {
+    "type": "function",
+    "name": "isValid",
+    "inputs": [
+     {
+      "name": "vcHash",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     },
+     {
+      "name": "kind",
+      "type": "uint8",
+      "internalType": "uint8"
+     },
+     {
+      "name": "subject",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     }
+    ],
+    "outputs": [
+     {
+      "name": "ok",
+      "type": "bool",
+      "internalType": "bool"
+     },
+     {
+      "name": "claimHash",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     }
+    ],
+    "stateMutability": "view"
+   },
+   {
+    "type": "error",
+    "name": "AlreadyAnchored",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "BadKind",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "NotAnchorIssuer",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "NotOwner",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "NotTrustedIssuer",
+    "inputs": []
+   }
+  ],
+  "token": [
+   {
+    "type": "function",
+    "name": "balanceOf",
+    "inputs": [
+     {
+      "name": "",
+      "type": "address",
+      "internalType": "address"
+     }
+    ],
+    "outputs": [
+     {
+      "name": "",
+      "type": "uint256",
+      "internalType": "uint256"
+     }
+    ],
+    "stateMutability": "view"
+   },
+   {
+    "type": "error",
+    "name": "CannotRemoveSuccessionModule",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "Frozen",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "Insufficient",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "IsPaused",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "NotAgent",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "NotCompliant",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "NotOwner",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "NotVerified",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "SuccessionLocked",
+    "inputs": []
+   },
+   {
+    "type": "error",
+    "name": "SuccessionModuleAlreadySet",
+    "inputs": []
+   }
+  ]
+ }
+}

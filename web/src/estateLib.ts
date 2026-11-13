@@ -36,8 +36,9 @@ export const shortId = (id: bigint | string) => {
   const s = BigInt(id).toString();
   return s.length > 8 ? `${s.slice(0, 4)}…${s.slice(-4)}` : s;
 };
-/** 繼承人 ME ID 雜湊提示：和合約、引擎的 didRef 相同（sha256(utf8)），號碼本身不上鏈 */
-export const didHint = (id: string) => sha256(toHex(id.trim()));
+/** 繼承人 ME ID 雜湊：和正式身分註冊表、引擎的 didRef("did:me:<號碼>") 相同（sha256(utf8)），號碼本身不上鏈。
+ *  （M3 修正：原本少了 "did:me:" 前綴，算出來的雜湊對不上註冊表的 ME ID 雜湊。） */
+export const didHint = (id: string) => sha256(toHex(`did:me:${id.trim()}`));
 
 const hex = (n: number | bigint) => "0x" + BigInt(n).toString(16);
 

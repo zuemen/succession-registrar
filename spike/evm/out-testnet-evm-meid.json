@@ -1,0 +1,518 @@
+{
+  "round": "meid-pool",
+  "kind": "try-meid-pool",
+  "local": false,
+  "chainId": 400,
+  "rpc": "http://118.175.0.249:8545",
+  "steps": [
+    {
+      "step": "正式註冊表授權 tryRelay 為 DidInfo 中繼（主題 1）",
+      "ok": true,
+      "at": "2026-11-13T05:19:12.326Z",
+      "tx": "0x77594df2c5502d3684d7a8e9278767a1a42b7af20b1fff06b75e502d205b255f",
+      "from": "0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c",
+      "to": "0x2d718c1a62421a7efbcd5cdbe5954e083d4fce5e",
+      "fn": "setTrustedIssuer",
+      "gasUsed": "48475",
+      "block": "5293541"
+    },
+    {
+      "step": "錨點授權 tryRelay 只發繼承系統表（體驗用模擬戶政）",
+      "ok": true,
+      "at": "2026-11-13T05:19:17.032Z",
+      "tx": "0x265dc4e62aeac87898cb714a259a1d731357f59aafc7dee1d94c9cd64bfaeeba",
+      "from": "0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c",
+      "to": "0x638187cb0a4e43447f646ab693425af7366be9d7",
+      "fn": "setIssuer",
+      "gasUsed": "47733",
+      "block": "5293542"
+    },
+    {
+      "step": "錨定死亡證明 1788228745701（模擬戶政）",
+      "ok": true,
+      "at": "2026-11-13T05:19:22.485Z",
+      "tx": "0x8809abbe5867992e08462c73ec453c01f9bef39e4941802a0e66baa1382b3759",
+      "from": "0xDE2D45c825e0353F105aDB86b9E1d4Ab6c1106B3",
+      "to": "0x638187cb0a4e43447f646ab693425af7366be9d7",
+      "fn": "anchor",
+      "gasUsed": "97381",
+      "block": "5293543"
+    },
+    {
+      "step": "錨定完稅證明 1788228745701（模擬國稅局）",
+      "ok": true,
+      "at": "2026-11-13T05:19:27.417Z",
+      "tx": "0xf1cb7bfd3a328c8db4dc5731d13cd72100b39b7fae843d7904bbef5cf48339a7",
+      "from": "0x931aE2950Ae32E60F95bb0D17F809187862e939B",
+      "to": "0x638187cb0a4e43447f646ab693425af7366be9d7",
+      "fn": "anchor",
+      "gasUsed": "117665",
+      "block": "5293544"
+    },
+    {
+      "step": "錨定死亡證明 1788228745702（模擬戶政）",
+      "ok": true,
+      "at": "2026-11-13T05:19:32.058Z",
+      "tx": "0xc82d5b10506cb98a2b065ef2c84512fc43533713868c5e2aec0c83aeddef0dd3",
+      "from": "0xDE2D45c825e0353F105aDB86b9E1d4Ab6c1106B3",
+      "to": "0x638187cb0a4e43447f646ab693425af7366be9d7",
+      "fn": "anchor",
+      "gasUsed": "97393",
+      "block": "5293545"
+    },
+    {
+      "step": "錨定完稅證明 1788228745702（模擬國稅局）",
+      "ok": true,
+      "at": "2026-11-13T05:19:36.702Z",
+      "tx": "0x8cf0057bd09c50c957c81a033687a2b479842970381573885cdebba0da58b761",
+      "from": "0x931aE2950Ae32E60F95bb0D17F809187862e939B",
+      "to": "0x638187cb0a4e43447f646ab693425af7366be9d7",
+      "fn": "anchor",
+      "gasUsed": "117677",
+      "block": "5293546"
+    },
+    {
+      "step": "錨定死亡證明 1788228745703（模擬戶政）",
+      "ok": true,
+      "at": "2026-11-13T05:19:41.326Z",
+      "tx": "0x546d3657d07818467bad6c52f0ed33c2715ab2e4be78f0806b4f1e7cb0d3f046",
+      "from": "0xDE2D45c825e0353F105aDB86b9E1d4Ab6c1106B3",
+      "to": "0x638187cb0a4e43447f646ab693425af7366be9d7",
+      "fn": "anchor",
+      "gasUsed": "97393",
+      "block": "5293547"
+    },
+    {
+      "step": "錨定完稅證明 1788228745703（模擬國稅局）",
+      "ok": true,
+      "at": "2026-11-13T05:19:45.950Z",
+      "tx": "0x54ee4fd57fb11bd972c20dc220cc65621e0b7006e902ca9cc83aa3e5932996ba",
+      "from": "0x931aE2950Ae32E60F95bb0D17F809187862e939B",
+      "to": "0x638187cb0a4e43447f646ab693425af7366be9d7",
+      "fn": "anchor",
+      "gasUsed": "117677",
+      "block": "5293548"
+    },
+    {
+      "step": "deploy compMeid0",
+      "ok": true,
+      "at": "2026-11-13T05:19:51.569Z",
+      "tx": "0xefb30604b75b28f953f880d1d2f459d58414d98c9db0871f23fe2b38996f3015",
+      "from": "0x952725211A70a83C490dA1Fa59F98E1fa20E8203",
+      "contract": "Compliance",
+      "address": "0x64bb755482e8a7943e5a3a915a46bc131706cbbe",
+      "gasUsed": "350294",
+      "block": "5293549"
+    },
+    {
+      "step": "deploy tokenMeid0",
+      "ok": true,
+      "at": "2026-11-13T05:19:56.197Z",
+      "tx": "0x93d6cc168628afa5eb81945ab5c8fbf15a71a1709c491001a8c93cf68f740ea8",
+      "from": "0x952725211A70a83C490dA1Fa59F98E1fa20E8203",
+      "contract": "SecurityToken",
+      "address": "0x7eb0ce08054267d8208d4a1fd2493bb9b6cea45c",
+      "gasUsed": "1333099",
+      "block": "5293550"
+    },
+    {
+      "step": "bindToken 0",
+      "ok": true,
+      "at": "2026-11-13T05:20:00.865Z",
+      "tx": "0x2393c8d1e824574b89803d61ee1ff3acd34d05fb51bb314ec1c335a76b26da38",
+      "from": "0x952725211A70a83C490dA1Fa59F98E1fa20E8203",
+      "to": "0x64bb755482e8a7943e5a3a915a46bc131706cbbe",
+      "fn": "bindToken",
+      "gasUsed": "47321",
+      "block": "5293551"
+    },
+    {
+      "step": "setSuccessionModule 0",
+      "ok": true,
+      "at": "2026-11-13T05:20:05.505Z",
+      "tx": "0x9a13933211c594a171c22f9f788e0dd3ecf3dab4239fff916436e855360b1dc0",
+      "from": "0x952725211A70a83C490dA1Fa59F98E1fa20E8203",
+      "to": "0x7eb0ce08054267d8208d4a1fd2493bb9b6cea45c",
+      "fn": "setSuccessionModule",
+      "gasUsed": "70819",
+      "block": "5293552"
+    },
+    {
+      "step": "委任體驗用股務代理 0（經辦 tryOp、覆核 tryAp）",
+      "ok": true,
+      "at": "2026-11-13T05:20:10.147Z",
+      "tx": "0x7f82b8221c254184d060278d3a22db211c4af5a82786aa5694065bdf5e472112",
+      "from": "0x952725211A70a83C490dA1Fa59F98E1fa20E8203",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "appointRegistrar",
+      "gasUsed": "74510",
+      "block": "5293553"
+    },
+    {
+      "step": "發行公司 addAgent self（代幣 0）",
+      "ok": true,
+      "at": "2026-11-13T05:20:14.782Z",
+      "tx": "0x8cc51cdcd13a856fecbe24770d2a97d908a370c7df82eb572778b22638c34ae4",
+      "from": "0x952725211A70a83C490dA1Fa59F98E1fa20E8203",
+      "to": "0x7eb0ce08054267d8208d4a1fd2493bb9b6cea45c",
+      "fn": "addAgent",
+      "gasUsed": "47294",
+      "block": "5293554"
+    },
+    {
+      "step": "發 1000 股給被繼承人 1788228745701（代幣 0）",
+      "ok": true,
+      "at": "2026-11-13T05:20:19.413Z",
+      "tx": "0x222c2b601b6cec12cf7dffc02b83360102188ccfe791ce936bfea5e72f79e4c6",
+      "from": "0x952725211A70a83C490dA1Fa59F98E1fa20E8203",
+      "to": "0x7eb0ce08054267d8208d4a1fd2493bb9b6cea45c",
+      "fn": "mint",
+      "gasUsed": "89507",
+      "block": "5293555"
+    },
+    {
+      "step": "發 1000 股給被繼承人 1788228745702（代幣 0）",
+      "ok": true,
+      "at": "2026-11-13T05:20:24.040Z",
+      "tx": "0x7954484e48108cae20207fe09ee53c865026d8e99293333acaeb72404393e015",
+      "from": "0x952725211A70a83C490dA1Fa59F98E1fa20E8203",
+      "to": "0x7eb0ce08054267d8208d4a1fd2493bb9b6cea45c",
+      "fn": "mint",
+      "gasUsed": "72407",
+      "block": "5293556"
+    },
+    {
+      "step": "發 1000 股給被繼承人 1788228745703（代幣 0）",
+      "ok": true,
+      "at": "2026-11-13T05:20:28.664Z",
+      "tx": "0x1a87f7c1bd7888e8db36754ae22a60a68dca1926fa97eb84b2f0e6b338c296c3",
+      "from": "0x952725211A70a83C490dA1Fa59F98E1fa20E8203",
+      "to": "0x7eb0ce08054267d8208d4a1fd2493bb9b6cea45c",
+      "fn": "mint",
+      "gasUsed": "72407",
+      "block": "5293557"
+    },
+    {
+      "step": "發行公司 removeAgent self（代幣 0）",
+      "ok": true,
+      "at": "2026-11-13T05:20:33.915Z",
+      "tx": "0x5dd2447beb24ce437c5798537c6b53b8388fc2b4ea855a4173ab6e2d092ced35",
+      "from": "0x952725211A70a83C490dA1Fa59F98E1fa20E8203",
+      "to": "0x7eb0ce08054267d8208d4a1fd2493bb9b6cea45c",
+      "fn": "removeAgent",
+      "gasUsed": "32368",
+      "block": "5293558"
+    },
+    {
+      "step": "受理 1788228745701（代幣 0）",
+      "ok": true,
+      "at": "2026-11-13T05:20:38.547Z",
+      "tx": "0x6a84112c12cee889b1c759d6c1d59cac37ed26d7fb923f7098b372a4bd9c5374",
+      "from": "0x83D99Ed1CBD5522FCB7692210ed20A2c98AFD745",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "openCase",
+      "gasUsed": "269097",
+      "block": "5293559"
+    },
+    {
+      "step": "受理 1788228745702（代幣 0）",
+      "ok": true,
+      "at": "2026-11-13T05:20:43.847Z",
+      "tx": "0xc028c375e077366ceafeed1d8153319cda4eee452611cf5828a920d151ea0126",
+      "from": "0x83D99Ed1CBD5522FCB7692210ed20A2c98AFD745",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "openCase",
+      "gasUsed": "269097",
+      "block": "5293560"
+    },
+    {
+      "step": "受理 1788228745703（代幣 0）",
+      "ok": true,
+      "at": "2026-11-13T05:20:48.572Z",
+      "tx": "0x0d590391fdc9247fadbe0b6751ea799a782496a06314a5470abf70e77b5156ed",
+      "from": "0x83D99Ed1CBD5522FCB7692210ed20A2c98AFD745",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "openCase",
+      "gasUsed": "269097",
+      "block": "5293561"
+    },
+    {
+      "step": "deploy compMeid1",
+      "ok": true,
+      "at": "2026-11-13T05:20:53.291Z",
+      "tx": "0xdbe3dfeb6798d047909550a07315fb97d13225a43bf527336e1b2464353191d5",
+      "from": "0x952725211A70a83C490dA1Fa59F98E1fa20E8203",
+      "contract": "Compliance",
+      "address": "0x4b536c470fed2321f20ea8db1a83f19aa8b858e3",
+      "gasUsed": "350294",
+      "block": "5293562"
+    },
+    {
+      "step": "deploy tokenMeid1",
+      "ok": true,
+      "at": "2026-11-13T05:20:58.223Z",
+      "tx": "0x7482a04f203dbdb109569b04f3b1178d384792a87e3ff09cf69d6164baaefb90",
+      "from": "0x952725211A70a83C490dA1Fa59F98E1fa20E8203",
+      "contract": "SecurityToken",
+      "address": "0xe04bbeb55f33d7a4d21fa894e0cec959a2508abb",
+      "gasUsed": "1333099",
+      "block": "5293563"
+    },
+    {
+      "step": "bindToken 1",
+      "ok": true,
+      "at": "2026-11-13T05:21:02.835Z",
+      "tx": "0x930a5ec4f2998055480a02633052c1221bca0351f7e1302971d8e787c7c9d48c",
+      "from": "0x952725211A70a83C490dA1Fa59F98E1fa20E8203",
+      "to": "0x4b536c470fed2321f20ea8db1a83f19aa8b858e3",
+      "fn": "bindToken",
+      "gasUsed": "47321",
+      "block": "5293564"
+    },
+    {
+      "step": "setSuccessionModule 1",
+      "ok": true,
+      "at": "2026-11-13T05:21:12.619Z",
+      "tx": "0x250279579f9defee957061d4c7a6b5bff567f2431a8431579b5d84847d257621",
+      "from": "0x952725211A70a83C490dA1Fa59F98E1fa20E8203",
+      "to": "0xe04bbeb55f33d7a4d21fa894e0cec959a2508abb",
+      "fn": "setSuccessionModule",
+      "gasUsed": "70819",
+      "block": "5293565"
+    },
+    {
+      "step": "委任體驗用股務代理 1（經辦 tryOp、覆核 tryAp）",
+      "ok": true,
+      "at": "2026-11-13T05:21:21.405Z",
+      "tx": "0xf5622ff7b46975d637a33919271f641d12360f2930309a74dbbf3803604ba090",
+      "from": "0x952725211A70a83C490dA1Fa59F98E1fa20E8203",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "appointRegistrar",
+      "gasUsed": "74510",
+      "block": "5293567"
+    },
+    {
+      "step": "發行公司 addAgent self（代幣 1）",
+      "ok": true,
+      "at": "2026-11-13T05:21:26.006Z",
+      "tx": "0x169f8008bb3795f12510c0feeb8f7c56a6b632abf1a2616c1f5d79c76c8da67d",
+      "from": "0x952725211A70a83C490dA1Fa59F98E1fa20E8203",
+      "to": "0xe04bbeb55f33d7a4d21fa894e0cec959a2508abb",
+      "fn": "addAgent",
+      "gasUsed": "47294",
+      "block": "5293568"
+    },
+    {
+      "step": "發 1000 股給被繼承人 1788228745701（代幣 1）",
+      "ok": true,
+      "at": "2026-11-13T05:21:30.620Z",
+      "tx": "0xef5d27227a5fe1121efb7e967b9bddcb8c227d30d89b6faaf5eb195ca0aaaf8b",
+      "from": "0x952725211A70a83C490dA1Fa59F98E1fa20E8203",
+      "to": "0xe04bbeb55f33d7a4d21fa894e0cec959a2508abb",
+      "fn": "mint",
+      "gasUsed": "89507",
+      "block": "5293569"
+    },
+    {
+      "step": "發 1000 股給被繼承人 1788228745702（代幣 1）",
+      "ok": true,
+      "at": "2026-11-13T05:21:35.241Z",
+      "tx": "0x4e84695bff2485541c4f3b633f3aec185a6a800bab7b8810b52c4b9dba3acd76",
+      "from": "0x952725211A70a83C490dA1Fa59F98E1fa20E8203",
+      "to": "0xe04bbeb55f33d7a4d21fa894e0cec959a2508abb",
+      "fn": "mint",
+      "gasUsed": "72407",
+      "block": "5293570"
+    },
+    {
+      "step": "發 1000 股給被繼承人 1788228745703（代幣 1）",
+      "ok": true,
+      "at": "2026-11-13T05:21:40.599Z",
+      "tx": "0xd0f5684a51185358d8b636967e13fda82d6af16d2b2117292adbf4891d82f6a3",
+      "from": "0x952725211A70a83C490dA1Fa59F98E1fa20E8203",
+      "to": "0xe04bbeb55f33d7a4d21fa894e0cec959a2508abb",
+      "fn": "mint",
+      "gasUsed": "72407",
+      "block": "5293571"
+    },
+    {
+      "step": "發行公司 removeAgent self（代幣 1）",
+      "ok": true,
+      "at": "2026-11-13T05:21:45.250Z",
+      "tx": "0xf96cdebcfa203b363941d5aa959aae7c60ba53ce3da34817e519902aebf5c999",
+      "from": "0x952725211A70a83C490dA1Fa59F98E1fa20E8203",
+      "to": "0xe04bbeb55f33d7a4d21fa894e0cec959a2508abb",
+      "fn": "removeAgent",
+      "gasUsed": "32368",
+      "block": "5293572"
+    },
+    {
+      "step": "受理 1788228745701（代幣 1）",
+      "ok": true,
+      "at": "2026-11-13T05:21:50.201Z",
+      "tx": "0xb37472275d17ac8b08827ac2dec467a574f9baef379f988fcbef4b7fbdbba1c5",
+      "from": "0x83D99Ed1CBD5522FCB7692210ed20A2c98AFD745",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "openCase",
+      "gasUsed": "269097",
+      "block": "5293573"
+    },
+    {
+      "step": "受理 1788228745702（代幣 1）",
+      "ok": true,
+      "at": "2026-11-13T05:21:54.914Z",
+      "tx": "0xb3c109288394ccd3a6a54e7781ab99888182ab8eb612a74805d1fc7329c0499f",
+      "from": "0x83D99Ed1CBD5522FCB7692210ed20A2c98AFD745",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "openCase",
+      "gasUsed": "269097",
+      "block": "5293574"
+    },
+    {
+      "step": "受理 1788228745703（代幣 1）",
+      "ok": true,
+      "at": "2026-11-13T05:21:59.995Z",
+      "tx": "0xe64c130803402a00cc39ae7a8cac28e19fe9387bf7ca95f594a31fe7f57789ee",
+      "from": "0x83D99Ed1CBD5522FCB7692210ed20A2c98AFD745",
+      "to": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "fn": "openCase",
+      "gasUsed": "269097",
+      "block": "5293575"
+    }
+  ],
+  "contracts": {
+    "module": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+    "regMe": "0x2d718c1a62421a7efbcd5cdbe5954e083d4fce5e",
+    "anchors": "0x638187cb0a4e43447f646ab693425af7366be9d7",
+    "compMeid0": "0x64bb755482e8a7943e5a3a915a46bc131706cbbe",
+    "tokenMeid0": "0x7eb0ce08054267d8208d4a1fd2493bb9b6cea45c",
+    "compMeid1": "0x4b536c470fed2321f20ea8db1a83f19aa8b858e3",
+    "tokenMeid1": "0xe04bbeb55f33d7a4d21fa894e0cec959a2508abb"
+  },
+  "contractTypes": {
+    "module": "SuccessionModule",
+    "regMe": "IdentityRegistry",
+    "anchors": "CredentialAnchor",
+    "compMeid0": "Compliance",
+    "tokenMeid0": "SecurityToken",
+    "compMeid1": "Compliance",
+    "tokenMeid1": "SecurityToken"
+  },
+  "note": "M1「用你的 ME ID 參加」：以正式身分註冊表判資格的體驗案件池。被繼承人是 ME 測試網既有測試帳號（不是真人遺產），繼承人是來參加的真 ME ID。",
+  "vc": {
+    "1788228745701": {
+      "Death": {
+        "vcHash": "0xeef96b6ef722d252ee9a77bdaa0753730798d825abdcf89c4bef9fb8b4c12bb6",
+        "kind": 1,
+        "subject": "0x399c023ae8b452a57455f4edbe86fa2b00830a082a1856ff806374544705aa98",
+        "claimHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "TaxClearance": {
+        "vcHash": "0x2972d299abcae64671d6e678aa48a854841ca1f95c4c0fa646593ff589a28629",
+        "kind": 3,
+        "subject": "0x399c023ae8b452a57455f4edbe86fa2b00830a082a1856ff806374544705aa98",
+        "claimHash": "0x0a307c02617553192be63f5f893b5eb4d2c7c75031ad0e450952dcc3b418a916"
+      }
+    },
+    "1788228745702": {
+      "Death": {
+        "vcHash": "0x759ebe6fb6293b287ba2c208b4135d7430dbc7e01dce46e79b1e0eb3267715a0",
+        "kind": 1,
+        "subject": "0x80f51bef58bc8d46e0c91ce9a992b9b4024c81341ed8c09ca81f0e72f1949e09",
+        "claimHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "TaxClearance": {
+        "vcHash": "0x98aabc222a88f7d52c50d8241747f31457a76a2928167a3836e5ce38cf97eb8c",
+        "kind": 3,
+        "subject": "0x80f51bef58bc8d46e0c91ce9a992b9b4024c81341ed8c09ca81f0e72f1949e09",
+        "claimHash": "0x0a307c02617553192be63f5f893b5eb4d2c7c75031ad0e450952dcc3b418a916"
+      }
+    },
+    "1788228745703": {
+      "Death": {
+        "vcHash": "0x3ea8546aa8a19b2981ddcc536a92d0f32aec720fa19226530ced1661bb9e5e24",
+        "kind": 1,
+        "subject": "0xd13649618e64b48c2ecf1fe36d5be03fddf5b858fdc3229975ea5a3999bd75dc",
+        "claimHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "TaxClearance": {
+        "vcHash": "0xb937900bd4b5d10acb93527b8b34cbf7cd58e790bf8291e0eb82754bf3be24da",
+        "kind": 3,
+        "subject": "0xd13649618e64b48c2ecf1fe36d5be03fddf5b858fdc3229975ea5a3999bd75dc",
+        "claimHash": "0x0a307c02617553192be63f5f893b5eb4d2c7c75031ad0e450952dcc3b418a916"
+      }
+    }
+  },
+  "cases": [
+    {
+      "caseId": "50",
+      "token": "0x7eb0ce08054267d8208d4a1fd2493bb9b6cea45c",
+      "k": 0,
+      "deceasedDid": "1788228745701",
+      "deceased": "0x277c6db71ed51c59bba07452cd8d4b9fa26ba9b4",
+      "deceasedRef": "0x399c023ae8b452a57455f4edbe86fa2b00830a082a1856ff806374544705aa98",
+      "taxVc": "0x2972d299abcae64671d6e678aa48a854841ca1f95c4c0fa646593ff589a28629"
+    },
+    {
+      "caseId": "51",
+      "token": "0x7eb0ce08054267d8208d4a1fd2493bb9b6cea45c",
+      "k": 0,
+      "deceasedDid": "1788228745702",
+      "deceased": "0xfa46f1bcbaec8a942636543a1eba6fc5c3377906",
+      "deceasedRef": "0x80f51bef58bc8d46e0c91ce9a992b9b4024c81341ed8c09ca81f0e72f1949e09",
+      "taxVc": "0x98aabc222a88f7d52c50d8241747f31457a76a2928167a3836e5ce38cf97eb8c"
+    },
+    {
+      "caseId": "52",
+      "token": "0x7eb0ce08054267d8208d4a1fd2493bb9b6cea45c",
+      "k": 0,
+      "deceasedDid": "1788228745703",
+      "deceased": "0x6fb39754ebd27ca55d27bf250e81e6fbbc3948db",
+      "deceasedRef": "0xd13649618e64b48c2ecf1fe36d5be03fddf5b858fdc3229975ea5a3999bd75dc",
+      "taxVc": "0xb937900bd4b5d10acb93527b8b34cbf7cd58e790bf8291e0eb82754bf3be24da"
+    },
+    {
+      "caseId": "53",
+      "token": "0xe04bbeb55f33d7a4d21fa894e0cec959a2508abb",
+      "k": 1,
+      "deceasedDid": "1788228745701",
+      "deceased": "0x277c6db71ed51c59bba07452cd8d4b9fa26ba9b4",
+      "deceasedRef": "0x399c023ae8b452a57455f4edbe86fa2b00830a082a1856ff806374544705aa98",
+      "taxVc": "0x2972d299abcae64671d6e678aa48a854841ca1f95c4c0fa646593ff589a28629"
+    },
+    {
+      "caseId": "54",
+      "token": "0xe04bbeb55f33d7a4d21fa894e0cec959a2508abb",
+      "k": 1,
+      "deceasedDid": "1788228745702",
+      "deceased": "0xfa46f1bcbaec8a942636543a1eba6fc5c3377906",
+      "deceasedRef": "0x80f51bef58bc8d46e0c91ce9a992b9b4024c81341ed8c09ca81f0e72f1949e09",
+      "taxVc": "0x98aabc222a88f7d52c50d8241747f31457a76a2928167a3836e5ce38cf97eb8c"
+    },
+    {
+      "caseId": "55",
+      "token": "0xe04bbeb55f33d7a4d21fa894e0cec959a2508abb",
+      "k": 1,
+      "deceasedDid": "1788228745703",
+      "deceased": "0x6fb39754ebd27ca55d27bf250e81e6fbbc3948db",
+      "deceasedRef": "0xd13649618e64b48c2ecf1fe36d5be03fddf5b858fdc3229975ea5a3999bd75dc",
+      "taxVc": "0xb937900bd4b5d10acb93527b8b34cbf7cd58e790bf8291e0eb82754bf3be24da"
+    }
+  ],
+  "summary": {
+    "tokens": 2,
+    "cases": [
+      "50",
+      "51",
+      "52",
+      "53",
+      "54",
+      "55"
+    ],
+    "exportedTo": [
+      "web/server/try-meid.json",
+      "proxy-vercel/lib/try-meid.json"
+    ],
+    "at": "2026-11-13T05:22:00.112Z"
+  }
+}

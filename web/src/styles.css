@@ -250,3 +250,12 @@ table.assets td.num, table.assets th.num { text-align: right; }
   .feedlist li { grid-template-columns: minmax(0, 1fr); }
   table.assets th, table.assets td { padding: 6px 4px; }
 }
+
+/* M1「用你的 ME ID 參加」 */
+.try .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.kv { border-collapse: collapse; width: 100%; font-size: 0.95em; }
+.kv th, .kv td { text-align: left; padding: 4px 8px 4px 0; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.kv th { white-space: nowrap; color: var(--muted); font-weight: normal; width: 12em; }
+@media (max-width: 560px) { .kv th { white-space: normal; width: auto; } }
+ul.tight { margin: 4px 0; padding-left: 1.2em; }
+ul.tight li { margin: 2px 0; }

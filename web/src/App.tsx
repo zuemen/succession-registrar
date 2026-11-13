@@ -6,6 +6,7 @@ import { Try } from "./Try";
 import { Estate } from "./Estate";
 import { Plan } from "./Plan";
 import { TxLookup } from "./TxLookup";
+import { MeIdCount, MeIdJoin } from "./MeId";
 import { readLive, revertKinds, type DemoCase, type Live } from "./data";
 
 // 圍爐 Hearthround（舊名繼承過戶所）：Demo 主線、股務代理工作台、繼承人頁。
@@ -85,9 +86,11 @@ export default function App() {
       <div className="wrap">
         {!["estate", "plan", "tx"].includes(tab) && <LiveBar d={d} live={live} busy={busy} onRead={goLive} />}
         {err && <p className="err">{err}</p>}
+        {tab === "demo" && <MeIdCount />}
         {d && tab === "demo" && <Demo d={d} />}
         {d && tab === "registrar" && <Registrar d={d} live={live} />}
         {d && tab === "heir" && <Heir d={d} live={live} />}
+        {tab === "try" && <MeIdJoin />}
         {tab === "try" && <Try />}
         {tab === "estate" && <Estate />}
         {tab === "plan" && <Plan />}

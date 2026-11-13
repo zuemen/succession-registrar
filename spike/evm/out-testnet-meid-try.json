@@ -1,0 +1,462 @@
+{
+ "kind": "實測",
+ "note": "M1／M2 本機呼叫網站伺服器 handleTry 打 ME 測試網（不含金鑰）",
+ "runs": [
+  {
+   "at": "2026-11-13T05:25:24.860Z",
+   "path": "meid-stats",
+   "body": null,
+   "status": 200,
+   "ms": 1296,
+   "response": {
+    "ok": true,
+    "meIds": 5,
+    "viaSite": 0,
+    "relays": 5,
+    "simulatedExcluded": 0,
+    "realCasesDone": 0,
+    "realCasesTotal": 6,
+    "registry": "0x2d718c1a62421a7efbcd5cdbe5954e083d4fce5e",
+    "fromBlock": "5282022",
+    "toBlock": "5293617",
+    "source": "正式身分註冊表 MeDidInfoRelayed 事件（不同 ME ID 雜湊，排除 meHeight＝1 的模擬資料）"
+   }
+  },
+  {
+   "at": "2026-11-13T05:25:34.149Z",
+   "path": "meid",
+   "body": {
+    "did": "1788228745704"
+   },
+   "status": 200,
+   "ms": 2695,
+   "response": {
+    "ok": true,
+    "did": "1788228745704",
+    "didHash": "0xd0a6a86a35a97949b5659a2842f31276be3f61b34d2875e3b196b0cb534eb3ad",
+    "me": {
+     "kycLevel": 2,
+     "kycRaw": "KYC_LEVEL_TWO",
+     "status": "DID_STATUS_ACTIVE",
+     "active": true,
+     "subAccount": "0xf5c84849df3ed0be802ee6c3686458aba484b182",
+     "subAccountMe": "me17hyysjwl8mgtaqpwumpksezc4wjgfvvz8da9xa",
+     "mainAccount": "0x39120e6689f783de5da8ee78452c3417df71f90c",
+     "mainAccountMe": "me18yfque5f77pauhdgaeuy2tp5zl0hr7gv4h3vwp",
+     "mainKeyType": 1,
+     "authPubKeyType": "/cosmos.crypto.secp256k1.PubKey",
+     "meHeight": 5293618,
+     "authHeight": 5293618,
+     "sameHeight": true,
+     "url": "http://118.175.0.249:1317/metaearth/did/didInfo?did=1788228745704",
+     "authUrl": "http://118.175.0.249:1317/cosmos/auth/v1beta1/accounts/me18yfque5f77pauhdgaeuy2tp5zl0hr7gv4h3vwp"
+    },
+    "registry": "0x2d718c1a62421a7efbcd5cdbe5954e083d4fce5e",
+    "onchain": {
+     "kycLevel": 2,
+     "active": true,
+     "subAccount": "0xf5c84849Df3eD0bE802ee6c3686458Aba484b182",
+     "meHeight": 5293618,
+     "mainAccount": "0x39120e6689F783de5Da8EE78452C3417DF71f90C",
+     "mainKeyType": 1,
+     "wallet": "0xf5c84849Df3eD0bE802ee6c3686458Aba484b182",
+     "walletSource": 1,
+     "verified": true
+    },
+    "rule": {
+     "wallet": "0xf5c84849df3ed0be802ee6c3686458aba484b182",
+     "walletSource": 1,
+     "label": "子帳戶（sub_account）"
+    },
+    "walletLabel": "子帳戶（sub_account）",
+    "next": "evm",
+    "write": {
+     "needed": true,
+     "tx": "0x64a167fbb2c8f828ea64cae2c646bd2633b607420545bf66c9482a98f8a5df06",
+     "block": "5293619"
+    }
+   }
+  },
+  {
+   "at": "2026-11-13T05:25:45.576Z",
+   "path": "meid",
+   "body": {
+    "did": "1788228745704"
+   },
+   "status": 200,
+   "ms": 704,
+   "response": {
+    "ok": true,
+    "did": "1788228745704",
+    "didHash": "0xd0a6a86a35a97949b5659a2842f31276be3f61b34d2875e3b196b0cb534eb3ad",
+    "me": {
+     "kycLevel": 2,
+     "kycRaw": "KYC_LEVEL_TWO",
+     "status": "DID_STATUS_ACTIVE",
+     "active": true,
+     "subAccount": "0xf5c84849df3ed0be802ee6c3686458aba484b182",
+     "subAccountMe": "me17hyysjwl8mgtaqpwumpksezc4wjgfvvz8da9xa",
+     "mainAccount": "0x39120e6689f783de5da8ee78452c3417df71f90c",
+     "mainAccountMe": "me18yfque5f77pauhdgaeuy2tp5zl0hr7gv4h3vwp",
+     "mainKeyType": 1,
+     "authPubKeyType": "/cosmos.crypto.secp256k1.PubKey",
+     "meHeight": 5293621,
+     "authHeight": 5293621,
+     "sameHeight": true,
+     "url": "http://118.175.0.249:1317/metaearth/did/didInfo?did=1788228745704",
+     "authUrl": "http://118.175.0.249:1317/cosmos/auth/v1beta1/accounts/me18yfque5f77pauhdgaeuy2tp5zl0hr7gv4h3vwp"
+    },
+    "registry": "0x2d718c1a62421a7efbcd5cdbe5954e083d4fce5e",
+    "onchain": {
+     "kycLevel": 2,
+     "active": true,
+     "subAccount": "0xf5c84849Df3eD0bE802ee6c3686458Aba484b182",
+     "meHeight": 5293618,
+     "mainAccount": "0x39120e6689F783de5Da8EE78452C3417DF71f90C",
+     "mainKeyType": 1,
+     "wallet": "0xf5c84849Df3eD0bE802ee6c3686458Aba484b182",
+     "walletSource": 1,
+     "verified": true
+    },
+    "rule": {
+     "wallet": "0xf5c84849df3ed0be802ee6c3686458aba484b182",
+     "walletSource": 1,
+     "label": "子帳戶（sub_account）"
+    },
+    "walletLabel": "子帳戶（sub_account）",
+    "next": "evm",
+    "write": {
+     "needed": false
+    }
+   }
+  },
+  {
+   "at": "2026-11-13T05:25:47.443Z",
+   "path": "meid",
+   "body": {
+    "did": "2602273538161"
+   },
+   "status": 200,
+   "ms": 558,
+   "response": {
+    "ok": true,
+    "did": "2602273538161",
+    "didHash": "0xa2b6eef549bd200dee3baa31d6b122b2318cbc6b5facd363186e8a3f87311781",
+    "me": {
+     "kycLevel": 1,
+     "kycRaw": "KYC_LEVEL_ONE",
+     "status": "DID_STATUS_ACTIVE",
+     "active": true,
+     "subAccount": "0x0000000000000000000000000000000000000000",
+     "subAccountMe": "",
+     "mainAccount": "0x5e615bdc7976b9c1ba99ab673f91b998f2527915",
+     "mainAccountMe": "me1tes4hhrew6uurw5e4dnnlydenre9y7g4x52c39",
+     "mainKeyType": 1,
+     "authPubKeyType": "/cosmos.crypto.secp256k1.PubKey",
+     "meHeight": 5293621,
+     "authHeight": 5293621,
+     "sameHeight": true,
+     "url": "http://118.175.0.249:1317/metaearth/did/didInfo?did=2602273538161",
+     "authUrl": "http://118.175.0.249:1317/cosmos/auth/v1beta1/accounts/me1tes4hhrew6uurw5e4dnnlydenre9y7g4x52c39"
+    },
+    "registry": "0x2d718c1a62421a7efbcd5cdbe5954e083d4fce5e",
+    "onchain": {
+     "kycLevel": 1,
+     "active": true,
+     "subAccount": "0x0000000000000000000000000000000000000000",
+     "meHeight": 5282045,
+     "mainAccount": "0x5e615Bdc7976B9c1BA99Ab673F91B998F2527915",
+     "mainKeyType": 1,
+     "wallet": "0x0000000000000000000000000000000000000000",
+     "walletSource": 0,
+     "verified": false
+    },
+    "rule": {
+     "wallet": "0x0000000000000000000000000000000000000000",
+     "walletSource": 0,
+     "label": "沒有可驗證的錢包"
+    },
+    "walletLabel": "沒有可驗證的錢包",
+    "next": "none",
+    "write": {
+     "needed": false
+    }
+   }
+  },
+  {
+   "at": "2026-11-13T05:25:48.778Z",
+   "path": "meid",
+   "body": {
+    "did": "12"
+   },
+   "status": 400,
+   "ms": 77,
+   "response": {
+    "ok": false,
+    "code": "BAD_DID",
+    "error": "ME ID 號碼格式不對（10～16 位數字）。"
+   }
+  },
+  {
+   "at": "2026-11-13T05:25:50.344Z",
+   "path": "meid",
+   "body": {
+    "did": "1788228745799"
+   },
+   "status": 404,
+   "ms": 257,
+   "response": {
+    "ok": false,
+    "code": "ME_ID_NOT_FOUND",
+    "error": "ME 測試網上查不到這個 ME ID 號碼。"
+   }
+  },
+  {
+   "at": "2026-11-13T05:25:59.271Z",
+   "path": "meid-case",
+   "body": {
+    "did": "1788228745702",
+    "address": "0x0000000000000000000000000000000000000001"
+   },
+   "status": 403,
+   "ms": 487,
+   "response": {
+    "ok": false,
+    "code": "WRONG_WALLET",
+    "error": "請用這個 ME ID 在註冊表綁定的錢包 0xfA46f1BCbaEc8a942636543A1Eba6fC5C3377906 連線（現在連的是 0x0000000000000000000000000000000000000001）。"
+   }
+  },
+  {
+   "at": "2026-11-13T05:26:13.235Z",
+   "path": "meid-case",
+   "body": {
+    "did": "1788228745702",
+    "address": "0xfa46f1bcbaec8a942636543a1eba6fc5c3377906",
+    "chainId": 400
+   },
+   "status": 200,
+   "ms": 12544,
+   "response": {
+    "ok": true,
+    "resumed": false,
+    "caseId": "50",
+    "address": "0xfA46f1BCbaEc8a942636543A1Eba6fC5C3377906",
+    "token": "0x7eb0ce08054267d8208d4a1fd2493bb9b6cea45c",
+    "symbol": "TRY-MEID",
+    "module": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+    "registry": "0x2d718c1a62421a7efbcd5cdbe5954e083d4fce5e",
+    "digest": "0xa0b78a6b3e7fee01421d5ad8158d2bc217f6286d732bd0e153b5c5030748b247",
+    "typedData": {
+     "types": {
+      "EIP712Domain": [
+       {
+        "name": "name",
+        "type": "string"
+       },
+       {
+        "name": "version",
+        "type": "string"
+       },
+       {
+        "name": "chainId",
+        "type": "uint256"
+       },
+       {
+        "name": "verifyingContract",
+        "type": "address"
+       }
+      ],
+      "PartitionConsent": [
+       {
+        "name": "caseId",
+        "type": "uint256"
+       },
+       {
+        "name": "token",
+        "type": "address"
+       },
+       {
+        "name": "deceasedDid",
+        "type": "bytes32"
+       },
+       {
+        "name": "heirDid",
+        "type": "bytes32"
+       },
+       {
+        "name": "planHash",
+        "type": "bytes32"
+       },
+       {
+        "name": "proposalNonce",
+        "type": "uint32"
+       }
+      ]
+     },
+     "primaryType": "PartitionConsent",
+     "domain": {
+      "name": "SuccessionRegistrar",
+      "version": "4",
+      "chainId": 400,
+      "verifyingContract": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b"
+     },
+     "message": {
+      "caseId": "50",
+      "token": "0x7eb0ce08054267d8208d4a1fd2493bb9b6cea45c",
+      "deceasedDid": "0x399c023ae8b452a57455f4edbe86fa2b00830a082a1856ff806374544705aa98",
+      "heirDid": "0x80f51bef58bc8d46e0c91ce9a992b9b4024c81341ed8c09ca81f0e72f1949e09",
+      "planHash": "0x46dddad746dc3a4d955ec4d3ca2d1c28c7562ca1b9bf079188e5096d7bc4fe78",
+      "proposalNonce": 1
+     }
+    },
+    "txs": [
+     {
+      "step": "錨定繼承系統表（只列你的 ME ID；體驗用模擬戶政）",
+      "hash": "0xc6c1dcb46c97aa39173c0f758989d48ae5e395255663eca9017895cbd39b0e49",
+      "block": "5293625"
+     },
+     {
+      "step": "經辦送件（繼承人＝你的 ME ID，受領錢包＝註冊表綁定的錢包）",
+      "hash": "0xd2d7a7a01190dada9b398eb4314b60d6da9cdfd09e217b2324d6edd746b5716d",
+      "block": "5293626"
+     },
+     {
+      "step": "經辦補完稅證明（模擬國稅局）",
+      "hash": "0xda92680104ba0c00fcf2e182c5050cac5ba8d32ce5e8ed97f7d9f8572b49ca2d",
+      "block": "5293626"
+     },
+     {
+      "step": "經辦提出分割案（全部歸你）",
+      "hash": "0x29faacba53a61776ca3737ab61d6e80338a3592a3f7df95457dbdbd559b13db9",
+      "block": "5293626"
+     },
+     {
+      "step": "覆核登記公同共有（被繼承人的股份進共有帳）",
+      "hash": "0xf868cca58575ced6d6d687a11f149fbc6057c80328fc84461b417b0f4e1d242b",
+      "block": "5293627"
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-11-13T05:26:23.185Z",
+   "path": "meid-case",
+   "body": {
+    "did": "1788228745702",
+    "address": "0xfa46f1bcbaec8a942636543a1eba6fc5c3377906"
+   },
+   "status": 200,
+   "ms": 740,
+   "response": {
+    "ok": true,
+    "resumed": true,
+    "caseId": "50",
+    "address": "0xfA46f1BCbaEc8a942636543A1Eba6fC5C3377906",
+    "token": "0x7eb0ce08054267d8208d4a1fd2493bb9b6cea45c",
+    "symbol": "TRY-MEID",
+    "module": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+    "registry": "0x2d718c1a62421a7efbcd5cdbe5954e083d4fce5e",
+    "digest": "0xa0b78a6b3e7fee01421d5ad8158d2bc217f6286d732bd0e153b5c5030748b247",
+    "typedData": {
+     "types": {
+      "EIP712Domain": [
+       {
+        "name": "name",
+        "type": "string"
+       },
+       {
+        "name": "version",
+        "type": "string"
+       },
+       {
+        "name": "chainId",
+        "type": "uint256"
+       },
+       {
+        "name": "verifyingContract",
+        "type": "address"
+       }
+      ],
+      "PartitionConsent": [
+       {
+        "name": "caseId",
+        "type": "uint256"
+       },
+       {
+        "name": "token",
+        "type": "address"
+       },
+       {
+        "name": "deceasedDid",
+        "type": "bytes32"
+       },
+       {
+        "name": "heirDid",
+        "type": "bytes32"
+       },
+       {
+        "name": "planHash",
+        "type": "bytes32"
+       },
+       {
+        "name": "proposalNonce",
+        "type": "uint32"
+       }
+      ]
+     },
+     "primaryType": "PartitionConsent",
+     "domain": {
+      "name": "SuccessionRegistrar",
+      "version": "4",
+      "chainId": 400,
+      "verifyingContract": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b"
+     },
+     "message": {
+      "caseId": "50",
+      "token": "0x7eb0ce08054267d8208d4a1fd2493bb9b6cea45c",
+      "deceasedDid": "0x399c023ae8b452a57455f4edbe86fa2b00830a082a1856ff806374544705aa98",
+      "heirDid": "0x80f51bef58bc8d46e0c91ce9a992b9b4024c81341ed8c09ca81f0e72f1949e09",
+      "planHash": "0x46dddad746dc3a4d955ec4d3ca2d1c28c7562ca1b9bf079188e5096d7bc4fe78",
+      "proposalNonce": 1
+     }
+    },
+    "txs": []
+   }
+  },
+  {
+   "at": "2026-11-13T05:26:25.635Z",
+   "path": "meid-sign",
+   "body": {
+    "caseId": "50",
+    "signature": "0x6aa06e20d2824bc1e0486e69a14da7ba4677bcb8f8d622860711eba358e3db66275e83caf530ed5a88261f1f50b91789624629730ba7435cd984a275e16addd91b"
+   },
+   "status": 403,
+   "ms": 423,
+   "response": {
+    "ok": false,
+    "code": "NOT_HEIR",
+    "error": "簽名人 0x5B6c538D645b9ce1175c73b8d5AB31331a50f5c2 不是這件案件登記的受領錢包（0xfA46f1BCbaEc8a942636543A1Eba6fC5C3377906）。"
+   }
+  },
+  {
+   "at": "2026-11-13T05:26:27.811Z",
+   "path": "meid-stats",
+   "body": null,
+   "status": 200,
+   "ms": 825,
+   "response": {
+    "ok": true,
+    "meIds": 6,
+    "viaSite": 1,
+    "relays": 6,
+    "simulatedExcluded": 0,
+    "realCasesDone": 0,
+    "realCasesTotal": 6,
+    "registry": "0x2d718c1a62421a7efbcd5cdbe5954e083d4fce5e",
+    "fromBlock": "5282022",
+    "toBlock": "5293629",
+    "source": "正式身分註冊表 MeDidInfoRelayed 事件（不同 ME ID 雜湊，排除 meHeight＝1 的模擬資料）"
+   }
+  }
+ ]
+}

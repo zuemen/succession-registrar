@@ -3,7 +3,7 @@
   "functions": {
     "api/evm.js": { "maxDuration": 15 },
     "api/me/**/*.js": { "maxDuration": 15 },
-    "api/try/*.js": { "maxDuration": 60, "includeFiles": "lib/try-pool.json" }
+    "api/try/*.js": { "maxDuration": 60, "includeFiles": "lib/try-*.json" }
   },
   "headers": [
     { "source": "/(.*)", "headers": [

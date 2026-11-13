@@ -1,4 +1,5 @@
 import { TxLink } from "./TxLink";
+import { KycGate } from "./MeId";
 import { useState } from "react";
 import { MEMBER, R_HEIRS, R_LABEL, S_PEOPLE, WALLET_SOURCE, balKey, isTestDid, mec, n, sDividend, short, type DemoCase, type Live, type Step } from "./data";
 
@@ -119,6 +120,7 @@ export function Heir({ d, live }: { d: DemoCase; live: Live | null }) {
           {escrowed && <p className="warn">● 份額託管中或曾經託管：只有本人錢包能領回，股務代理不能代領。</p>}
         </div>
       </div>
+      <KycGate />
     </section>
   );
 }

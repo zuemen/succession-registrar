@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createWalletClient, custom, defineChain, http, type Abi } from "viem";
 import { rpc } from "./data";
 import { TxLink } from "./TxLink";
+import { KycGate } from "./MeId";
 import { call, didHint, fmt18, fmtMec, nftIdOf, shortId, type EstateData } from "./estateLib";
 import { ERC20_ABI, ERC721_ABI, VAULT_ABI } from "./estateAbi";
 import { useEstateData } from "./Estate";
@@ -208,11 +209,15 @@ export function Plan() {
           <h3>3. 建立遺產計畫（setupPlan）</h3>
           {mine && pid === 0n && mine.nftMinted && (
             <>
-              <p className="hint">繼承人 ME ID（選填，最多 3 位）：上鏈的是雜湊（sha256），號碼本身不上鏈；正式的法定繼承人以繼承系統表為準，這裡只是你的提示。</p>
+              <p className="hint">
+                用 ME ID 指定繼承人（選填，最多 3 位）：填號碼就好，<b>不用填錢包位址</b>。上鏈的是雜湊（和正式身分註冊表同一個算法 sha256("did:me:號碼")），號碼本身不上鏈。
+                分配時撥給<b>該 ME ID 當下綁定的錢包</b>（經辦依註冊表的收股錢包登打受領錢包，之後要那個錢包本人簽同意）；繼承人中途換了子帳戶也不會丟。
+                資格不足的那一份先託管，由該 ME ID 當時綁定的錢包本人領回。正式的法定繼承人仍以繼承系統表為準，這裡是你的指定與提示。
+              </p>
               <div className="hints">
                 {hints.map((h, i) => (
                   <input key={i} aria-label={`繼承人 ${i + 1} 的 ME ID（選填）`} placeholder={`繼承人 ${i + 1} ME ID（選填）`} value={h} inputMode="numeric"
-                    onChange={(e) => setHints((x) => x.map((y, j) => (j === i ? e.target.value : y)))} />
+                    onChange={(e) => setHints((x) => x.map((y, j) => (j === i ? e.target.value.replace(/\D/g, "").slice(0, 16) : y)))} />
                 ))}
               </div>
               <button className="primary" disabled={!!busy || gasLow}
@@ -299,6 +304,7 @@ export function Plan() {
           </ul>
         </div>
       )}
+      <KycGate />
       {err && <p className="err" role="alert">{err}</p>}
     </section>
   );

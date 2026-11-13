@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { rpc, short } from "./data";
 import { TxLink } from "./TxLink";
+import { KycGate } from "./MeId";
 import { describe, estateFromSnapshot, fmt18, fmtMec, readEstateE, readEstateF, type EstateData, type EstateView, type Ev } from "./estateLib";
 
 // 整份遺產頁（W-C 畫面）：常駐整份遺產案件 F（模組案號 49、金庫計畫 2）即時讀鏈——金庫裡的 MEC、dUSD、NFT #3 #4，模組共有帳 9,000 股，
@@ -143,6 +144,7 @@ export function Estate() {
       <p className="hint">
         所有身分、示範 dUSD 與 NFT 都是測試網上的模擬，沒有價值。想自己做一份：到「生前設定」頁用你的錢包建立遺產計畫、存入示範資產、在世時撤回。
       </p>
+      <KycGate />
     </section>
   );
 }
