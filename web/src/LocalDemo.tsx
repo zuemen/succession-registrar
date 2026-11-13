@@ -1,3 +1,4 @@
+import { TxLink } from "./TxLink";
 import { useCallback, useEffect, useState } from "react";
 import { mec, n, rpc, short } from "./data";
 import { decodeCaseStatus, decodeUint, encodeBalanceOf, encodeCaseStatus } from "./chain";
@@ -99,8 +100,8 @@ export default function LocalDemo() {
       </button>
       {fin && (
         <div className="press-result ok" data-testid="local-result">
-          <p>✓ 第 3 位繼承人簽章 tx <code title={fin.consentTx}>{short(fin.consentTx, 10)}</code>（區塊 {Number(fin.consentBlock).toLocaleString()}）</p>
-          <p>✓ 覆核分割 tx <code title={fin.executeTx}>{short(fin.executeTx, 10)}</code>（區塊 {Number(fin.executeBlock).toLocaleString()}）</p>
+          <p>✓ 第 3 位繼承人簽章 tx <TxLink h={fin.consentTx} n={10} />（區塊 {Number(fin.consentBlock).toLocaleString()}）</p>
+          <p>✓ 覆核分割 tx <TxLink h={fin.executeTx} n={10} />（區塊 {Number(fin.executeBlock).toLocaleString()}）</p>
           <table>
             <thead><tr><th>繼承人</th><th className="num">股份（即時讀回）</th><th className="num">股利</th></tr></thead>
             <tbody>

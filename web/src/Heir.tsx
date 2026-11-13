@@ -1,3 +1,4 @@
+import { TxLink } from "./TxLink";
 import { useState } from "react";
 import { MEMBER, R_HEIRS, R_LABEL, S_PEOPLE, WALLET_SOURCE, balKey, isTestDid, mec, n, sDividend, short, type DemoCase, type Live, type Step } from "./data";
 
@@ -69,7 +70,7 @@ export function Heir({ d, live }: { d: DemoCase; live: Live | null }) {
             <>
               <p className="sure">✓ 已用自己的錢包簽分割同意</p>
               <p className="hint">簽的內容包含案號、這檔股票、被繼承人與我的身分、分割內容與提案序號；同一張簽名重送、拿去別的案件、拿來冒充別人，都會被合約擋下。錢包算出的摘要和合約一致：{eip?.digestMatchesWallet ? "是" : "否"}</p>
-              {sign?.tx && <p className="hint">交易 <code title={sign.tx}>{short(sign.tx, 10)}</code>（區塊 {Number(sign.block).toLocaleString()}）</p>}
+              {sign?.tx && <p className="hint">交易 <TxLink h={sign.tx} n={10} />（區塊 {Number(sign.block).toLocaleString()}）</p>}
             </>
           ) : (
             <p>{isMember ? "這一案用模擬法院裁判書代替全體簽名：隊員本人的 ME ID 只做唯讀查詢，沒有簽任何東西、沒有用它送交易。" : "這一案用模擬法院裁判書代替全體簽名：這些是測試網上別人的 ME ID，我們沒有私鑰，不能替他們簽。"}</p>
@@ -81,7 +82,7 @@ export function Heir({ d, live }: { d: DemoCase; live: Live | null }) {
           {who.c === "S" ? (
             <>
               <p>我推派了 <b>母親</b>。三人都推派後她才成為代表，替這 9,000 股在股東會投票；她不能移轉、領取或分割股份。</p>
-              {nom?.tx && <p className="hint">我的推派交易 <code title={nom.tx}>{short(nom.tx, 10)}</code></p>}
+              {nom?.tx && <p className="hint">我的推派交易 <TxLink h={nom.tx} n={10} /></p>}
             </>
           ) : (
             <p className="muted">本案沒有推派代表（同上，這一案不用任何繼承人的錢包簽名）。</p>
@@ -93,7 +94,7 @@ export function Heir({ d, live }: { d: DemoCase; live: Live | null }) {
           <p>共有期間公司存進來的股利共 <b>{total} MEC</b>：</p>
           <ul className="plain">
             {deposits.map((s) => (
-              <li key={s.tx}>{s.step.replace(/^[RS] /, "")}<br /><small>交易 <code title={s.tx}>{short(s.tx)}</code></small></li>
+              <li key={s.tx}>{s.step.replace(/^[RS] /, "")}<br /><small>交易 <TxLink h={s.tx} n={8} /></small></li>
             ))}
           </ul>
           <p>我的那一份：<b>{div} MEC</b>｜{divState}</p>
