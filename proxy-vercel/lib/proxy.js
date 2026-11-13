@@ -127,6 +127,30 @@ export async function proxyMe(request, env = {}) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/^\/api\/me/, "");
   const did = url.searchParams.get("did") ?? "";
+  // W-G：EVM 交易雜湊 → Cosmos 交易雜湊（官方測試網瀏覽器 explorer-testnet.me 只認 Cosmos 雜湊）。只回 txhash 與高度。
+  if (path === "/evmtx") {
+    const h = url.searchParams.get("hash") ?? "";
+    if (!/^0x[0-9a-fA-F]{64}$/.test(h)) return json(403, { error: "hash 必須是 0x 加 64 個十六進位字元" });
+    const q = `/cosmos/tx/v1beta1/txs?events=${encodeURIComponent(`ethereum_tx.ethereumTxHash='${h.toLowerCase()}'`)}&pagination.limit=1`;
+    const slim = async (r, upstream) => {
+      const j = await r.json().catch(() => null);
+      const t = j?.tx_responses?.[0];
+      return json(r.ok ? 200 : r.status, t ? { txhash: t.txhash, height: t.height } : { txhash: null }, { "x-upstream": upstream });
+    };
+    try {
+      return await slim(await fetch(`${env.ME_REST || DEFAULT_ME}${q}`, { signal: AbortSignal.timeout(directTimeout(env)) }), "direct");
+    } catch (e) {
+      if (env.FALLBACK_PROXY) {
+        try {
+          const r = await viaFallback(env, `/api/me/evmtx?hash=${h}`, { method: "GET" });
+          return json(r.status, await r.json(), { "x-upstream": "fallback" });
+        } catch {
+          /* 落到下面 */
+        }
+      }
+      return json(502, { error: "ME 測試網沒有回應" });
+    }
+  }
   if (path !== "/metaearth/did/didInfo" || !/^\d{1,20}$/.test(did)) return json(403, { error: "只開放 ME ID 資料查詢（did 必須是數字）" });
   const pass = async (r, upstream) => {
     const height = r.headers.get("grpc-metadata-x-cosmos-block-height");

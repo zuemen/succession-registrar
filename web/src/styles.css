@@ -213,3 +213,40 @@ ul.plain { padding-left: 18px; margin: 6px 0; }
 .txlist li span { font-size: 15px; }
 .txlist code { flex: 1 1 100%; min-width: 0; }
 .trystats p { margin: 0; }
+
+/* W-C 整份遺產、W-D 生前設定、W-F 鏈上即時動態、W-G 交易查詢（2026-11-13） */
+a.txlink { text-decoration: none; min-width: 0; }
+a.txlink code { color: #9fc4ff; text-decoration: underline; text-decoration-color: rgba(159, 196, 255, 0.4); text-underline-offset: 3px; }
+.txlist a.txlink { flex: 1 1 100%; }
+table.assets { margin: 8px 0 12px; }
+table.assets th, table.assets td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+table.assets th { font-size: 15px; color: var(--muted); font-weight: 400; }
+table.assets td.num, table.assets th.num { text-align: right; }
+.sigs.two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 8px 0; }
+.sigs.two > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+.sigs.two .tag { flex: 1 1 100%; }
+.sigs.two .sig { flex-direction: row; padding: 6px 10px; font-size: 15px; }
+.sigs.two .sig .box { width: 26px; height: 26px; font-size: 17px; }
+.feedhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.feedhead h3 { margin: 0; }
+.feedhead button { padding: 6px 14px; font-size: 15px; }
+.feedlist { list-style: none; padding: 0; margin: 8px 0 0; }
+.feedlist li { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid var(--line); align-items: baseline; font-size: 15px; }
+.feedlist li.is-ext { background: rgba(217, 179, 108, 0.06); }
+.feedlist .when { font-size: 15px; color: var(--muted); display: flex; flex-direction: column; }
+.feedlist .when small { font-size: 15px; }
+.feedlist .what { font-size: 15px; min-width: 0; }
+.ext { display: inline-block; margin-left: 8px; padding: 0 8px; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); font-size: 15px; white-space: nowrap; }
+.txform { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+.txform label { font-size: 17px; }
+.txform input, .plan .hints input { flex: 1 1 320px; min-width: 0; font: inherit; font-size: 17px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--ink); }
+.plan .hints { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 10px; }
+.plan .hints input { flex: 1 1 200px; }
+.evlist { padding-left: 22px; }
+.evlist li { margin: 8px 0; min-width: 0; }
+.evlist small { display: block; color: var(--muted); word-break: break-all; }
+@media (max-width: 760px) {
+  .sigs.two { grid-template-columns: minmax(0, 1fr); }
+  .feedlist li { grid-template-columns: minmax(0, 1fr); }
+  table.assets th, table.assets td { padding: 6px 4px; }
+}

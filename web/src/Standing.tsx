@@ -1,3 +1,4 @@
+import { TxLink } from "./TxLink";
 import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { RpcError, n, rpc, short } from "./data";
 import {
@@ -160,7 +161,7 @@ export function Standing() {
       <p className="oneline" data-testid="standing-line">
         <span className="old">
           一般證券型代幣：<b>{C.measures.transactions} 筆交易轉走 {n(C.measures.sharesMoved)} 股</b>
-          <small>（對照組 tx <code title={C.tx}>{short(C.tx, 8)}</code>，區塊 {Number(C.block).toLocaleString()}）</small>
+          <small>（對照組 tx <TxLink h={C.tx} n={8} />，區塊 {Number(C.block).toLocaleString()}）</small>
         </span>
         <span className="sep" aria-hidden>｜</span>
         <span className="new">
