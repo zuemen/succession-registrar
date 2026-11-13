@@ -1,0 +1,21 @@
+{
+  "note": "W-D 體驗示範資產（minter＝體驗中繼鑰）。不是真資產。不含金鑰。",
+  "chainId": 400,
+  "minter": "0xA9e655F12EB14bF3c116DE05cec04c1E13280399",
+  "steps": [
+    {
+      "step": "deploy dusd（DemoERC20）",
+      "tx": "0x2d41dcbf099dc9a5623012f11bfaa656e722a0ca6114d13dd444d203a48b9554",
+      "block": 5291994,
+      "at": "2026-11-13T03:12:14.443Z"
+    },
+    {
+      "step": "deploy dart（DemoERC721）",
+      "tx": "0x773513ef0e62c0022c8b82b7e51febe57f40136e238b41feba5da9663d32c842",
+      "block": 5291995,
+      "at": "2026-11-13T03:12:19.002Z"
+    }
+  ],
+  "dusd": "0x25e476a1bfa8b0fd8531eaafbf2535b36559d017",
+  "dart": "0x41106c3761d0c84c976bef12214331a892c7bcb7"
+}
