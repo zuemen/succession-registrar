@@ -64,3 +64,36 @@ test("Vercel 代理的 lib/proxy.js 與本檔一致", async () => {
   const b = norm(await readFile(new URL("../../proxy-vercel/lib/proxy.js", import.meta.url), "utf8"));
   assert.equal(a, b, "改了 web/server/proxy.js 要複製到 proxy-vercel/lib/proxy.js 並重新部署 Vercel");
 });
+
+test("Vercel 的「自己簽一次」複本（try.js、try-derive.js、try-pool.json）與 web/server 一致", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const norm = (s) => s.replace(/\r\n/g, "\n");
+  for (const f of ["try.js", "try-derive.js", "try-pool.json"]) {
+    const a = norm(await readFile(new URL(`../server/${f}`, import.meta.url), "utf8"));
+    const b = norm(await readFile(new URL(`../../proxy-vercel/lib/${f}`, import.meta.url), "utf8"));
+    assert.equal(a, b, `改了 web/server/${f} 要複製到 proxy-vercel/lib/${f} 並重新部署 Vercel`);
+  }
+});
+
+test("Cloudflare 的 /api/try/* 在設了 TRY_API 時原樣轉送（只放行四個端點）", async () => {
+  const { onRequest } = await import("../functions/api/try/[[path]].js");
+  const seen = [];
+  const orig = globalThis.fetch;
+  globalThis.fetch = async (u, init) => {
+    seen.push([String(u), init.method, init.body]);
+    return new Response(JSON.stringify({ ok: true, echo: 1 }), { status: 200 });
+  };
+  try {
+    const env = { TRY_API: "https://api.example/" };
+    const r = await onRequest({ request: new Request("https://site.example/api/try/start", { method: "POST", body: '{"address":"0x1"}' }), env });
+    assert.equal(r.status, 200);
+    assert.deepEqual(seen[0], ["https://api.example/api/try/start", "POST", '{"address":"0x1"}']);
+    const bad = await onRequest({ request: new Request("https://site.example/api/try/../evm"), env });
+    assert.equal(bad.status, 404);
+    const nope = await onRequest({ request: new Request("https://site.example/api/try/other"), env });
+    assert.equal(nope.status, 404);
+    assert.equal(seen.length, 1);
+  } finally {
+    globalThis.fetch = orig;
+  }
+});

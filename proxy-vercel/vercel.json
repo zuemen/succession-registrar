@@ -1,6 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "functions": { "api/**/*.js": { "maxDuration": 15 } },
+  "functions": {
+    "api/evm.js": { "maxDuration": 15 },
+    "api/me/**/*.js": { "maxDuration": 15 },
+    "api/try/*.js": { "maxDuration": 60, "includeFiles": "lib/try-pool.json" }
+  },
   "headers": [
     { "source": "/(.*)", "headers": [
       { "key": "X-Content-Type-Options", "value": "nosniff" },

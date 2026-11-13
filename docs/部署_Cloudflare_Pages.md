@@ -76,6 +76,17 @@ Cloudflare 後台 Pages → 連 GitHub 上本作品的倉庫（私人倉庫也�
 ## 前端在測試網連不上時
 - 前端照常可用（快照模式），評審仍可看完整流程與交易雜湊；README 附 `cast receipt` 指令讓評審自己查。
 
+## 「自己簽一次（真交易）」改由 Vercel 執行（2026-11-13）
+
+**根因（實測）**：Cloudflare 免費方案每次呼叫最多 50 個子請求；一次開案要 60～71 個 RPC 請求（本機計數：舊版 71、新版 64），
+正式站因此回「HTTP request failed」或等收據等到逾時（交易其實已上鏈，例如 0xf3ad…1521）。換方案也解決不了雙跳延遲，所以整個搬走：
+
+- 執行：`proxy-vercel/api/try/{start,sign,info,stats}.js` → `proxy-vercel/lib/try-entry.js` → `lib/try.js`（`web/server/try.js` 的複本，`web/test/proxy.test.mjs` 檢查一致）。直連測試網，`maxDuration` 60 秒，伺服器時限 45＋8 秒。
+- 網站的 `/api/try/*` 由 `web/functions/api/try/[[path]].js` 原樣轉送到 `TRY_API`（`wrangler.toml` 的 vars，1 個子請求），前端不用改。本機 `wrangler pages dev` 要在本機直接跑：`.dev.vars` 加 `TRY_API=`（留空）。
+- 金鑰改放 Vercel production env：`TRY_RELAY_KEY`、`TRY_OP_KEY`、`TRY_AP_KEY`、`TRY_HEIR_SEED`。設定＋重新部署：`bash .secrets/set_try_vercel.sh`（值從 `web/.dev.vars` 讀，不印出）。Cloudflare 上的 TRY_* secret 不再使用。
+- 中途失敗可續做：同一位址再按一次，`startTry` 依鏈上狀態只補沒做完的步驟（登記、送件、完稅、提案、前兩位簽章、登記共有），每日額度只在走到「等你簽」才扣；停在別的狀態且錢包是別人的案件，開新案時自動跳過，不會卡住池子。
+- 每日計數仍在執行個體記憶體（沒有 KV），上限不精確；另有每位址 1 件、案件池、出資餘額三道鏈上限制。
+
 ## 「自己簽一次（真交易）」上線步驟（2026-11-12 分支 wallet-sign；本機已實測，尚未部署）
 評審用自己的瀏覽器錢包只做鏈下 EIP-712 簽名；交易由 Pages Function `/api/try/*`（`web/server/try.js`）用拋棄式測試鑰代送。
 Cloudflare 連不到測試網裸 IP，所以伺服器送交易經 Vercel 代理：Vercel 端只有請求帶對 `x-relay-token` 才放行 `eth_sendRawTransaction`，公開的 `/api/evm` 照樣只讀。

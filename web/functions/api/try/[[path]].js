@@ -1,4 +1,34 @@
 // /api/try/*：「自己簽一次（真交易）」——評審只做鏈下 EIP-712 簽名，交易由伺服器的拋棄式測試鑰代送。邏輯見 ../../../server/try.js。
+// 正式站（設了 TRY_API）：原樣轉送到 Vercel（proxy-vercel/api/try/*，直連測試網、金鑰在 Vercel env）。
+//   原因：Cloudflare 免費方案每次呼叫最多 50 個子請求，一次開案要 60～70 個 RPC 請求（2026-11-13 實測 64～71 個），
+//   在這裡直接跑會丟「HTTP request failed」或等收據等到逾時。轉送只用 1 個子請求。
+// 本機 wrangler pages dev 沒設 TRY_API（.dev.vars 寫 TRY_API= 留空）時，照舊在這裡直接跑。
 import { handleTry } from "../../../server/try.js";
 import pool from "../../../server/try-pool.json" with { type: "json" };
-export const onRequest = ({ request, env }) => handleTry(request, env, { pool });
+
+const fail = (status, code, error) =>
+  new Response(JSON.stringify({ ok: false, code, error }), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+
+export async function onRequest({ request, env }) {
+  if (!env.TRY_API) return handleTry(request, env, { pool });
+  const u = new URL(request.url);
+  const m = u.pathname.match(/^\/api\/try\/(start|sign|info|stats)$/);
+  if (!m) return fail(404, "NOT_FOUND", "沒有這個端點。");
+  if (request.method !== "GET" && request.method !== "POST") return fail(405, "METHOD", "只收 GET／POST。");
+  const body = request.method === "POST" ? await request.text() : undefined;
+  if (body && body.length > 2048) return fail(413, "TOO_LARGE", "請求太大。");
+  try {
+    const r = await fetch(`${env.TRY_API.replace(/\/$/, "")}/api/try/${m[1]}`, {
+      method: request.method,
+      headers: body ? { "content-type": "application/json" } : {},
+      body,
+      signal: AbortSignal.timeout(58_000),
+    });
+    const text = await r.text();
+    const json = /^\s*\{/.test(text);
+    if (!json) return fail(502, "UPSTREAM", `體驗服務沒有回應（HTTP ${r.status}），請稍後再試。`);
+    return new Response(text, { status: r.status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+  } catch (e) {
+    return fail(e?.name === "TimeoutError" ? 504 : 502, "UPSTREAM", e?.name === "TimeoutError" ? "處理逾時，請稍後再按一次（會接續同一件，不會重複送）。" : "體驗服務連不上，請稍後再試。");
+  }
+}

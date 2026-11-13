@@ -13,3 +13,6 @@ FALLBACK_PROXY = "https://succession-registrar-proxy.vercel.app"
 # 金鑰一律用 wrangler pages secret put 設定（見 ../docs/部署_Cloudflare_Pages.md），這裡不放任何金鑰。
 TRY_RPC = "https://succession-registrar-proxy.vercel.app/api/evm"
 TRY_DAILY_LIMIT = "50"
+# 2026-11-13 起正式站的 /api/try/* 轉送到 Vercel（直連測試網；Cloudflare 免費方案 50 個子請求不夠一次開案）。
+# 本機 wrangler pages dev 要在這台直接跑的話，在 .dev.vars 加一行 TRY_API= （留空）。
+TRY_API = "https://succession-registrar-proxy.vercel.app"
