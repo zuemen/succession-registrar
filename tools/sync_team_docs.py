@@ -57,7 +57,7 @@ def main() -> None:
     OUT.mkdir(parents=True)
     copied: list[str] = []
     for folder in ("01_繳交檔案", "02_表單填寫內容"):
-        for src in sorted((COMP / folder).glob("*.md")):
+        for src in sorted(p for p in (COMP / folder).iterdir() if p.suffix in (".md", ".docx", ".pdf")):
             dst = OUT / folder / src.name
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
