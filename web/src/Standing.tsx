@@ -143,7 +143,7 @@ export function Standing() {
 
   return (
     <div className="standing" data-testid="standing">
-      <h2 className="lede">少一位繼承人簽名，股份一股都不動。</h2>
+      <h2 className="lede">一份遺產、所有資產，少一人簽，一樣都不動。</h2>
 
       <div className={`stamp ${v.live ? "ok" : "snap"}`} role="status" data-testid="standing-stamp">
         <span className="dot" aria-hidden />
