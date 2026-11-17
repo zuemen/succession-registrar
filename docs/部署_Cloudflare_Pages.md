@@ -91,7 +91,7 @@ Cloudflare 後台 Pages → 連 GitHub 上本作品的倉庫（私人倉庫也�
 評審用自己的瀏覽器錢包只做鏈下 EIP-712 簽名；交易由 Pages Function `/api/try/*`（`web/server/try.js`）用拋棄式測試鑰代送。
 Cloudflare 連不到測試網裸 IP，所以伺服器送交易經 Vercel 代理：Vercel 端只有請求帶對 `x-relay-token` 才放行 `eth_sendRawTransaction`，公開的 `/api/evm` 照樣只讀。
 
-金鑰值在本機 `heirscan/.secrets/try-keys.json`（不進版控）。**以下指令會互動式要你貼上值；不要把值寫進任何檔案、指令列歷史或對話。**
+金鑰值在本機 `heirscan/.secrets/try-keys.json`（不進版控；`heirscan` 是程式庫資料夾，沿用舊名 HeirScan，路徑照舊）。**以下指令會互動式要你貼上值；不要把值寫進任何檔案、指令列歷史或對話。**
 
 1. 先產生一段隨機字串當中繼通行碼（兩邊同一個值），例如 `node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"`。
 2. Vercel 備援代理加環境變數並重新部署（`lib/proxy.js` 這次也改了：錢包需要的唯讀方法、OPTIONS／CORS、中繼送交易）：
