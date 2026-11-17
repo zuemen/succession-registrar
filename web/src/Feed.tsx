@@ -60,10 +60,15 @@ export function Feed() {
       </div>
       <p className="hint">
         過戶模組與整份遺產金庫最近 10 筆事件，剛剛從 ME 測試網讀回{rows ? `（到區塊 ${rows.block.toLocaleString()}）` : ""}。
+      </p>
+      <details className="fine">
+        <summary>標籤怎麼判斷</summary>
+        <p>
         標 <span className="ext">外部錢包</span> 的是我們伺服器、部署者與本站自測錢包以外的錢包做的（例如評審在「自己簽一次」簽的名）；
         標 <span className="selftest">本站測試</span> 的是我們自己端到端測試用的拋棄式錢包，不算外部使用者
         {self ? `（已排除本站自測 ${self.size} 個位址，清單見 /self-test-addresses.json）` : self === null ? "（自測清單讀不到，這次不標外部錢包）" : ""}。
-      </p>
+        </p>
+      </details>
       {!rows && !fail && <p className="muted">讀取中…</p>}
       {fail && <p className="warn">讀不到測試網（{fail}），這一區不顯示舊資料。</p>}
       {rows && d && (

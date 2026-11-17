@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { balanceOf } from "./data";
 import { TxLink } from "./TxLink";
-import { ME_WALLET, connectWallet, makeBurner, useWallets, type Detected } from "./wallet";
+import { connectWallet, useWallets, type Detected } from "./wallet";
+import { WalletChoice } from "./WalletChoice";
 
 // 圍爐 Hearthround「自己簽一次（真交易）」：評審用自己的瀏覽器錢包簽一份分割同意（EIP-712，鏈下簽），
 // 伺服器中繼代送交易（/api/try/*，見 server/try.js），股份真的撥到評審的錢包。評審不需要有 MEC。
@@ -61,7 +62,6 @@ export function Try() {
     return () => clearInterval(timer.current);
   }, [busy]);
 
-  const meWallet = wallets.find((x) => ME_WALLET.test(x.name));
 
   async function connect(d: Detected) {
     setErr("");
@@ -131,69 +131,49 @@ export function Try() {
 
   return (
     <section className="try" id="try-sign" data-testid="try-sign">
-      <h2>自己簽一次（真交易）</h2>
-      <p className="quick">三步：<b>連錢包</b>（沒有錢包就按金色的「用一次性測試錢包體驗」）→ <b>開案</b> → <b>簽名</b>。約 2 分鐘，不用 MEC，結束後 3,000 股示範股進你的錢包。</p>
-      <p>
-        用你自己的瀏覽器錢包，當一件遺產案的<b>第 3 位繼承人</b>，簽下「同意分割」。前兩位繼承人已經簽好，你簽完，
-        股務代理（覆核）就在 ME 測試網上真的把 9,000 股按三人各 1/3 撥出去——<b>3,000 股會進到你的錢包</b>，你可以在鏈上查到。
-      </p>
-      <p className="hint">
-        你只做「鏈下簽名」（EIP-712，不花錢、不送交易），交易由伺服器的拋棄式測試帳號代送，所以你不需要有 MEC。
-        你的身分是示範身分註冊表裡的模擬 ME ID（KYC 2，模擬），股票是測試網上的示範股，沒有價值。每個位址限體驗 1 次。
-      </p>
+      <ol className="quickpath" aria-label="三步">
+        <li><span className="n">1</span>連錢包</li>
+        <li><span className="n">2</span>開案</li>
+        <li><span className="n">3</span>簽名</li>
+        <li className="sure">3,000 股進你的錢包</li>
+      </ol>
 
-      <div className="card trystats" role="status">
-        {stats === null && <p className="muted">正在從鏈上數「外部錢包真簽」次數…</p>}
-        {stats === "fail" && <p className="warn">外部錢包真簽次數：目前讀不到鏈，不顯示數字。</p>}
+      <div className="facts trystats" role="status">
+        <div>
+          <p className="k">你要做的</p>
+          <p className="v">只做<b style={{ fontSize: 17 }}>鏈下簽名</b><span className="gloss">（EIP-712：錢包裡簽一段結構化內容，不花錢、不送交易）</span></p>
+        </div>
+        <div>
+          <p className="k">外部錢包真簽（排除本站自測）</p>
+          {stats === null && <p className="v muted">正在從鏈上數…</p>}
+          {stats === "fail" && <p className="v warn">目前讀不到鏈，不顯示數字。</p>}
+          {stats && stats !== "fail" && (
+            <p className="v"><b data-testid="ext-signatures">{stats.signatures}</b> 次／<b>{stats.addresses}</b> 個位址</p>
+          )}
+        </div>
+        <div>
+          <p className="k">體驗名額</p>
+          <PoolLine info={info} />
+        </div>
+      </div>
+      <details className="fine">
+        <summary>這次體驗的細節（誰付 gas、身分、計數方式）</summary>
+        <p>交易由伺服器的拋棄式測試帳號代送，所以你不需要有 MEC。你的身分是示範身分註冊表裡的模擬 ME ID（KYC 2，模擬），股票是測試網上的示範股，沒有價值。每個位址限體驗 1 次。</p>
         {stats && stats !== "fail" && (
           <p>
-            外部錢包真簽 <b data-testid="ext-signatures">{stats.signatures}</b> 次／<b>{stats.addresses}</b> 個不同位址
-            {stats.selfTest && (
-              <>（已排除本站自測 {stats.selfTest.addresses} 個位址、自測真簽 {stats.selfTest.signatures} 次；自測清單共 {stats.selfTest.listed} 個位址，見 /self-test-addresses.json）</>
-            )}
-            <span className="hint">（鏈上讀回：{stats.source}，到區塊 {Number(stats.toBlock).toLocaleString()}）</span>
+            外部錢包真簽 {stats.signatures} 次／{stats.addresses} 個不同位址
+            {stats.selfTest && <>（已排除本站自測 {stats.selfTest.addresses} 個位址、自測真簽 {stats.selfTest.signatures} 次；自測清單共 {stats.selfTest.listed} 個位址，見 /self-test-addresses.json）</>}
+            ，鏈上讀回：{stats.source}，到區塊 {Number(stats.toBlock).toLocaleString()}。
           </p>
         )}
-        <PoolLine info={info} />
-      </div>
+        <p>有真的 ME ID？頁面最下面的「用你的 ME ID 參加」會從 ME 鏈上讀你的驗證等級與綁定錢包。</p>
+      </details>
 
       <ol className="trysteps">
         <li className={phase === "pick" ? "now" : "ok"}>
-          <h3>1. 連錢包</h3>
+          <h3>連錢包</h3>
           {phase === "pick" ? (
-            <>
-              {wallets.length > 0 ? (
-                <div className="btns">
-                  {wallets.map((d) => (
-                    <button key={d.id} className="primary" onClick={() => connect(d)}>
-                      用 {d.name}
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <>
-                  <p>
-                    <button className="primary" onClick={async () => connect(await makeBurner())}>用一次性測試錢包體驗</button>
-                    <span className="hint">　最快的方式：瀏覽器當場產生一把拋棄鑰，只存在這個分頁的記憶體，關掉就沒了；簽名一樣是真的、交易一樣上鏈。</span>
-                  </p>
-                  <p className="hint">
-                    想用自己的錢包：這個瀏覽器沒有偵測到錢包，請先安裝 <a href="https://metamask.io/download/" target="_blank" rel="noreferrer">MetaMask</a>（Chrome、Firefox、Edge 擴充功能，或手機 MetaMask App 內建瀏覽器），裝好後重新整理這頁。
-                  </p>
-                </>
-              )}
-              <p className="hint">
-                目前請用 MetaMask：連上後會請你加入「ME 測試網 EVM（鏈編號 400）」，網路設定由本站的唯讀代理提供。
-                {meWallet
-                  ? " 偵測到 Meta Earth Wallet 的瀏覽器注入，但我們還沒驗證它能不能切到鏈 400、簽 EIP-712，不保證可用。"
-                  : " Meta Earth Wallet 擴充功能目前查不到它對網頁提供以太坊錢包介面（EIP-1193）的證據，所以不列為支援。"}
-              </p>
-              {wallets.length > 0 && (
-                <p>
-                  沒有錢包也可以：<button onClick={async () => connect(await makeBurner())}>用一次性測試錢包體驗</button>
-                  <span className="hint">（瀏覽器當場產生一把拋棄鑰，只存在這個分頁的記憶體，關掉就沒了；簽名一樣是真的、交易一樣上鏈）</span>
-                </p>
-              )}
-            </>
+            <WalletChoice wallets={wallets} onConnect={connect} burnerLabel="用一次性測試錢包體驗" />
           ) : (
             <p>
               已連上 {w?.name}：<code>{addr}</code>（ME 測試網 EVM，鏈編號 400）
@@ -202,7 +182,7 @@ export function Try() {
         </li>
 
         <li className={phase === "connected" || phase === "starting" ? "now" : st ? "ok" : ""}>
-          <h3>2. 開一件案件，等你簽</h3>
+          <h3>開一件案件，等你簽</h3>
           {(phase === "connected" || phase === "starting") && (
             <button className="primary" onClick={start} disabled={busy || soldOut}>
               {phase === "starting" ? `處理中…（${elapsed} 秒）` : soldOut ? "體驗名額已用完" : "開案（伺服器代送交易）"}
@@ -220,7 +200,7 @@ export function Try() {
         </li>
 
         <li className={phase === "ready" || phase === "signing" ? "now" : sg ? "ok" : ""}>
-          <h3>3. 用你的錢包簽「同意分割」</h3>
+          <h3>用你的錢包簽「同意分割」</h3>
           {st && !sg && (
             <>
               <p className="hint">
@@ -234,7 +214,7 @@ export function Try() {
         </li>
 
         <li className={sg ? "ok now" : ""}>
-          <h3>4. 鏈上結果</h3>
+          <h3>鏈上結果</h3>
           {sg && (
             <>
               <p>
@@ -258,7 +238,7 @@ export function Try() {
         </li>
       </ol>
 
-      {msg && <p className="livebar ok" role="status">{msg}</p>}
+      {msg && <p className="livebar ok" role="status"><span className="dot" aria-hidden />{msg}</p>}
       {err && <p className="err" role="alert">{err}</p>}
     </section>
   );
@@ -271,10 +251,10 @@ export function PoolLine({ info }: { info: Info | null | "fail" }) {
   const left = info.poolLeft;
   const out = left === 0 || info.usedToday >= info.dailyLimit;
   return (
-    <p data-testid="pool-line" className={out ? "warn" : undefined}>
-      {left === null ? "體驗名額：剩餘件數讀不到" : out ? <b>體驗名額已用完</b> : <>體驗名額：還剩 <b data-testid="pool-left">{left}</b> 件</>}
-      （事先備好的案件共 {info.poolSize} 件）｜24 小時內已用 {info.usedToday}／{info.dailyLimit}
-      <span className="hint">（{info.counter === "chain" ? "以鏈上事件數計，跨伺服器執行個體有效" : "鏈上讀不到，暫用伺服器記憶體計數"}{left !== null && left < 10 && left > 0 ? "；名額快用完，我們會再補案件" : ""}）</span>
+    <p data-testid="pool-line" className={`v${out ? " warn" : ""}`}>
+      {left === null ? "體驗名額：剩餘件數讀不到" : out ? <b>體驗名額已用完</b> : <>還剩 <b data-testid="pool-left">{left}</b> 件</>}
+      <span className="hint" style={{ display: "block" }}>共 {info.poolSize} 件｜24 小時內已用 {info.usedToday}／{info.dailyLimit}</span>
+      <span className="hint" style={{ display: "block" }}>（{info.counter === "chain" ? "以鏈上事件數計，跨伺服器執行個體有效" : "鏈上讀不到，暫用伺服器記憶體計數"}{left !== null && left < 10 && left > 0 ? "；名額快用完，我們會再補案件" : ""}）</span>
     </p>
   );
 }
