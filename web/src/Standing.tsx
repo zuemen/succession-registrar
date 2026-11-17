@@ -1,6 +1,7 @@
 import { TxLink } from "./TxLink";
 import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { RpcError, n, rpc, short } from "./data";
+import { RingLegend, SignatureRing } from "./Visuals";
 import {
   STATUS_TEXT, decodeBool, decodeCaseStatus, decodeRevert, decodeUint, encodeBalanceOf, encodeCaseStatus, encodeConsented, errorLabel,
   type DecodedError,
@@ -141,56 +142,60 @@ export function Standing({ onView }: { onView?: (v: View) => void } = {}) {
   }
 
   if (loadErr) return <p className="err">{loadErr}</p>;
-  if (!s || !v) return <div className="standing card" aria-busy="true"><p className="muted">讀取常駐案件…</p></div>;
+  if (!s || !v) return <div className="card" aria-busy="true"><p className="muted">讀取常駐案件…</p><span className="skel" /><span className="skel" style={{ width: "60%" }} /></div>;
 
   const heirShares = v.heirBalances.reduce((a, b) => a + BigInt(b), 0n);
   const C = s.control;
 
   return (
-    <div className="standing" id="standing" data-testid="standing">
-      <h2 className="lede">常駐案件：少一人簽，一股都不動</h2>
-      <p className="muted">這是一件一直開在 ME 測試網上的遺產案（示範戊公司 9,000 股，模擬身分）：三位繼承人只簽了兩位。下方標「即時」時，數字是剛從鏈上讀回的。</p>
-
-      <div className={`stamp ${v.live ? "ok" : "snap"}`} role="status" data-testid="standing-stamp">
-        <span className="dot" aria-hidden />
-        <span className="msg">
-          {v.live ? (
-            <><b>即時</b>　ME 測試網 EVM 區塊 <b data-testid="standing-block">{v.block.toLocaleString()}</b>｜讀取時間 {fmtTime(v.at)}</>
-          ) : (
-            <><b>快照</b>　區塊 {v.block.toLocaleString()}（{fmtTime(v.at)} 實測）{v.error ? `｜讀不到測試網：${v.error}` : busy ? "｜正在讀鏈…" : ""}</>
-          )}
-        </span>
-        <button onClick={() => refresh(s)} disabled={busy}>{busy ? "讀取中…" : "重讀"}</button>
+    <div className="card standing" id="standing" data-testid="standing">
+      <div className="ringcol">
+        <SignatureRing
+          seats={v.consented.map((ok, i) => ({ label: `繼承人 ${i + 1}`, signed: ok }))}
+          label={`常駐案件簽名 ${v.consentCount}/${v.heirs}，繼承人名下 ${heirShares} 股`}
+          center={
+            <>
+              <span className="big">{n(v.commonPool)}</span>
+              <span className="lbl">股在共有帳</span>
+              <span className={`lock ${heirShares > 0n ? "free" : ""}`}>{heirShares > 0n ? "已撥出" : "鎖住"}</span>
+            </>
+          }
+        />
+        <RingLegend seats={v.consented.map((ok, i) => ({ label: `繼承人 ${i + 1}`, signed: ok, sub: `名下 ${n(v.heirBalances[i] ?? "0")} 股` }))} />
       </div>
 
-      <p className="oneline" data-testid="standing-line">
-        <span className="old">
-          一般證券型代幣：<b>{C.measures.transactions} 筆交易轉走 {n(C.measures.sharesMoved)} 股</b>
-          <small>（對照組 tx <TxLink h={C.tx} n={8} />，區塊 {Number(C.block).toLocaleString()}）</small>
-        </span>
-        <span className="sep" aria-hidden>｜</span>
-        <span className="new">
-          圍爐：<b>少 {v.heirs - v.consentCount} 人簽，{n(heirShares.toString())} 股移動</b>
-          <small>（簽章 {v.consentCount}/{v.heirs}、共有帳 {n(v.commonPool)} 股、繼承人名下 {n(heirShares.toString())} 股）</small>
-        </span>
-      </p>
+      <div style={{ minWidth: 0 }}>
+        <div className={`stamp ${v.live ? "ok" : "snap"}`} role="status" data-testid="standing-stamp" style={{ marginTop: 0 }}>
+          <span className="dot" aria-hidden />
+          <span className="msg">
+            {v.live ? (
+              <><b>即時</b>　ME 測試網 EVM 區塊 <b data-testid="standing-block">{v.block.toLocaleString()}</b>｜讀取時間 {fmtTime(v.at)}</>
+            ) : (
+              <><b>快照</b>　區塊 {v.block.toLocaleString()}（{fmtTime(v.at)} 實測）{v.error ? `｜讀不到測試網：${v.error}` : busy ? "｜正在讀鏈…" : ""}</>
+            )}
+          </span>
+          <button onClick={() => refresh(s)} disabled={busy}>{busy ? "讀取中…" : "重讀"}</button>
+        </div>
 
-      <div className="sigs" aria-label="常駐案件的分割同意簽名">
-        {v.consented.map((ok, i) => (
-          <div key={i} className={`sig ${ok ? "done" : ""}`}>
-            <span className="box" aria-hidden>{ok ? "✓" : ""}</span>
-            <span>繼承人 {i + 1}</span>
-            <small>{ok ? "已用錢包簽名" : "未簽"}｜名下 {n(v.heirBalances[i] ?? "0")} 股</small>
+        <div className="compare" data-testid="standing-line">
+          <div className="old">
+            <p className="k">一般證券型代幣（對照組）</p>
+            <p className="v">{C.measures.transactions} 筆交易轉走 {n(C.measures.sharesMoved)} 股</p>
+            <small>對照組交易 <TxLink h={C.tx} n={8} />，區塊 {Number(C.block).toLocaleString()}</small>
           </div>
-        ))}
-      </div>
-      <p className="hint">
-        常駐案件（案號 {s.caseId}，示範戊公司 {n(s.shares)} 股，模擬身分）：{STATUS_TEXT[v.status] ?? `狀態 ${v.status}`}。
-        第三位繼承人的私鑰產生後就丟了，這一件永遠湊不齊 3/3。{v.live ? "以上是剛剛從鏈上讀回的。" : "以上是實測快照。"}
-      </p>
+          <div className="new">
+            <p className="k">圍爐</p>
+            <p className="v">少 {v.heirs - v.consentCount} 人簽，{n(heirShares.toString())} 股移動</p>
+            <small>簽名 {v.consentCount}/{v.heirs}、共有帳 {n(v.commonPool)} 股、繼承人名下 {n(heirShares.toString())} 股</small>
+          </div>
+        </div>
+        <p className="hint">
+          案號 {s.caseId}，示範戊公司 {n(s.shares)} 股，模擬身分；目前狀態：{STATUS_TEXT[v.status] ?? `狀態 ${v.status}`}。{v.live ? "以上是剛剛從鏈上讀回的。" : "以上是實測快照。"}
+        </p>
 
       <div className="press" aria-label="自己按：唯讀模擬呼叫">
-        <p className="tag">自己按（唯讀：只送模擬呼叫，不送交易、不改任何狀態）</p>
+        <p className="tag">自己按按看</p>
+        <p className="hint">這三個按鈕只送「唯讀模擬呼叫」（請節點試算一次、不上鏈、不改任何狀態），所以這件案子不會被按壞。</p>
         <div className="press-btns">
           {PRESS.map((p) => (
             <button key={p.key} onClick={() => doPress(p.key)} disabled={pressing !== null} data-testid={`press-${p.key}`}>
@@ -204,7 +209,7 @@ export function Standing({ onView }: { onView?: (v: View) => void } = {}) {
             <div key={p.key} className={`press-result ${r.err ? "blocked" : r.passed ? "warn" : "err"}`} data-testid={`result-${p.key}`}>
               <b>{p.label}</b>：{p.who}
               <br />
-              {r.err && <>✕ 鏈回 <code data-testid={`errname-${p.key}`}>{errorLabel(r.err)}</code>：{r.err.plain}</>}
+              {r.err && <>被擋下，鏈回 <code data-testid={`errname-${p.key}`}>{errorLabel(r.err)}</code>：{r.err.plain}</>}
               {r.passed && <>沒有被擋（和預期不同，請回報）</>}
               {r.fail && <>讀不到測試網：{r.fail}</>}
               <small>　ME 測試網區塊 <span data-testid={`block-${p.key}`}>{r.block ? r.block.toLocaleString() : "—"}</span>｜{fmtTime(r.at)}</small>
@@ -223,10 +228,13 @@ export function Standing({ onView }: { onView?: (v: View) => void } = {}) {
         <p className="hint">整套重查腳本（16 項）：<code>{s.recheck.script}</code></p>
       </details>
 
+      </div>
       {LocalDemo && (
-        <Suspense fallback={null}>
-          <LocalDemo />
-        </Suspense>
+        <div style={{ gridColumn: "1 / -1" }}>
+          <Suspense fallback={null}>
+            <LocalDemo />
+          </Suspense>
+        </div>
       )}
     </div>
   );

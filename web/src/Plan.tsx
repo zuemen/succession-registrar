@@ -6,7 +6,9 @@ import { KycGate } from "./MeId";
 import { call, didHint, fmt18, fmtMec, nftIdOf, shortId, type EstateData } from "./estateLib";
 import { ERC20_ABI, ERC721_ABI, VAULT_ABI } from "./estateAbi";
 import { useEstateData } from "./Estate";
-import { ME_WALLET, connectWallet, makeBurner, useWallets, walletError, type Detected } from "./wallet";
+import { connectWallet, useWallets, walletError, type Detected } from "./wallet";
+import { WalletChoice } from "./WalletChoice";
+import { Lifecycle } from "./Visuals";
 
 // 生前設定頁（W-D）：體驗者用「自己的錢包」在整份遺產金庫建立遺產計畫、存入示範資產、查看計畫、在世時撤回。
 // 交易全部由體驗者的錢包自己簽、自己送（MetaMask：eth_sendTransaction；一次性測試錢包：瀏覽器本機簽、經 /api/evm 送原始交易，
@@ -140,7 +142,7 @@ export function Plan() {
   }
 
   if (loadErr) return <p className="err">{loadErr}</p>;
-  if (!d) return <p className="muted">讀取中…</p>;
+  if (!d) return <div aria-busy="true"><span className="skel" /><span className="skel" style={{ width: "60%" }} /></div>;
   const t = d.try;
   const V = d.vault;
   const pid = mine?.planId ?? 0n;
@@ -152,43 +154,31 @@ export function Plan() {
 
   return (
     <section className="try plan" data-testid="plan">
-      <h2>生前設定：用你自己的錢包，立一份遺產計畫</h2>
-      <p>
-        這是 web3 原生的「預立遺囑＋遺產管理」：你用<b>自己的錢包</b>在整份遺產金庫建立計畫，把資產存進去（也可以填繼承人的 ME ID）。
-        在世時隨時可以撤回；死亡證明在鏈上錨定之後金庫自動鎖定，之後只能依<b>全體繼承人簽的同一份分割</b>撥出——少一人簽，一樣都不動（看「整份遺產」頁的常駐案件）。
-      </p>
-      <p className="hint">
-        這一頁的交易都是你的錢包自己簽、自己送，真的上 ME 測試網。gas 用的 MEC 和示範資產由本站送你一次（每個位址 1 次）：100 dUSD、1 枚 dART、0.0005 MEC。
-        示範資產沒有價值；計畫綁的股票代幣是測試網示範股 {t.symbol}。
-      </p>
+      <Lifecycle hot={0} gate="你在這一步" />
+      <details className="fine">
+        <summary>這一頁會發生什麼（交易、gas、示範資產）</summary>
+        <p>
+          這是 web3 原生的「預立遺囑＋遺產管理」：你用自己的錢包在整份遺產金庫建立計畫，把資產存進去（也可以填繼承人的 ME ID）。
+          在世時隨時可以撤回；死亡證明在鏈上錨定之後金庫自動鎖定，之後只能依全體繼承人簽的同一份分割撥出（看「整份遺產」頁的常駐案件）。
+        </p>
+        <p>
+          這一頁的交易都是你的錢包自己簽、自己送，真的上 ME 測試網。gas 用的 MEC 和示範資產由本站送你一次（每個位址 1 次）：100 dUSD、1 枚 dART、0.0005 MEC。
+          示範資產沒有價值；計畫綁的股票代幣是測試網示範股 {t.symbol}。
+        </p>
+      </details>
 
       <ol className="trysteps">
         <li className={!w ? "now" : "ok"}>
-          <h3>1. 連錢包</h3>
+          <h3>連錢包</h3>
           {!w ? (
-            <>
-              {wallets.length > 0 ? (
-                <div className="btns">
-                  {wallets.map((x) => (
-                    <button key={x.id} className="primary" onClick={() => connect(x)}>用 {x.name}</button>
-                  ))}
-                </div>
-              ) : (
-                <p>這個瀏覽器沒有偵測到錢包。可以安裝 <a href="https://metamask.io/download/" target="_blank" rel="noreferrer">MetaMask</a>，或直接用下面的一次性測試錢包。</p>
-              )}
-              {wallets.some((x) => ME_WALLET.test(x.name)) && <p className="hint">偵測到 Meta Earth Wallet 的注入，但還沒驗證它能送 chain 400 的交易，不保證可用。</p>}
-              <p>
-                沒有錢包也可以：<button onClick={async () => connect(await makeBurner())}>用一次性測試錢包</button>
-                <span className="hint">（瀏覽器當場產生一把拋棄鑰，只在這個分頁的記憶體；交易一樣由這把鑰自己簽、真的上鏈）</span>
-              </p>
-            </>
+            <WalletChoice wallets={wallets} onConnect={connect} burnerLabel="用一次性測試錢包" />
           ) : (
             <p>已連上 {w.name}：<code data-testid="plan-addr">{addr}</code>（ME 測試網 EVM，鏈編號 400）</p>
           )}
         </li>
 
         <li className={w && mine && !mine.nftMinted ? "now" : mine?.nftMinted ? "ok" : ""}>
-          <h3>2. 領示範資產（含 gas）</h3>
+          <h3>領示範資產<span className="gloss">（含付手續費用的少量 MEC）</span></h3>
           {w && mine && (
             <>
               <p data-testid="plan-wallet">
@@ -206,7 +196,7 @@ export function Plan() {
         </li>
 
         <li className={mine?.nftMinted && pid === 0n ? "now" : pid > 0n ? "ok" : ""}>
-          <h3>3. 建立遺產計畫（setupPlan）</h3>
+          <h3>建立遺產計畫</h3>
           {mine && pid === 0n && mine.nftMinted && (
             <>
               <p className="hint">
@@ -230,7 +220,7 @@ export function Plan() {
         </li>
 
         <li className={pid > 0n && active ? "now" : ""}>
-          <h3>4. 存入資產</h3>
+          <h3>存入資產</h3>
           {pid > 0n && active && mine && (
             <div className="btns">
               <button disabled={!!busy || mine.dusd < DEPOSIT_DUSD}
@@ -252,7 +242,7 @@ export function Plan() {
         </li>
 
         <li className={plan ? "ok" : ""}>
-          <h3>5. 我的計畫（鏈上讀回）</h3>
+          <h3>我的計畫（鏈上讀回）</h3>
           {plan && (
             <div data-testid="plan-view">
               <table className="assets">
@@ -270,7 +260,7 @@ export function Plan() {
         </li>
 
         <li className={plan && active && (plan.dusd > 0n || plan.mec > 0n || plan.nfts.length) ? "now" : ""}>
-          <h3>6. 在世時撤回（withdraw）</h3>
+          <h3>在世時撤回</h3>
           {plan && active && (
             <>
               <div className="btns">

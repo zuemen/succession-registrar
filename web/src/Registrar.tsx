@@ -22,7 +22,7 @@ export function Registrar({ d, live }: { d: DemoCase; live: Live | null }) {
           </button>
         ))}
       </div>
-      <p className="muted">{CASES[c].who}。</p>
+      <p className="muted">{CASES[c].who}。<span className="hint">左邊是案件的每個階段，點一個看那一步上鏈的交易與被合約擋下的動作。</span></p>
 
       <div className="machine">
         <ol className="rail" aria-label="案件狀態">

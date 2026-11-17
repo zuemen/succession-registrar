@@ -55,12 +55,17 @@ export function Heir({ d, live }: { d: DemoCase; live: Live | null }) {
         </select>
       </label>
 
-      <h2>{name}</h2>
+      <h2 style={{ marginTop: 20 }}>{name}</h2>
 
       <div className="grid">
         <div className="card">
           <h3>我的份額</h3>
           <p className="huge">{n(shares)} <small>股</small></p>
+          <div className="share-bar" role="img" aria-label={`應繼分 ${who.c === "S" ? "1/3" : "1/4"}`}>
+            {Array.from({ length: who.c === "S" ? 3 : 4 }, (_, i) => (
+              <i key={i} className={i === (who.c === "S" ? Object.keys(S_PEOPLE).indexOf(who.k) : R_HEIRS.indexOf(who.k)) ? "me" : ""} style={{ flex: 1 }} />
+            ))}
+          </div>
           <p>應繼分 {who.c === "S" ? "1/3（全部份數 3 份中的 1 份）" : "1/4（全部份數 4 份中的 1 份）"}｜{state}</p>
           <p className="hint">收股錢包：{source}{wallet && <>　<code>{short(wallet)}</code></>}{liveBal !== undefined && <span className="sure">　鏈上讀回持有 {n(liveBal)} 股</span>}</p>
         </div>
@@ -69,7 +74,7 @@ export function Heir({ d, live }: { d: DemoCase; live: Live | null }) {
           <h3>簽署狀態</h3>
           {who.c === "S" ? (
             <>
-              <p className="sure">✓ 已用自己的錢包簽分割同意</p>
+              <p className="sure"><b>已用自己的錢包簽分割同意</b></p>
               <p className="hint">簽的內容包含案號、這檔股票、被繼承人與我的身分、分割內容與提案序號；同一張簽名重送、拿去別的案件、拿來冒充別人，都會被合約擋下。錢包算出的摘要和合約一致：{eip?.digestMatchesWallet ? "是" : "否"}</p>
               {sign?.tx && <p className="hint">交易 <TxLink h={sign.tx} n={10} />（區塊 {Number(sign.block).toLocaleString()}）</p>}
             </>
@@ -117,7 +122,7 @@ export function Heir({ d, live }: { d: DemoCase; live: Live | null }) {
           ) : (
             <p>模擬身分，驗證等級{who.k === "child2" ? " 1 級，分割後升到 2 級" : " 2 級"}（模擬值）。</p>
           )}
-          {escrowed && <p className="warn">● 份額託管中或曾經託管：只有本人錢包能領回，股務代理不能代領。</p>}
+          {escrowed && <p className="warn">份額託管中或曾經託管：只有本人錢包能領回，股務代理不能代領。</p>}
         </div>
       </div>
       <KycGate />

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import type { View } from "./Standing";
+import { SignatureRing, RingLegend } from "./Visuals";
 
-// 首頁首屏（11/17 評審第一眼）：題目句、一個大按鈕、三格即時數字。
+// 首頁首屏（11/17 改版）：左邊一句題目＋一句解法＋大按鈕；右邊是鏈上常駐案件的圍坐簽名環（2/3，即時讀鏈）；下面一條三格即時數字。
 // 數字照實：常駐案件＝Standing 讀鏈結果；外部使用者＝/api/try/stats（排除本站自測錢包，見 /self-test-addresses.json）；體驗名額＝/api/try/info。
 
 type Stats = { signatures: number; addresses: number; selfTest?: { signatures: number; addresses: number; listed: number } };
@@ -26,19 +27,52 @@ export function Hero({ standing }: { standing: View | null }) {
 
   const missing = standing ? standing.heirs - standing.consentCount : null;
   const moved = standing ? standing.heirBalances.reduce((a, b) => a + BigInt(b), 0n) : null;
+  const seats = standing
+    ? standing.consented.map((ok, i) => ({ label: `繼承人 ${i + 1}`, signed: ok }))
+    : [0, 1, 2].map((i) => ({ label: `繼承人 ${i + 1}`, signed: false }));
 
   return (
-    <section className="hero" aria-labelledby="hero-q">
-      <p className="eyebrow">MetaEarth BEACON 台灣站參賽作品｜在 ME 測試網上可以直接操作</p>
-      <h2 id="hero-q" className="hero-q" data-testid="problem">{PROBLEM}</h2>
-      <p className="hero-a">
-        放進圍爐的鏈上資產（股份、穩定幣、NFT、MEC），在持有人過世後鎖成<b>全體繼承人共有</b>：
-        每位繼承人都用自己的錢包簽同一份分割，才撥得出去；<b>少一人簽，一樣都不動</b>，連握著舊私鑰的人也搬不走。
-      </p>
-      <div className="hero-cta">
-        <a className="cta" href="#try" data-testid="hero-cta">用你的錢包親自試<small>約 2 分鐘，不用 MEC</small></a>
-        <a className="cta2" href="#standing">先看鏈上的常駐案件 ↓</a>
-      </div>
+    <>
+      <section className="hero" aria-labelledby="hero-q">
+        <div>
+          <p className="eyebrow">
+            <span className="pill"><span className="dot" aria-hidden />ME 測試網上可直接操作</span>
+            <span>MetaEarth BEACON 台灣站參賽作品</span>
+          </p>
+          <h2 id="hero-q" className="hero-q" data-testid="problem">
+            一個 ME ID 綁定的地址，持有人過世後，<em>私鑰還在，但握著私鑰的人已經沒有權利動它。</em>
+          </h2>
+          <p className="hero-a">
+            圍爐把遺產鎖成<b>全體繼承人共有</b>：每位繼承人用<b>自己的錢包</b>簽同一份分割才撥得出去。
+            <b>少一人簽，一樣都不動</b>，握著舊私鑰的人也搬不走。
+          </p>
+          <div className="hero-cta">
+            <a className="cta" href="#try" data-testid="hero-cta">用你的錢包親自試<small>約 2 分鐘，不用 MEC</small></a>
+            <a className="cta2" href="#standing">看鏈上實例 ↓</a>
+          </div>
+        </div>
+
+        <div className="hero-ring">
+          <SignatureRing
+            seats={seats}
+            label={standing ? `常駐案件：${standing.consentCount}/${standing.heirs} 位繼承人已簽，${moved} 股移動` : "常駐案件讀取中"}
+            center={
+              standing ? (
+                <>
+                  <span className="big">{standing.consentCount}/{standing.heirs}</span>
+                  <span className="lbl">已簽</span>
+                  <span className={`lock ${moved ? "free" : ""}`}>{moved ? `${moved.toLocaleString()} 股已撥` : "9,000 股鎖住"}</span>
+                </>
+              ) : (
+                <span className="lbl">讀鏈中…</span>
+              )
+            }
+          />
+          <RingLegend seats={seats} />
+          <p className="cap">{standing ? (standing.live ? `ME 測試網即時讀回・區塊 ${standing.block.toLocaleString()}` : "快照（目前讀不到鏈）") : "正在讀 ME 測試網…"}</p>
+        </div>
+      </section>
+
       <ul className="hero-stats" aria-label="即時數字">
         <li>
           <span className="k">常駐案件（即時讀鏈）</span>
@@ -54,11 +88,11 @@ export function Hero({ standing }: { standing: View | null }) {
         <li>
           <span className="k">外部使用者真簽</span>
           {stats === null && <span className="v muted">讀鏈中…</span>}
-          {stats === "fail" && <span className="v muted">目前讀不到鏈</span>}
+          {stats === "fail" && <span className="v muted">目前讀不到鏈，不顯示數字</span>}
           {stats && stats !== "fail" && (
             <span className="v" data-testid="hero-external">
               <b>{stats.signatures}</b> 次／<b>{stats.addresses}</b> 個錢包
-              <small>照實計數，已排除本站自測{stats.selfTest ? ` ${stats.selfTest.signatures} 次` : ""}；你可以是第一位</small>
+              <small>照實計數，已排除本站自測{stats.selfTest ? ` ${stats.selfTest.signatures} 次` : ""}{stats.signatures === 0 ? "；你可以是第一位" : ""}</small>
             </span>
           )}
         </li>
@@ -74,7 +108,7 @@ export function Hero({ standing }: { standing: View | null }) {
           )}
         </li>
       </ul>
-      <p className="hero-note">ME 測試網上的示範：股份、穩定幣、NFT 都是沒有價值的示範資產，人物與身分是模擬的，不動到任何真錢。</p>
-    </section>
+      <p className="hero-note">股份、穩定幣、NFT 都是測試網上沒有價值的示範資產，人物與身分是模擬的，不動到任何真錢。</p>
+    </>
   );
 }

@@ -38,11 +38,6 @@ export function TxLookup({ hash }: { hash: string }) {
 
   return (
     <section className="txlookup" data-testid="txlookup">
-      <h2>交易查詢</h2>
-      <p className="hint">
-        ME 測試網目前查不到公開的 EVM 區塊瀏覽器，所以本站做了這一頁：輸入交易雜湊，直接從 ME 測試網 EVM（鏈編號 400）讀收據與事件。
-        本站其他頁面的交易雜湊都連到這裡。
-      </p>
       <form
         className="txform"
         onSubmit={(e) => {
@@ -54,7 +49,11 @@ export function TxLookup({ hash }: { hash: string }) {
         <input id="txq" value={q} onChange={(e) => setQ(e.target.value)} placeholder="0x…（64 個十六進位字元）" spellCheck={false} autoComplete="off" />
         <button className="primary" type="submit" disabled={busy}>{busy ? "查詢中…" : "查詢"}</button>
       </form>
-      {err && <p className="err" role="alert">{err}</p>}
+      {err && <p className="err" role="alert">查不到：{err}</p>}
+      {!q.trim() && r === undefined && !busy && (
+        <div className="empty"><b>還沒有輸入交易雜湊</b>本站每一筆交易雜湊都可以點，會直接帶到這裡查。</div>
+      )}
+      {busy && <div aria-busy="true"><span className="skel" /><span className="skel" style={{ width: "50%" }} /></div>}
       {r === null && <p className="warn">ME 測試網查不到這筆交易（雜湊打錯，或是別條鏈的交易）。</p>}
       {r && (
         <div className="card" data-testid="txresult">
