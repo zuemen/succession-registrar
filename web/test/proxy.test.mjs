@@ -73,6 +73,9 @@ test("Vercel 的「自己簽一次」複本（try.js、try-derive.js、try-pool.
     const b = norm(await readFile(new URL(`../../proxy-vercel/lib/${f}`, import.meta.url), "utf8"));
     assert.equal(a, b, `改了 web/server/${f} 要複製到 proxy-vercel/lib/${f} 並重新部署 Vercel`);
   }
+  const a = norm(await readFile(new URL("../public/self-test-addresses.json", import.meta.url), "utf8"));
+  const b = norm(await readFile(new URL("../../proxy-vercel/lib/self-test-addresses.json", import.meta.url), "utf8"));
+  assert.equal(a, b, "本站自測位址清單兩份要一致（python web/test/selftest_addrs.py 會一起寫）");
 });
 
 test("Cloudflare 的 /api/try/* 在設了 TRY_API 時原樣轉送（只放行五個端點）", async () => {

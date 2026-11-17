@@ -11,6 +11,8 @@ from pathlib import Path
 from eth_account import Account
 from eth_account.messages import encode_typed_data
 from playwright.sync_api import sync_playwright
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import selftest_addrs  # noqa: E402  跑完把本次自測錢包追加進 self-test-addresses.json
 
 ROOT = Path(__file__).resolve().parents[2]
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -231,6 +233,7 @@ if __name__ == "__main__":
                 rec["error"] = repr(e)[:800]
             finally:
                 OUT.write_text(json.dumps(rec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                print("本站自測位址清單：", selftest_addrs.update(), "個（web/public/self-test-addresses.json）")
     finally:
         for x in proc or []:
             subprocess.run(f"taskkill /PID {x.pid} /T /F", shell=True, capture_output=True)

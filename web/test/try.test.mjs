@@ -7,7 +7,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { hashTypedData } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
-import { handleTry, dayKey } from "../server/try.js";
+import { handleTry, dayKey, statsTry } from "../server/try.js";
 import { planHashOf, walletTypedData, tryKey, TRY_BPS } from "../server/try-derive.js";
 
 const url = (p) => new URL(`../${p}`, import.meta.url);
@@ -90,6 +90,23 @@ test("繼承人測試鑰由種子推導、固定可重現；種子格式錯就�
   assert.equal(tryKey(s, 3, 1), tryKey(s, 3, 1));
   assert.notEqual(tryKey(s, 3, 1), tryKey(s, 3, 2));
   assert.throws(() => tryKey("0x12", 0, 1));
+});
+
+test("外部錢包真簽計數排除本站自測錢包（self-test-addresses.json），另計在 selfTest", async () => {
+  const selfList = JSON.parse(readFileSync(url("public/self-test-addresses.json"), "utf8"));
+  assert.ok(selfList.addresses.length > 0 && selfList.addresses.every((x) => /^0x[0-9a-f]{40}$/.test(x.address) && x.source && x.date));
+  assert.ok(!JSON.stringify(selfList).match(/0x[0-9a-fA-F]{64}/), "清單不可含金鑰");
+  const mineAddr = selfList.addresses[0].address;
+  const outsider = "0x" + "ab".repeat(20);
+  const caseId = BigInt(realPool.cases[0].caseId);
+  const logs = [mineAddr, mineAddr, outsider, realPool.relay].map((signer, i) => ({ args: { caseId, signer }, transactionHash: "0x" + String(i).repeat(64), blockNumber: BigInt(realPool.fromBlock) + 1n }));
+  const pub = { getBlockNumber: async () => BigInt(realPool.fromBlock) + 5n, getLogs: async () => logs };
+  const ctx = { pool: realPool, pub, selfTest: new Set(selfList.addresses.map((x) => x.address)) };
+  const r = await statsTry(ctx, 1); // now=1：快取時間戳很舊，後面連網測試會重讀
+  assert.equal(r.signatures, 1);
+  assert.equal(r.addresses, 1);
+  assert.deepEqual(r.selfTest, { signatures: 2, addresses: 1, listed: selfList.addresses.length });
+  assert.ok(r.recent.every((x) => x.signer === outsider));
 });
 
 const KEYS = url("../.secrets/try-keys.json");

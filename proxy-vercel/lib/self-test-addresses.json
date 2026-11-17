@@ -1,0 +1,76 @@
+{
+ "note": "本站自己端到端測試用的拋棄式錢包位址（不是外部使用者）。網站的「外部錢包」標記與真簽計數一律排除這些位址。只有公開位址，沒有金鑰。由 web/test/selftest_addrs.py 從 spike/evm/ 的自測紀錄產生，e2e 腳本每次跑完自動追加。",
+ "count": 10,
+ "addresses": [
+  {
+   "address": "0x5435d2b873efc6cd8a36cfccaf5097d8f0fdba0d",
+   "role": "評審錢包（Playwright 注入）",
+   "date": "2026-11-17",
+   "source": "spike/evm/out-testnet-e2e-full1117-live.json judgeAddress",
+   "basis": "實測紀錄"
+  },
+  {
+   "address": "0x998e890d02b3c142d33b4205356a0bbe808ee01d",
+   "role": "生前設定一次性測試錢包",
+   "date": "2026-11-17",
+   "source": "spike/evm/out-testnet-e2e-full1117-live.json plan.address",
+   "basis": "實測紀錄"
+  },
+  {
+   "address": "0x6e04513638d2cb4a3dc30dee196207213a178e16",
+   "role": "評審錢包（Playwright 注入）",
+   "date": "2026-11-17",
+   "source": "spike/evm/out-testnet-e2e-full1117-local.json judgeAddress",
+   "basis": "實測紀錄"
+  },
+  {
+   "address": "0x8bf690dd0155a10b1b6fb8824e3aee8ccbca523d",
+   "role": "生前設定一次性測試錢包",
+   "date": "2026-11-17",
+   "source": "spike/evm/out-testnet-e2e-full1117-local.json plan.address",
+   "basis": "實測紀錄"
+  },
+  {
+   "address": "0x1c12d5fc4e7011679012d832d4a788ee533a8700",
+   "role": "評審錢包（Playwright 注入）",
+   "date": "2026-11-13",
+   "source": "spike/evm/out-testnet-evm-try-e2e.json judgeAddress",
+   "basis": "實測紀錄"
+  },
+  {
+   "address": "0x1de4d0ec1b8f35ca32f1708dabec7da9560dbc6f",
+   "role": "一次性錢包（站上產生）",
+   "date": "2026-11-13",
+   "source": "spike/evm/out-testnet-evm-try-e2e.json burner.burnerAddress",
+   "basis": "實測紀錄"
+  },
+  {
+   "address": "0xb745d2b99c02b7dbdb2fe38d61666889931219b3",
+   "role": "換人簽測試錢包（應被拒）",
+   "date": "2026-11-13",
+   "source": "spike/evm/out-testnet-evm-try-e2e.json wrongSigner.signer",
+   "basis": "實測紀錄"
+  },
+  {
+   "address": "0xc91786e6095a5d189047fe818e22afedf2ef99c2",
+   "role": "評審錢包（Playwright 注入）",
+   "date": "2026-11-12",
+   "source": "spike/evm/out-testnet-evm-try-e2e.json 舊版（commit 78120ef，11/12 23:19 本機端到端）judgeAddress",
+   "basis": "實測紀錄"
+  },
+  {
+   "address": "0x0d3486228c886b58b666ffe6c60216ce51d26111",
+   "role": "一次性錢包（站上產生）",
+   "date": "2026-11-12",
+   "source": "spike/evm/out-testnet-evm-try-e2e.json 舊版（commit 78120ef，11/12 23:19 本機端到端）burner.burnerAddress",
+   "basis": "實測紀錄"
+  },
+  {
+   "address": "0x76d6a044d43ec0868ef843fcf63c70b472e20f17",
+   "role": "評審錢包（Playwright 注入）",
+   "date": "2026-11-13",
+   "source": "11/13 09:51（區塊 5,291,009）改由 Vercel 執行前的自測執行，該次腳本未存紀錄；之後 10:10 那次 out-testnet-evm-try-e2e.json 的 stats.recent 有記到它。網站 11/13 10:12 才公開這個功能",
+   "basis": "推論"
+  }
+ ]
+}

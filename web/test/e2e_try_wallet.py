@@ -8,6 +8,8 @@ from pathlib import Path
 from eth_account import Account
 from eth_account.messages import encode_typed_data
 from playwright.sync_api import sync_playwright
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import selftest_addrs  # noqa: E402  跑完把本次自測錢包追加進 self-test-addresses.json
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8788"
 RPC = "http://118.175.0.249:8545"
@@ -162,5 +164,6 @@ if __name__ == "__main__":
             rec["burnerOk"] = True
         finally:
             OUT.write_text(json.dumps(rec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            print("本站自測位址清單：", selftest_addrs.update(), "個（web/public/self-test-addresses.json）")
     print(json.dumps({k: rec.get(k) for k in ("judgeAddress", "startSeconds", "signSeconds", "sharesAfterOnChain", "txHashes", "wrongSigner", "sameAddressAgain", "mobile390_overflow", "stats")}, ensure_ascii=False, indent=1))
     print("burner", rec.get("burner", {}).get("burnerAddress"), rec.get("burner", {}).get("burnerMobileOverflow"))

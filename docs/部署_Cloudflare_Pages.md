@@ -112,7 +112,7 @@ Cloudflare 連不到測試網裸 IP，所以伺服器送交易經 Vercel 代理�
 5. 建置、部署：`npm run build && npx wrangler@4 pages deploy dist --project-name succession-registrar --branch main`
 6. 部署後驗證：
    - `curl -s https://<網址>/api/try/info` 應回 `"chainId":400`、`"open":true`（`NOT_CONFIGURED` 表示 secret 沒設齊；`KEY_MISMATCH` 表示鑰和 `web/server/try-pool.json` 對不上）
-   - `curl -s https://<網址>/api/try/stats` 回外部錢包真簽次數（從鏈上 ConsentGiven 事件數）
+   - `curl -s https://<網址>/api/try/stats` 回外部錢包真簽次數（從鏈上 ConsentGiven 事件數，排除本站自測錢包；`selfTest` 欄位是自測另計）
    - 用真的 MetaMask 走一次「自己簽一次（真交易）」分頁，確認加網路、簽名、收到 3,000 股。
    - 本機重跑端到端：`cd web && npx wrangler@4 pages dev dist --port 8788 --ip 127.0.0.1`（`.dev.vars` 放上表五個值＋`TRY_RPC=http://118.175.0.249:8545`，`.dev.vars` 已 gitignore）→ `python test/e2e_try_wallet.py`
 7. 補體驗案件（池用完時）：`cd spike/evm && timeout 900 node make-try-pool.mjs 80`（補到 80 件，會重寫 `web/server/try-pool.json`），然後重新建置部署。目前 40 件（案號 8～47），本機實測用掉 8、9。

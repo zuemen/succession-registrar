@@ -10,7 +10,7 @@ type Tx = { step: string; hash: string; block?: string };
 type Formal = { checked: boolean; found?: boolean; didHash?: string; kycLevel?: number; active?: boolean; registry?: string };
 type Started = { caseId: string; address: string; token: string; symbol: string; consentCount: number; heirs: number; typedData: any; txs: Tx[]; resumed: boolean; formal?: Formal };
 type Signed = { caseId: string; address: string; status: number; consentCount: number; heirs: number; shares: string; txs: Tx[]; already: boolean; formal?: Formal };
-type Stats = { signatures: number; addresses: number; toBlock: string; source: string };
+type Stats = { signatures: number; addresses: number; toBlock: string; source: string; selfTest?: { signatures: number; addresses: number; listed: number } };
 export type Info = { dailyLimit: number; usedToday: number; open: boolean; counter: string; poolLeft: number | null; poolSize: number; poolLow: boolean | null };
 
 async function api<T>(path: string, body?: unknown, ms = 150_000): Promise<T> {
@@ -146,7 +146,10 @@ export function Try() {
         {stats === "fail" && <p className="warn">外部錢包真簽次數：目前讀不到鏈，不顯示數字。</p>}
         {stats && stats !== "fail" && (
           <p>
-            外部錢包真簽 <b>{stats.signatures}</b> 次／<b>{stats.addresses}</b> 個不同位址
+            外部錢包真簽 <b data-testid="ext-signatures">{stats.signatures}</b> 次／<b>{stats.addresses}</b> 個不同位址
+            {stats.selfTest && (
+              <>（已排除本站自測 {stats.selfTest.addresses} 個位址、自測真簽 {stats.selfTest.signatures} 次；自測清單共 {stats.selfTest.listed} 個位址，見 /self-test-addresses.json）</>
+            )}
             <span className="hint">（鏈上讀回：{stats.source}，到區塊 {Number(stats.toBlock).toLocaleString()}）</span>
           </p>
         )}

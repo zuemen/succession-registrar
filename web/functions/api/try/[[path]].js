@@ -6,12 +6,13 @@
 import { handleTry } from "../../../server/try.js";
 import pool from "../../../server/try-pool.json" with { type: "json" };
 import meid from "../../../server/try-meid.json" with { type: "json" };
+import selfTest from "../../../public/self-test-addresses.json" with { type: "json" }; // 本站自測錢包（計數排除）
 
 const fail = (status, code, error) =>
   new Response(JSON.stringify({ ok: false, code, error }), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 
 export async function onRequest({ request, env }) {
-  if (!env.TRY_API) return handleTry(request, env, { pool, meid });
+  if (!env.TRY_API) return handleTry(request, env, { pool, meid, selfTest });
   const u = new URL(request.url);
   const m = u.pathname.match(/^\/api\/try\/(start|sign|info|stats|faucet|meid|meid-case|meid-sign|meid-stats)$/);
   if (!m) return fail(404, "NOT_FOUND", "沒有這個端點。");

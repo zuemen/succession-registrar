@@ -233,6 +233,7 @@ table.assets td.num, table.assets th.num { text-align: right; }
 .feedlist { list-style: none; padding: 0; margin: 8px 0 0; }
 .feedlist li { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid var(--line); align-items: baseline; font-size: 15px; }
 .feedlist li.is-ext { background: rgba(217, 179, 108, 0.06); }
+.selftest { display: inline-block; margin-left: 8px; padding: 0 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 15px; white-space: nowrap; }
 .feedlist .when { font-size: 15px; color: var(--muted); display: flex; flex-direction: column; }
 .feedlist .when small { font-size: 15px; }
 .feedlist .what { font-size: 15px; min-width: 0; }

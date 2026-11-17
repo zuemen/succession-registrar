@@ -12,7 +12,7 @@
 //   GET  /api/try/info → 鏈參數、代幣、今日剩餘額度（不回任何金鑰）
 //   POST /api/try/faucet {address, chainId?} → W-D 生前設定頁：鑄示範 dUSD＋1 枚 dART 給 address、代付 0.0005 MEC gas（見 try-estate.js；每位址 1 次由鏈上保證）
 //   POST /api/try/meid、meid-case、meid-sign，GET /api/try/meid-stats → M1／M2「用你的 ME ID 參加」與 ME ID 參與計數（見 try-meid.js；正式身分註冊表）
-//   GET  /api/try/stats → 外部錢包真簽次數／不同位址數（從鏈上 ConsentGiven 事件數，排除伺服器自己的拋棄鑰；讀不到鏈就回錯誤，不給假數字）
+//   GET  /api/try/stats → 外部錢包真簽次數／不同位址數（從鏈上 ConsentGiven 事件數，排除伺服器自己的拋棄鑰與本站自測錢包 self-test-addresses.json；讀不到鏈就回錯誤，不給假數字）
 //
 // 防濫用：同一位址只能體驗 1 件（鏈上判斷：示範註冊表已登記＝用過）；全站 24 小時上限 TRY_DAILY_LIMIT（預設 50；用量＝鏈上 24 小時事件數，
 //   跨執行個體有效，見 try-quota.js；讀不到鏈才退回記憶體計數）；
@@ -235,13 +235,18 @@ export async function statsTry(ctx, now = Date.now()) {
     const b = a + step - 1n < latest ? a + step - 1n : latest;
     logs.push(...(await pub.getLogs({ address: pool.module, event: ev, fromBlock: a, toBlock: b })));
   }
-  const ext = logs.filter((l) => ids.has(String(l.args.caseId)) && !ours.has(String(l.args.signer).toLowerCase()));
+  // 本站自測錢包（Playwright 注入的評審錢包、一次性錢包…，清單 web/public/self-test-addresses.json）不是外部使用者，另計不算進外部
+  const self = ctx.selfTest ?? new Set();
+  const signed = logs.filter((l) => ids.has(String(l.args.caseId)) && !ours.has(String(l.args.signer).toLowerCase()));
+  const ext = signed.filter((l) => !self.has(String(l.args.signer).toLowerCase()));
+  const mine = signed.filter((l) => self.has(String(l.args.signer).toLowerCase()));
   const body = {
     signatures: ext.length,
     addresses: new Set(ext.map((l) => String(l.args.signer).toLowerCase())).size,
+    selfTest: { signatures: mine.length, addresses: new Set(mine.map((l) => String(l.args.signer).toLowerCase())).size, listed: self.size },
     fromBlock: from,
     toBlock: latest,
-    source: "ConsentGiven 事件（體驗案件、排除伺服器自己的拋棄鑰）",
+    source: "ConsentGiven 事件（體驗案件、排除伺服器自己的拋棄鑰與本站自測錢包）",
     recent: ext.slice(-5).map((l) => ({ caseId: String(l.args.caseId), signer: l.args.signer, tx: l.transactionHash, block: l.blockNumber })),
   };
   statsCache = { at: now, body };
@@ -481,11 +486,12 @@ export async function faucet(ctx, store, body) {
 }
 
 // ---------------- 路由 ----------------
-export async function handleTry(request, env = {}, { pool, store, meid, fetchImpl } = {}) {
+export async function handleTry(request, env = {}, { pool, store, meid, fetchImpl, selfTest } = {}) {
   const path = new URL(request.url).pathname.replace(/^\/api\/try\/?/, "");
   try {
     const cfg = loadConfig(env, pool);
     const ctx = context(cfg, pool);
+    ctx.selfTest = new Set((selfTest?.addresses ?? []).map((x) => String(x.address ?? x).toLowerCase()));
     const st = store ?? makeStore(env);
     if (path === "info" && request.method === "GET") return json(200, { ok: true, ...(await infoTry(ctx, st)) });
     if (path === "stats" && request.method === "GET") return json(200, { ok: true, ...(await statsTry(ctx)) });
