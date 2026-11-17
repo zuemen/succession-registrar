@@ -70,25 +70,30 @@
 | C（延伸）評審自己簽最後一個名 | 任何人用自己的錢包 | 正式站案號 17：開案 19.5 秒、簽名到分割 13.5 秒、3,000 股進評審錢包（區塊 5,291,249、5,291,250） |
 
 ## 二、架構
-上層是人（繼承人、股務代理經辦／覆核、發行公司、國稅局／戶政／法院〔模擬〕、評審），中層是我們架的網站與服務，下層是 ME Network 上的合約與 ME ID。ME Network 有兩半：EVM 這一半跑我們的合約；ME 鏈本體記 ME ID 與 MEC 質押。測試網目前的版本讓 EVM 合約不能直接讀 ME ID，所以由中繼轉寫（第五章）。
+**架構正本：[`docs/架構_2026-11-17.md`](docs/架構_2026-11-17.md)**（逐元件位址、狀態、鏈上實測證據、信任假設、鑰匙角色、三條資料流、部署狀態）；圖：`docs/架構圖_2026-11-17.png`。以下是摘要，有出入以正本為準。
 
-### 鏈上合約（ME 測試網 EVM，chain id 400）
-| 合約 | 位址 | 責任 |
-|---|---|---|
-| SuccessionModule（狀態機） | `0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b`（22,229 B） | 案件狀態機、繼承鎖、股利共有帳、託管 |
-| EstateVault（整份遺產金庫） | `0x37cac322c2b83e0fc242413e9b54319420294ae4`（24,061 B） | 收 MEC、ERC-20、ERC-721，綁模組同一案號；沒有 owner／admin |
-| IdentityRegistry（正式） | `0x2d718c1a62421a7efbcd5cdbe5954e083d4fce5e` | 只收 ME DidInfo 中繼；手動登記關閉 |
-| IdentityRegistry（示範） | `0xd223cb128ab284aa66ffc308d23aa98e425ae2cf` | 模擬身分（S、P、Q、X、E、F、自己簽一次） |
-| CredentialAnchor | `0x638187cb0a4e43447f646ab693425af7366be9d7` | 憑證雜湊錨點與撤銷 |
-| SecurityToken（ERC-3643 最小實作） | 見第三章證據表 | 代幣化股份；`setSuccessionModule` 只能設一次 |
+三條路：① **EVM 主線**（股份過戶／整份遺產金庫，EIP-712 逐人簽）② **ME 錢包路線**（ME 鏈本體 CosmWasm `heir-consent`，ME 原生錢包親簽同意）③ **ME ID 中繼**（ME 鏈上 DidInfo 原樣轉寫進 EVM 正式註冊表）。ME Network 有兩半：EVM 這一半跑主線合約；ME 鏈本體記 ME ID、MEC 質押，也跑 CosmWasm。測試網 EVM 合約讀不到 ME ID，所以由中繼轉寫（第五章）。
+
+### 鏈上合約
+| 合約 | 位址 | 狀態 | 責任 |
+|---|---|---|---|
+| SuccessionModule（狀態機） | `0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b`（22,229 B） | EVM 測試網 | 案件狀態機、繼承鎖、股利共有帳、託管 |
+| EstateVault（整份遺產金庫） | `0x37cac322c2b83e0fc242413e9b54319420294ae4`（24,061 B） | EVM 測試網 | 收 MEC、ERC-20、ERC-721，綁模組同一案號；沒有 owner／admin |
+| IdentityRegistry（正式） | `0x2d718c1a62421a7efbcd5cdbe5954e083d4fce5e` | EVM 測試網 | 只收 ME DidInfo 中繼；手動登記關閉 |
+| IdentityRegistry（示範） | `0xd223cb128ab284aa66ffc308d23aa98e425ae2cf` | EVM 測試網 | 模擬身分（S、P、Q、X、E、F、自己簽一次） |
+| CredentialAnchor | `0x638187cb0a4e43447f646ab693425af7366be9d7` | EVM 測試網 | 憑證雜湊錨點與撤銷 |
+| SecurityToken（ERC-3643 最小實作） | 各案示範股與 TRY-HEIR、TRY-MEID，見正本 2.1 | EVM 測試網 | 代幣化股份；`setSuccessionModule` 只能設一次 |
+| 示範資產 dUSD／dART | 金庫案例與生前設定體驗各一組，見正本 2.1 | EVM 測試網 | 示範 ERC-20／ERC-721，沒有價值 |
+| heir-consent（CosmWasm） | `me1kd3mza5ev6f5ur0sl3dmq4f2jhpcupsjwjvucpc8ey58a0dr2spqvlxat3`（code id 23，admin 空） | ME 鏈本體測試網 | ME 錢包親簽同意；全體齊了當場撥付 |
+| heir-vault（CosmWasm，附錄） | `me1uvt40rsp68wtas0y75w34qdn5h0g5eyefy5gmvzftdnupyv7q7vqgdwhzx`（code id 15，**admin＝部署者、可遷移**） | ME 鏈本體測試網 | v2 生前指定（authz 代轉 MEC）；主線與網站不用 |
 
 ### 鏈下元件
 | 元件 | 位置 | 責任 |
 |---|---|---|
-| 網站 | `web/`（Cloudflare Pages） | 靜態站＋即時讀鏈；「自己簽一次」頁 |
-| 讀鏈代理 | `web/functions` → `web/server/proxy.js`；`proxy-vercel/api/evm.js`、`api/me` | 只放行唯讀 RPC 與 ME ID 資料查詢 |
-| 體驗 API | `proxy-vercel/api/try/{start,sign,info,stats}.js` → `lib/try.js`（Vercel） | 開案、驗簽、代付手續費送交易；金鑰只存雲端設定，不寫進程式碼與回應。改由 Vercel 執行是因為 Cloudflare 每次呼叫 50 個子請求上限造成正式站開案失敗（實測根因） |
-| DidInfo 中繼 | `engine/src/relay.ts` | 讀 ME 鏈上 DidInfo 與主帳戶公鑰型別，連同 ME 區塊高度寫進正式註冊表 |
+| 網站 | `web/`（Cloudflare Pages，7 個分頁） | 靜態站＋即時讀鏈；錢包三選一（ME 錢包／MetaMask／一次性） |
+| 讀鏈代理 | `web/functions` → `web/server/proxy.js`；`proxy-vercel/api/evm.js`、`api/me` | 15 個唯讀方法、條件式 getLogs；公開送交易只放行使用者已簽、收件為金庫或體驗示範資產的交易；REST 只開 didInfo 與 evmtx |
+| 體驗 API | `proxy-vercel/api/try/{start,sign,info,stats,faucet,meid,meid-case,meid-sign,meid-stats,me-consent}.js`（Vercel；Pages `/api/try/*` 白名單轉送） | 開案、驗簽、代付手續費、示範資產、真 ME ID 參加、ME 錢包迷你案件；金鑰只存雲端設定，不寫進程式碼與回應。改由 Vercel 執行是因為 Cloudflare 每次呼叫 50 個子請求上限造成正式站開案失敗（實測根因）。**`me-consent` 尚未部署、金鑰未設，網站照實顯示「尚未開放」** |
+| DidInfo 中繼（兩條） | `engine/src/relay.ts`（批次，oracle 鑰）；`web/server/try-meid.js`（線上「用 ME ID 參加」，tryRelay 鑰） | 讀 ME 鏈上 DidInfo 與主帳戶公鑰型別，連同 ME 區塊高度寫進正式註冊表 |
 
 ### 核心功能（狀態機）
 `Opened`（受理、凍結）→ `Planned`（繼承系統表到齊，共有期間開始）→ `HeldInCommon`（完稅後登記公同共有）→ `Executed`（分割）
@@ -107,8 +112,8 @@
 - **ME ID（DidInfo 中繼）**：中繼程式 `engine/src/relay.ts` 讀 ME 測試網 REST `/metaearth/did/didInfo?did=<號碼>` 與主帳戶的 `/cosmos/auth/v1beta1/accounts/<位址>`（同一個區塊高度），把 kycLevel（TWO→2、ONE→1）、狀態、sub_account（bech32 解碼成 EVM 位址）、主帳戶與鏈上公鑰型別（驗過公鑰推得出主帳戶位址），連同區塊高度原樣寫進 `IdentityRegistry.relayDidInfo`。任何人可用同一網址與高度複核。收股錢包由合約依規則 2b 算；KYC 等級 ≥ 2 且有可驗證錢包才能收股，不到就託管。**以前自己填、現在讀鏈上**：v3 由 oracle 直接寫模擬等級；v4 起正式註冊表（`manualIdentityAllowed=false`）手動登記與手填等級都會被擋。
 - **限制**：測試網是 me-hub v2.0.16-7，EVM 合約不能直接讀 ME ID（#1491 未上），所以仍是鏈下中繼轉寫；升到 v2.0.18 後可改 WASM 直接查（選做）。
 - **MEC**：共有期間股利用 MEC 結算（發行公司存進共有帳、分割時同筆撥付）；MEC 本身也是遺產的一部分（存進金庫、依份數分出）；也是測試網手續費（EVM 端 1 MEC＝10^16 wei，最小單位 1e10 wei，股利與金庫存入只收 1e10 的倍數，實測）。
-- **ME 測試網 CosmWasm＋authz（v2 生前指定）**：生前授權合約 code id 15、`MsgExec` 分配已實測。
-- **ME 錢包親簽（ME 原生路線，2026-11-17）**：ME Pass／Meta Earth Wallet 不支援 EIP-1193／EIP-712／WalletConnect，簽不了 EVM 主線的同意。另做 CosmWasm 合約 `contracts/heir-consent`（測試網 code id 23、合約 `me1kd3mza5ev6f5ur0sl3dmq4f2jhpcupsjwjvucpc8ey58a0dr2spqvlxat3`）：每位繼承人用自己的 ME 錢包送「同意」，誰同意由交易簽名人決定、不能冒名；全體齊了合約當場撥示範 MEC，少一人一樣都不動。拋棄式位址完整一輪與體驗端點已在測試網實測。桌機用 Chrome 擴充 Meta Earth Wallet 的 `window.meWallet` 簽（**這個介面 ME 沒有官方文件，格式照擴充 v3.5.10 原始碼，擴充改版可能變動**；真擴充按簽署尚待實測）；ME Pass 小程式可用 `sendAuthSign` 呼叫同一合約，需上開放平台審核。詳見 `docs/ME錢包簽署_CosmWasm.md`。
+- **ME 測試網 CosmWasm＋authz（v2 生前指定，附錄）**：生前授權合約 heir-vault code id 15、`MsgExec` 分配已實測；admin 是部署者（可遷移），只當附錄，網站與 API 都不用。
+- **ME 錢包親簽（ME 原生路線，2026-11-17）**：ME Pass／Meta Earth Wallet 不支援 EIP-1193／EIP-712／WalletConnect，簽不了 EVM 主線的同意。另做 CosmWasm 合約 `contracts/heir-consent`（測試網 code id 23、合約 `me1kd3mza5ev6f5ur0sl3dmq4f2jhpcupsjwjvucpc8ey58a0dr2spqvlxat3`）：每位繼承人用自己的 ME 錢包送「同意」，誰同意由交易簽名人決定、不能冒名；全體齊了合約當場撥示範 MEC，少一人一樣都不動。拋棄式位址完整一輪與體驗端點（本機直呼 handler）已在測試網實測；網站錢包三選一的「ME 錢包」卡已接上，但正式站尚未部署、體驗金鑰未設，畫面照實顯示「體驗服務尚未開放」。桌機用 Chrome 擴充 Meta Earth Wallet 的 `window.meWallet` 簽（**這個介面 ME 沒有官方文件，格式照擴充 v3.5.10 原始碼，擴充改版可能變動**；真擴充按簽署尚待實測）；ME Pass 小程式可用 `sendAuthSign` 呼叫同一合約，需上開放平台審核。詳見 `docs/ME錢包簽署_CosmWasm.md`。
 
 ### ME 使用證據
 完整紀錄：`spike/結果_2026-11-12.md`（「第 5b 輪（補 P1-1）」「本人真 ME ID 領回」「整份遺產金庫（W-C）」「質押中的 MEC」各節）、`spike/evm/out-testnet-evm-v5b.json`（主輪）、`spike/evm/out-testnet-evm-v5b-standing.json`（常駐案件、對照組、遊樂場）、`spike/evm/out-testnet-estate.json`（金庫）、`spike/evm/out-testnet-real-me-claim.json`（本人領回，不含私鑰）、`spike/evm/out-testnet-evm-try-e2e.json`（正式站自己簽一次）；唯讀複核輸出 `spike/evm/verify-v5b.json`、`spike/evm/verify-v5b-standing.json`。ME 測試網 EVM 目前沒有找到公開區塊瀏覽器，請用 RPC 查：`cast receipt <交易雜湊> --rpc-url http://118.175.0.249:8545`，或用「啟動步驟」的 `recheck.mjs`、`verify-round.mjs`（不用金鑰）。
@@ -147,7 +152,7 @@
 - R 案的 4 位繼承人中，只有隊員那一格是真人（隊員本人真實的 ME ID）；1788228745701～703 是連號的測試帳號，2602273538161 是交易很頻繁的服務帳號（KYC 一級、沒有子帳戶），都不是真人遺產。我們沒有這些 ME ID 的私鑰，所以 R 案走法院裁判書。隊員本人在第 5b 輪只被唯讀中繼、沒有簽交易；11/12 才由本人主帳戶自己送 `proveMainAccount` 與 `claimEscrow` 兩筆交易領回（本人主帳戶的私鑰只用來送這兩筆）。
 - 本人送完兩筆 EVM 交易後，ME 鏈上 auth 帳戶仍是 `pub_key: null`（實測）：EVM 交易不會把公鑰登記到 auth 帳戶，所以證明靠「這個位址送得出 EVM 交易」本身，這正是規則 2b 第 ③ 條存在的理由。規則 2b 的來源 2（Keccak 型主帳戶）在測試網上**只有模擬身分示範**（K1 是拋棄鑰，DidInfo 是 oracle 寫入的模擬值，meHeight 填 1），沒有真 ME ID 走過。
 - S 案、常駐案件 P、對照組 C、遊樂場 Q、金庫案件 E／F、自己簽一次都用示範註冊表（可手動登記、KYC 由 oracle 寫入），身分都是模擬；對照組用的是本 repo 的 ERC-3643 最小實作（forcedTransfer 語意對齊 EIP-3643 原文），不是 T-REX 官方部署，只證明這個標準介面允許 agent 一筆轉走，不是指控任何產品。
-- 「自己簽一次」頁首的外部真簽計數，截至 11/17 外部使用者 0；鏈上 7 次簽名全是本站自測錢包（7 個位址，Playwright 注入／一次性錢包），網站計數已排除（清單 `web/public/self-test-addresses.json`）。
+- 「自己簽一次」頁首的外部真簽計數，截至 11/17 外部使用者 0；鏈上 10 次簽名全是本站自測錢包（10 個位址，Playwright 注入／一次性錢包；自測清單共 13 個位址；11/17 晚 `GET /api/try/stats` 實測），網站計數已排除（清單 `web/public/self-test-addresses.json`）。
 - 我們仍持有常駐案件 P 的經辦、覆核與模擬法院的測試鑰，理論上能走裁判書路徑結案或重新提案；我們承諾不動 P，任何變動都會在鏈上留下事件，`recheck.mjs` 會一併檢查提案序號仍是 1、狀態仍是共有、簽章仍是 2。金庫常駐案件 F 同樣承諾不動。
 - 第 5 輪（tag `testnet-r5`，commit `fec0e06`，模組 `0x2c76341dc1c347605226ef7a5d4c4c7f7d8ce694`，常駐案件當時是案號 3）已被第 5b 輪取代：合約補上「案件綁定受理當時的經辦／覆核、撤件兩段式」後重新部署；紀錄保留在 `spike/evm/out-testnet-evm-v5.json`、`out-testnet-evm-v5-standing.json` 與結果檔第 5 輪段落，不再當作目前證據（第 5 輪的常駐案件 P 仍卡在 2/3，可用 `node recheck.mjs out-testnet-evm-v5-standing.json` 重查）。
 - 第 4 輪（tag `testnet-r4`，模組 `0x7d90626e9ed475ee3865c6c57dd173a3b7b7d0e4`）已被取代；紀錄保留在 `spike/evm/out-testnet-evm-v4-r4.json` 與結果檔第 4 輪段落，不當作證據。第 3 輪（tag `testnet-r3`，模組 `0x92ce7050ce1ad23d4d6f747c9c574cf42918206b`）、v3 第 2 輪（模組 `0x32dca192a4a05bda38a389442ca4490a5a1c48b8`，`spike/evm/out-testnet-evm.json`）與第 1 輪（`spike/evm/out-testnet-evm_第1輪_已被取代.json`）也都已被取代。
@@ -208,10 +213,10 @@
 - **質押中的 MEC 只研究**：讀 me-hub 原始碼與唯讀 REST，authz 沒有擋解押、領獎勵、提領定存（推論）；沒有送任何 Cosmos 交易。解押要等 21 天（實測讀到參數）；KYC 送的 1 枚永久質押 MEC 不處理。下一步（W-E）：測試網用拋棄式金鑰小額 `MsgDelegate`＋`MsgGrant`，再由另一把鑰 `MsgExec` 實測；不通就照實寫。
 - **死亡到鎖定之間的空窗**：死亡錨點上鏈後要有人送 `lockOnDeath`（或受理）才鎖；之前持有死者私鑰的人仍可撤回金庫資產。撤件後死亡錨點仍有效時，資產留在金庫等新案件；永遠不重新受理就一直鎖著。惡意 ERC-20／NFT 若耗盡 gas 可能拖垮撥付。
 - **生前設定頁（W-D）用示範資產**：體驗者用自己的錢包 setupPlan、存入、撤回都是真交易，但存的是本站鑄給你的示範 dUSD／dART 與 0.0005 MEC（每位址 1 次）；計畫綁的是體驗代幣 TRY-HEIR，沒有人會替你的計畫送死亡證明，所以頁面上看不到「鎖定」那一段（鎖定與分割看「整份遺產」頁的常駐案件 F）。
-- **體驗名額**：「自己簽一次」的案件要事先在鏈上備好（`spike/evm/make-try-pool.mjs`，要 deployer、模擬戶政、模擬國稅局的鑰，不放上雲），所以伺服器不會自動補；頁面顯示剩餘件數（逐件讀 `caseStatus`），剩 0 件就顯示「已用完」並停用開案鈕。剩不到 10 件時由我們在本機跑 `make-try-pool.mjs <新總數>` 補，並重新部署（11/17 補到 52 件、可體驗 41 件）。
+- **體驗名額**：「自己簽一次」的案件要事先在鏈上備好（`spike/evm/make-try-pool.mjs`，要 deployer、模擬戶政、模擬國稅局的鑰，不放上雲），所以伺服器不會自動補；頁面顯示剩餘件數（逐件讀 `caseStatus`），剩 0 件就顯示「已用完」並停用開案鈕。剩不到 10 件時由我們在本機跑 `make-try-pool.mjs <新總數>` 補，並重新部署（11/17 補到 52 件；剩餘以 `GET /api/try/info` 的 poolLeft 為準，11/17 晚實測剩 36 件）。
 - **評審真簽的身分是模擬**：「自己簽一次」把評審位址登記在示範註冊表（模擬 ME ID、KYC 由 oracle 寫入），不是讀評審真的 ME ID（要用真 ME ID 請走「用你的 ME ID 參加」）；伺服器的拋棄式測試鑰代付手續費、代送前兩位的簽章。每個位址限 1 次、全站 24 小時上限 50 件，中繼鑰餘額不足就停。
 - **每日額度以鏈上事件數計（11/17 起）**：Vercel 每個執行個體記憶體各自獨立，所以額度改數鏈上「最近 24 小時」的事件（自己簽一次＝體驗案件的 `PlanSubmitted`、ME ID 寫入＝`MeDidInfoRelayed` 且 relayer＝tryRelay、真 ME ID 案件＝其案件的 `PlanSubmitted`、領示範資產＝dART 鑄造），跨執行個體有效、不需要 KV 或新服務（`web/server/try-quota.js`）。24 小時用區塊數換算（ME 測試網約 4.9 秒一塊，多算 5%）；讀不到鏈時退回單一執行個體的記憶體計數。
-- **真實使用者數**：截至 11/17 外部使用者 0；鏈上 7 次簽名全是本站自測錢包（7 個位址，Playwright 注入／一次性錢包），網站計數已排除（清單 `web/public/self-test-addresses.json`）；要在官方 TG 與校園社團發試用連結，只算非隊員位址。
+- **真實使用者數**：截至 11/17 外部使用者 0；鏈上 10 次簽名全是本站自測錢包（10 個位址，Playwright 注入／一次性錢包；自測清單共 13 個位址；11/17 晚 `GET /api/try/stats` 實測），網站計數已排除（清單 `web/public/self-test-addresses.json`）；要在官方 TG 與校園社團發試用連結，只算非隊員位址。
 - 規則 2b 的來源 2（Keccak 型主帳戶）在測試網上只有模擬身分示範，沒有真 ME ID 走過；來源 3 已由隊員本人真實的 ME ID 走過（11/12）。
 - 合約不能直接讀 ME ID：KYC 等級、sub_account 與主帳戶公鑰型別由中繼照 ME 鏈上 DidInfo 與 auth 帳戶轉寫（中心化的一環，每筆寫入有事件與 ME 查詢高度，可複核）。
 - 「被擋下」的動作是用 eth_call 模擬呼叫驗證合約會拒絕，沒有上鏈的失敗交易。
@@ -236,7 +241,7 @@ cd ../contracts/succession-evm && forge test              # 113 項（7 個測�
 
 cd ../heir-vault && docker run --rm -v "$PWD":/code -w /code rust:1.81 cargo test   # v2 生前授權合約 14 項
 
-cd ../../web && npm install && npm run dev                # 前端 http://localhost:5173（開發代理接測試網，三頁、常駐案件、「自己按」與「即時讀鏈」都可用）
+cd ../../web && npm install && npm run dev                # 前端 http://localhost:5173（開發代理接測試網，7 個分頁、常駐案件、「自己按」與「即時讀鏈」都可用）
 #   本機示範模式：開發伺服器才有「按最後一個簽名（本機示範）」，真的在遊樂場案件 Q2／Q3 上送第 3 個簽名並分割（每件只能一次；常駐案件 P 一律拒絕）。
 #   要 .secrets 裡的拋棄式測試鑰；正式建置（npm run build）不含這一段。本機 anvil 演練：EVM_RPC=http://127.0.0.1:8646 HEARTH_LOCAL_OUT=out-local-v5-standing-p4.json npm run dev
 npm test                                                  # 24 項（2026-11-13 實測；含 test/try.test.mjs「自己簽一次」API）：讀鏈代理（只放行唯讀方法）、錯誤選擇器與 caseStatus 解碼、呼叫編碼、standing.json 不含金鑰、本機示範端點只收遊樂場、體驗案件清單沒有私鑰欄位

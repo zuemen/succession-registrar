@@ -1,8 +1,8 @@
 // 「用你自己的 ME 錢包簽」——ME 原生路線（heir-consent CosmWasm）。2026-11-17 起由 WalletChoice 的「ME 錢包」卡展開。
 // 照實顯示：先 GET ?status=1 問體驗服務有沒有設定測試網金鑰；沒設定（或正式站尚未部署這個端點）就顯示
 //   「體驗服務尚未開放（本機與測試網已實測）」並停用開案鈕，不假裝可用。
-// 用法：<MeWallet apiBase="https://succession-registrar-proxy.vercel.app" />
-//   apiBase 省略時打同源 /api/try/me-consent（Cloudflare 轉送白名單要加 me-consent，見 docs/ME錢包簽署_CosmWasm.md）。
+// 用法：<MeWallet />（打同源 /api/try/me-consent，由 Pages Functions 轉送 Vercel；正式站 CSP 是 connect-src 'self'，
+//   所以不要把 apiBase 設成 Vercel 網址——瀏覽器會擋。apiBase 只留給本機測試。）
 // 流程：偵測 window.meWallet → 連線取得 me1 位址 → 伺服器開一件體驗案件（另兩位模擬繼承人先同意，2/3）
 //      → 你在錢包視窗簽最後一票（ContractExecution）→ 合約當場照比例撥付 → 顯示交易雜湊與 3/3。
 import { useEffect, useState } from "react";

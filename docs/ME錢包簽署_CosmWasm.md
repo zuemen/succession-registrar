@@ -96,7 +96,8 @@ full_flow（2/3 不撥 → 3/3 撥付、餘額核對、雜湊可重算）、impe
 
 ## 五、元件怎麼用
 
-- `web/src/MeWallet.tsx`（獨立元件，**還沒接進導覽**）：`<MeWallet apiBase="https://succession-registrar-proxy.vercel.app" />`
+- `web/src/MeWallet.tsx`：2026-11-17 已接進錢包三選一（`web/src/WalletChoice.tsx` 的「ME 錢包」卡；「自己簽一次」與「生前設定」兩頁共用）。偵測到 `window.meWallet` 時卡片按鈕「用 ME 錢包簽（測試網）」可展開；預設打同源 `/api/try/me-consent`。
+  - 先 GET `?status=1` 問體驗服務有沒有設金鑰；沒設（`configured:false`）、端點不存在（404）或開案回 `NOT_CONFIGURED` → 照實顯示「體驗服務尚未開放（本機與測試網已實測）」並停用開案鈕。
   - 沒裝擴充：顯示 Chrome 商店連結 https://chromewebstore.google.com/detail/meta-earth-wallet/baokghoddjopfpobfonciijjedpfbnfc ＋白話步驟（切到 Testnet）。
   - 有裝：連線 → 開體驗案件（2/3）→ 「用 Meta Earth Wallet 簽同意」→ 顯示交易雜湊、鏈上原始紀錄連結、3/3。
 - `web/src/meWalletLib.ts`：偵測（等注入腳本最多 1.5 秒）、connect／getAccount、組 ContractExecution 參數、錯誤白話。單元測試 `web/test/me-wallet.test.mjs`（假 `window.meWallet`，8 項）。
@@ -107,11 +108,10 @@ full_flow（2/3 不撥 → 3/3 撥付、餘額核對、雜湊可重算）、impe
    "msg":"{\"consent\":{\"case_id\":\"try-…\",\"plan_hash\":\"…\"}}","memo":"Hearthround consent"}
   ```
 
-### 合併時要做（主 session）
+### 合併狀態（2026-11-17，main）
 
-1. Vercel env 加 `TRY_ME_MNEMONIC`＝`.secrets/me-consent-keys.json` 的 `tryServer`（本機檔，不入庫；目前 0.3 MEC，約可跑 20 件）→ 重新部署 proxy-vercel。
-2. 若前端走同源 `/api/try/*`：`web/functions/api/try/[[path]].js` 的轉送白名單加 `me-consent`（這次沒改，避免和 redesign 分支衝突）；或直接用 `apiBase` 打 Vercel（CORS 已允許 `succession-registrar.pages.dev`）。
-3. 把 `<MeWallet />` 放進要的頁面。
+1. 已做：`web/functions/api/try/[[path]].js` 轉送白名單加 `me-consent`，並把查詢字串（`?case=`、`?status=`）一起轉；`<MeWallet />` 接進 WalletChoice。
+2. **還沒做（要上線才需要，本人 11/17 指示先不做）**：Vercel env 加 `TRY_ME_MNEMONIC`（值在本機 `.secrets/me-consent-keys.json` 的 `tryServer`，不入庫）→ 重新部署 proxy-vercel 與 Cloudflare Pages。沒做之前正式站會照實顯示「尚未開放」。
 
 ## 六、ME Pass 小程式（日後同一合約）
 

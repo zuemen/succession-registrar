@@ -138,7 +138,10 @@ export async function proxyMe(request, env = {}) {
       return json(r.ok ? 200 : r.status, t ? { txhash: t.txhash, height: t.height } : { txhash: null }, { "x-upstream": upstream });
     };
     try {
-      return await slim(await fetch(`${env.ME_REST || DEFAULT_ME}${q}`, { signal: AbortSignal.timeout(directTimeout(env)) }), "direct");
+      const r0 = await fetch(`${env.ME_REST || DEFAULT_ME}${q}`, { signal: AbortSignal.timeout(directTimeout(env)) });
+      // Cloudflare 連裸 IP 會拿到 403 之類的非 2xx（不是例外）；非 2xx 一律改走備援（2026-11-17 實測 Pages 直連回 403）
+      if (!r0.ok) throw new Error(`direct ${r0.status}`);
+      return await slim(r0, "direct");
     } catch (e) {
       if (env.FALLBACK_PROXY) {
         try {
