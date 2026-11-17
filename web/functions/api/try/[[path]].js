@@ -14,13 +14,14 @@ const fail = (status, code, error) =>
 export async function onRequest({ request, env }) {
   if (!env.TRY_API) return handleTry(request, env, { pool, meid, selfTest });
   const u = new URL(request.url);
-  const m = u.pathname.match(/^\/api\/try\/(start|sign|info|stats|faucet|meid|meid-case|meid-sign|meid-stats)$/);
+  const m = u.pathname.match(/^\/api\/try\/(start|sign|info|stats|faucet|meid|meid-case|meid-sign|meid-stats|me-consent)$/);
   if (!m) return fail(404, "NOT_FOUND", "沒有這個端點。");
   if (request.method !== "GET" && request.method !== "POST") return fail(405, "METHOD", "只收 GET／POST。");
   const body = request.method === "POST" ? await request.text() : undefined;
   if (body && body.length > 2048) return fail(413, "TOO_LARGE", "請求太大。");
   try {
-    const r = await fetch(`${env.TRY_API.replace(/\/$/, "")}/api/try/${m[1]}`, {
+    // 查詢字串要一起轉（me-consent 的 GET ?case=／?status= 靠它）
+    const r = await fetch(`${env.TRY_API.replace(/\/$/, "")}/api/try/${m[1]}${u.search}`, {
       method: request.method,
       headers: body ? { "content-type": "application/json" } : {},
       body,

@@ -386,6 +386,10 @@ ul.plain { padding-left: 18px; margin: 6px 0; }
 .wopt.rec { border-color: var(--brand); }
 .badge-soon { font-size: 15px; font-weight: 700; color: var(--warn); background: var(--warn-soft); padding: 0 8px; border-radius: 6px; }
 .badge-rec { font-size: 15px; font-weight: 700; color: var(--brand); background: var(--brand-soft); padding: 0 8px; border-radius: 6px; }
+.mewallet { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--surface); margin: 8px 0 4px; display: flex; flex-direction: column; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.mewallet h3 { margin: 0; font-size: 18px; }
+.mewallet p, .mewallet li { margin: 0; font-size: 15px; }
+.mewallet .error { color: var(--warn); }
 
 /* ── 鏈上動態、交易查詢 ─────────────── */
 a.txlink { text-decoration: none; min-width: 0; }

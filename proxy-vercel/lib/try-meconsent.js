@@ -31,6 +31,9 @@ function cfg(env) {
 export async function handleMeConsent(request, env, now = Date.now) {
   const c = cfg(env);
   const url = new URL(request.url);
+  // GET ?status=1：前端用來判斷體驗服務是否已開放（不連鏈、不透露任何金鑰，只回「有沒有設」）
+  if (request.method === "GET" && url.searchParams.has("status"))
+    return json(200, { ok: true, configured: !!env.TRY_ME_MNEMONIC, chainId: ME_CONSENT.chainId, contract: c.contract });
   let q;
   try {
     q = await CosmWasmClient.connect(c.rpc);

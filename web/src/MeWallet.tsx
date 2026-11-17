@@ -1,4 +1,6 @@
-// 「用你自己的 ME 錢包簽」——ME 原生路線（heir-consent CosmWasm）的獨立元件（2026-11-17；還沒接進導覽，由主 session 決定放哪）。
+// 「用你自己的 ME 錢包簽」——ME 原生路線（heir-consent CosmWasm）。2026-11-17 起由 WalletChoice 的「ME 錢包」卡展開。
+// 照實顯示：先 GET ?status=1 問體驗服務有沒有設定測試網金鑰；沒設定（或正式站尚未部署這個端點）就顯示
+//   「體驗服務尚未開放（本機與測試網已實測）」並停用開案鈕，不假裝可用。
 // 用法：<MeWallet apiBase="https://succession-registrar-proxy.vercel.app" />
 //   apiBase 省略時打同源 /api/try/me-consent（Cloudflare 轉送白名單要加 me-consent，見 docs/ME錢包簽署_CosmWasm.md）。
 // 流程：偵測 window.meWallet → 連線取得 me1 位址 → 伺服器開一件體驗案件（另兩位模擬繼承人先同意，2/3）
@@ -22,6 +24,7 @@ export function MeWallet({ apiBase = "", contract = ME_CONSENT.contract }: { api
   const [tx, setTx] = useState("");
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
+  const [service, setService] = useState<"checking" | "open" | "closed">("checking");
 
   useEffect(() => {
     let alive = true;
@@ -37,6 +40,21 @@ export function MeWallet({ apiBase = "", contract = ME_CONSENT.contract }: { api
   }, []);
 
   const endpoint = `${apiBase.replace(/\/$/, "")}/api/try/me-consent`;
+  useEffect(() => {
+    let alive = true;
+    fetch(`${endpoint}?status=1`, { signal: AbortSignal.timeout(15_000) })
+      .then((r) => r.json())
+      .then((j) => alive && setService(j?.ok && j.configured ? "open" : "closed"))
+      .catch(() => alive && setService("closed"));
+    return () => {
+      alive = false;
+    };
+  }, [endpoint]);
+  const closedNote = (
+    <p className="hint" role="status">
+      體驗服務尚未開放（本機與測試網已實測）：正式站還沒設定 ME 測試網的體驗金鑰，所以現在不能從這裡開案。合約與流程的測試網紀錄見 GitHub 的 docs/ME錢包簽署_CosmWasm.md。
+    </p>
+  );
   const run = async (label: string, f: () => Promise<void>) => {
     setBusy(label);
     setErr("");
@@ -57,7 +75,11 @@ export function MeWallet({ apiBase = "", contract = ME_CONSENT.contract }: { api
 
   const openCase = () => run("建立體驗案件中（約 20–30 秒：開案、另兩位繼承人先簽）…", async () => {
     const r = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ address }) });
-    const j = await r.json();
+    const j = await r.json().catch(() => ({}));
+    if (j.code === "NOT_CONFIGURED" || j.code === "NOT_FOUND" || r.status === 404) {
+      setService("closed");
+      return;
+    }
     if (!j.ok) throw new Error(j.error || `體驗服務錯誤（HTTP ${r.status}）`);
     setCs(j.case);
     setTx("");
@@ -95,6 +117,7 @@ export function MeWallet({ apiBase = "", contract = ME_CONSENT.contract }: { api
           <li>建立或匯入錢包，並在錢包設定把網路切到 <b>Testnet（{ME_CONSENT.chainId}）</b>。</li>
           <li>回到這一頁重新整理。手續費不用自己準備：錢包餘額不夠時，體驗服務會先補一點測試幣。</li>
         </ol>
+        {service === "closed" && closedNote}
         <p className="muted">說明：ME Pass App 與這個擴充不支援 MetaMask 那套（EIP-1193／EIP-712／WalletConnect），所以這條路線用 ME 原生的 CosmWasm 合約；你簽的是一筆 ME 鏈上交易，不是鏈下簽名。</p>
       </section>
     );
@@ -111,8 +134,11 @@ export function MeWallet({ apiBase = "", contract = ME_CONSENT.contract }: { api
         <p>已連線：<code title={address}>{shortAddr(address)}</code></p>
       )}
 
-      {address && !cs && (
-        <button onClick={openCase} disabled={!!busy}>開一件體驗案件（你是第三位繼承人）</button>
+      {service === "closed" && closedNote}
+      {address && !cs && service !== "closed" && (
+        <button onClick={openCase} disabled={!!busy || service !== "open"}>
+          {service === "checking" ? "確認體驗服務中…" : "開一件體驗案件（你是第三位繼承人）"}
+        </button>
       )}
 
       {cs && (

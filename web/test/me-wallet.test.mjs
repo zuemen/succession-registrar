@@ -110,3 +110,15 @@ test("後端純函式：me1 位址 bech32 驗證、案號、方案、可接續�
   assert.equal(core.pickResumable([v("try-a", "released", true), v("other", "open", false), v("try-b", "open", false)], ADDR).case_id, "try-b");
   assert.equal(core.pickResumable([v("try-a", "open", true)], ADDR), null);
 });
+
+test("me-consent GET ?status=1：沒設金鑰回 configured:false（前端據此顯示「體驗服務尚未開放」），不連鏈、不回任何金鑰", async () => {
+  const { handleMeConsent } = await import("../../proxy-vercel/lib/try-meconsent.js");
+  const off = await (await handleMeConsent(new Request("http://x/api/try/me-consent?status=1"), {})).json();
+  assert.equal(off.ok, true);
+  assert.equal(off.configured, false);
+  const fake = "test test test test test test test test test test test junk";
+  const onRes = await handleMeConsent(new Request("http://x/api/try/me-consent?status=1"), { TRY_ME_MNEMONIC: fake });
+  const text = await onRes.text();
+  assert.equal(JSON.parse(text).configured, true);
+  assert.ok(!text.includes("junk"), "回應不可含助記詞");
+});
