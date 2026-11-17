@@ -145,6 +145,7 @@ export function Standing() {
   return (
     <div className="standing" data-testid="standing">
       <h2 className="lede">一份遺產、所有資產，少一人簽，一樣都不動。</h2>
+      <p className="problem" data-testid="problem">要解決的問題：<b>ME ID 綁定的地址，持有人過世後，私鑰還在，但握著私鑰的人已經沒有權利動它。</b>遺產分割前屬全體繼承人共有，處分要全體同意；鏈上只認私鑰，圍爐補的就是這一步。</p>
 
       <div className={`stamp ${v.live ? "ok" : "snap"}`} role="status" data-testid="standing-stamp">
         <span className="dot" aria-hidden />

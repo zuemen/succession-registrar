@@ -171,7 +171,7 @@ ul.plain { padding-left: 18px; margin: 6px 0; }
 .press-result p { margin: 4px 0; }
 .press-result small { color: var(--muted); }
 .recheck pre { background: #0b0e12; border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow-x: auto; max-width: 100%; white-space: pre; }
-.recheck pre code { font-size: 14px; word-break: normal; }
+.recheck pre code { font-size: 15px; word-break: normal; }
 .localdemo { border-style: dashed; border-color: var(--warn); }
 
 .foot { border-top: 1px solid var(--line); margin-top: 24px; padding: 12px 0 32px; }
@@ -259,3 +259,7 @@ table.assets td.num, table.assets th.num { text-align: right; }
 @media (max-width: 560px) { .kv th { white-space: normal; width: auto; } }
 ul.tight { margin: 4px 0; padding-left: 1.2em; }
 ul.tight li { margin: 2px 0; }
+
+/* 11/17 題目句（首頁、整份遺產頁） */
+.problem { border-left: 3px solid var(--accent); padding: 6px 0 6px 12px; margin: 4px 0 14px; color: var(--ink); }
+.problem b { color: var(--accent); }

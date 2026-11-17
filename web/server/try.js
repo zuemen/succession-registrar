@@ -14,7 +14,8 @@
 //   POST /api/try/meid、meid-case、meid-sign，GET /api/try/meid-stats → M1／M2「用你的 ME ID 參加」與 ME ID 參與計數（見 try-meid.js；正式身分註冊表）
 //   GET  /api/try/stats → 外部錢包真簽次數／不同位址數（從鏈上 ConsentGiven 事件數，排除伺服器自己的拋棄鑰；讀不到鏈就回錯誤，不給假數字）
 //
-// 防濫用：同一位址只能體驗 1 件（鏈上判斷：示範註冊表已登記＝用過）；全站每天上限 TRY_DAILY_LIMIT（預設 50，有 TRY_KV 綁定才跨機器準確）；
+// 防濫用：同一位址只能體驗 1 件（鏈上判斷：示範註冊表已登記＝用過）；全站 24 小時上限 TRY_DAILY_LIMIT（預設 50；用量＝鏈上 24 小時事件數，
+//   跨執行個體有效，見 try-quota.js；讀不到鏈才退回記憶體計數）；
 //   中繼（出資）鑰餘額低於 TRY_MIN_BALANCE_WEI 就拒絕並回「今日額度用完」；只接受 chain 400；每個請求有總時限；同一個執行個體一次只處理一件。
 // 金鑰：TRY_RELAY_KEY（中繼／出資，也是示範註冊表的登記員與 KYC 模擬發證者）、TRY_OP_KEY（經辦）、TRY_AP_KEY（覆核）、TRY_HEIR_SEED（推導前兩位繼承人）
 //   都是 Cloudflare secret（本機用 .dev.vars），不寫進程式碼與紀錄；回應與錯誤訊息都不含金鑰。
@@ -23,6 +24,7 @@ import { privateKeyToAccount } from "viem/accounts";
 import { tryKey, planHashOf, CONSENT_TYPES, consentDomain, walletTypedData, TRY_CHAIN_ID, TRY_BPS } from "./try-derive.js";
 import { faucetTry } from "./try-estate.js";
 import { meidTry, meidCaseStart, meidCaseSign, meidStats } from "./try-meid.js";
+import { usedOf } from "./try-quota.js";
 
 const ZERO32 = "0x" + "0".repeat(64);
 const MEC = 10n ** 16n; // ME EVM：1 MEC = 1e16 wei（實測）
@@ -274,8 +276,8 @@ export async function startTry(ctx, store, body) {
   }
 
   const today = dayKey();
-  const used = Number((await store.get(today)) ?? 0);
-  if (used >= cfg.dailyLimit) throw new TryError(429, "DAILY_LIMIT", `今日額度用完（每天 ${cfg.dailyLimit} 件），明天再來，或先看站上已完成的實測紀錄。`);
+  const { used, mem } = await usedOf({ pub: ctx.pub, store, key: today }, "start", { module: pool.module, caseIds: pool.cases.map((c) => c.caseId) });
+  if (used >= cfg.dailyLimit) throw new TryError(429, "DAILY_LIMIT", `今日額度用完（24 小時內 ${cfg.dailyLimit} 件，以鏈上紀錄計），稍後再來，或先看站上已完成的實測紀錄。`);
   const bal = await ctx.pub.getBalance({ address: cfg.relay.address });
   if (bal < cfg.minRelay) throw new TryError(503, "DAILY_LIMIT", "今日額度用完（出資帳戶餘額不足），請稍後再試。");
 
@@ -294,7 +296,8 @@ export async function startTry(ctx, store, body) {
   if (!pc) throw new TryError(503, "DAILY_LIMIT", "今日額度用完（事先備好的體驗案件都用掉了），請稍後再試。");
   cs = await caseOf(ctx, pc.caseId);
   const out = await advance(ctx, pc, addr, cs, false);
-  await store.put(today, used + 1); // 只有走到「等你簽」才扣額度
+  await store.put(today, mem + 1); // 只有走到「等你簽」才扣額度（鏈上 PlanSubmitted 事件同時成為跨執行個體的計數）
+  poolCache = null;
   return { resumed: false, caseId: pc.caseId, ...out };
 }
 
@@ -409,13 +412,28 @@ export async function signTry(ctx, body) {
   }
   txs.push(...(await waitAll(ctx, await broadcast(ctx, cfg.ap, [M("executePartition", [caseId, ZERO32], "覆核分割：9,000 股依 1/3 撥到三位繼承人的錢包")]))));
   statsCache = null;
+  poolCache = null;
   return { already: false, caseId: pc.caseId, address: judge, formal: await formalOf(ctx, judge), ...(await resultFor(ctx, pc.caseId, judge)), txs: txs.map((t) => ({ step: t.step, hash: t.hash, block: t.block })) };
 }
 
 // ---------------- info ----------------
+let poolCache = null;
+/** 體驗案件池還剩幾件停在「已受理」（可供體驗）。同一個執行個體 30 秒內用快取。 */
+export async function poolLeftOf(ctx, now = Date.now()) {
+  if (poolCache && now - poolCache.at < 30_000) return poolCache.v;
+  const st = await Promise.all(ctx.pool.cases.map((c) => ctx.read("module", ctx.pool.module, "caseStatus", [BigInt(c.caseId)]).then((x) => Number(x[0]), () => -1)));
+  const v = { left: st.filter((x) => x === 1).length, size: st.length, unknown: st.filter((x) => x < 0).length };
+  poolCache = { at: now, v };
+  return v;
+}
+
 export async function infoTry(ctx, store) {
-  const used = Number((await store.get(dayKey())) ?? 0);
-  const bal = await ctx.pub.getBalance({ address: ctx.cfg.relay.address });
+  const [q, bal, pl] = await Promise.all([
+    usedOf({ pub: ctx.pub, store, key: dayKey() }, "start", { module: ctx.pool.module, caseIds: ctx.pool.cases.map((c) => c.caseId) }),
+    ctx.pub.getBalance({ address: ctx.cfg.relay.address }),
+    poolLeftOf(ctx).catch(() => null),
+  ]);
+  const used = q.used;
   return {
     chainId: TRY_CHAIN_ID,
     module: ctx.pool.module,
@@ -425,8 +443,12 @@ export async function infoTry(ctx, store) {
     decimals: 0,
     dailyLimit: ctx.cfg.dailyLimit,
     usedToday: used,
-    open: used < ctx.cfg.dailyLimit && bal >= ctx.cfg.minRelay,
-    counter: store.kind,
+    open: used < ctx.cfg.dailyLimit && bal >= ctx.cfg.minRelay && (!pl || pl.left > 0),
+    counter: q.source === "chain" ? "chain" : store.kind,
+    window: "24h",
+    poolLeft: pl ? pl.left : null,
+    poolSize: pl ? pl.size : ctx.pool.cases.length,
+    poolLow: pl ? pl.left < 10 : null,
   };
 }
 
@@ -465,7 +487,7 @@ export async function handleTry(request, env = {}, { pool, store, meid, fetchImp
     const cfg = loadConfig(env, pool);
     const ctx = context(cfg, pool);
     const st = store ?? makeStore(env);
-    if (path === "info" && request.method === "GET") return json(200, await infoTry(ctx, st));
+    if (path === "info" && request.method === "GET") return json(200, { ok: true, ...(await infoTry(ctx, st)) });
     if (path === "stats" && request.method === "GET") return json(200, { ok: true, ...(await statsTry(ctx)) });
     const mh = { ctx, cfg, store: st, meid, fetch: fetchImpl, TryError, dayKey, broadcast, waitAll, checkChain, revertName };
     if (path === "meid-stats" && request.method === "GET") return json(200, { ok: true, ...(await meidStats(mh)) });

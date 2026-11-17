@@ -231,12 +231,13 @@ test("本機 anvil：讀 ME ID → 寫進正式註冊表 → 開真 ME ID 案件
     },
   };
   const pool = { ...realPool, relay: acc.relay.address, operator: acc.op.address, approver: acc.ap.address };
-  const env = { TRY_RELAY_KEY: keys.relay, TRY_OP_KEY: keys.op, TRY_AP_KEY: keys.ap, TRY_HEIR_SEED: k.seed, TRY_RPC: rpc, TRY_DEADLINE_MS: "60000", TRY_MEID_DAILY: "2" };
+  const env = { TRY_RELAY_KEY: keys.relay, TRY_OP_KEY: keys.op, TRY_AP_KEY: keys.ap, TRY_HEIR_SEED: k.seed, TRY_RPC: rpc, TRY_DEADLINE_MS: "60000", TRY_MEID_DAILY: "3" }; // 鏈上已有 1 筆 tryRelay 中繼（上面 setup 的被繼承人），再寫 2 筆就滿
   // 假 ME REST：A＝KYC 二級、子帳戶＝heirA；B＝KYC 一級、沒有子帳戶、主帳戶是 Keccak 型（公鑰上鏈）＝heirB
   let height = 100;
   const ME = {
     "3000000000001": { did: "3000000000001", status: "DID_STATUS_ACTIVE", kycLevel: "KYC_LEVEL_TWO", sub_account: meAddr(acc.heirA.address), address: meAddr("0x" + "7".repeat(40)) },
     "3000000000002": { did: "3000000000002", status: "DID_STATUS_ACTIVE", kycLevel: "KYC_LEVEL_ONE", sub_account: "", address: meAddr(acc.heirB.address) },
+    "3000000000003": { did: "3000000000003", status: "DID_STATUS_ACTIVE", kycLevel: "KYC_LEVEL_TWO", sub_account: meAddr("0x" + "5".repeat(40)), address: meAddr("0x" + "6".repeat(40)) },
   };
   const fetchImpl = async (u) => {
     const s = String(u);
@@ -266,6 +267,15 @@ test("本機 anvil：讀 ME ID → 寫進正式註冊表 → 開真 ME ID 案件
   assert.equal(b1.body.onchain.walletSource, 2, JSON.stringify(b1.body));
   assert.equal(b1.body.onchain.kycLevel, 1);
   assert.equal(b1.body.onchain.verified, false);
+
+  // 額度跨執行個體：換一個全新的記憶體計數（模擬另一台 Vercel 執行個體），仍以鏈上 MeDidInfoRelayed 事件數判斷
+  const fresh = (p, b) => call(p, b, { env, pool, meid, store: memStore(), fetchImpl });
+  const d1 = await fresh("meid", { did: "3000000000003" });
+  assert.equal(d1.body.write.skipped, "DAILY", "鏈上 24 小時內已 3 筆 → 新執行個體也不寫：" + JSON.stringify(d1.body.write));
+  ME["3000000000001"].kycLevel = "KYC_LEVEL_ONE";
+  const d2 = await fresh("meid", { did: "3000000000001" });
+  assert.equal(d2.body.write.skipped, "PER_DID", "同一個 ME ID 24 小時內寫過 → 新執行個體也不寫：" + JSON.stringify(d2.body));
+  ME["3000000000001"].kycLevel = "KYC_LEVEL_TWO";
 
   // 錢包不是註冊表綁定的 → 拒絕
   assert.equal((await c("meid-case", { did: "3000000000001", address: acc.heirB.address })).body.code, "WRONG_WALLET");

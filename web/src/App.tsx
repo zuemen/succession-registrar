@@ -70,7 +70,7 @@ export default function App() {
             <span className="mark" aria-hidden>爐</span>
             <div>
               <h1>圍爐 Hearthround</h1>
-              <p className="sub">證券型代幣的未分割遺產狀態機</p>
+              <p className="sub">ME ID 持有人過世後，整份鏈上遺產的未分割狀態機</p>
             </div>
           </div>
           <nav aria-label="頁面">

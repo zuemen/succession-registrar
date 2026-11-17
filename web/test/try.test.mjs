@@ -105,4 +105,7 @@ test("連測試網：外部錢包真簽計數從鏈上事件讀回（沒有金�
   const info = await call("info", undefined, e, realPool);
   assert.equal(info.body.chainId, 400);
   assert.equal(info.body.token, realPool.token);
+  assert.equal(info.body.ok, true, "前端 api() 要 ok:true 才收（11/17 修：原本少了，體驗名額與 readBack 讀不到）");
+  assert.ok(Number.isInteger(info.body.poolLeft) && info.body.poolLeft <= info.body.poolSize, "體驗名額：剩餘件數由鏈上 caseStatus 讀回");
+  assert.equal(info.body.counter, "chain", "每日額度以鏈上事件數計");
 });

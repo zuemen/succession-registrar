@@ -59,8 +59,8 @@ export function publicSendAllowed(body) {
   }
 }
 
-// eth_getLogs（W-F 鏈上即時動態）：一定要指定合約位址（最多 4 個）、起訖區塊都是數字、範圍不超過 20,000 塊，避免拿代理掃全鏈。
-export const LOG_RANGE_MAX = 20_000;
+// eth_getLogs（W-F 鏈上即時動態）：一定要指定合約位址（最多 4 個）、起訖區塊都是數字、範圍不超過 10,000 塊，避免拿代理掃全鏈。
+export const LOG_RANGE_MAX = 10_000; // 節點本身上限也是 10,000（"maximum [from, to] blocks distance: 10000"）
 export function logsAllowed(body) {
   if (body.method !== "eth_getLogs" || !Array.isArray(body.params) || body.params.length !== 1) return false;
   const f = body.params[0];

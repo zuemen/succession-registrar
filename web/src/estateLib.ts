@@ -191,8 +191,8 @@ export function describe(e: Ev, d?: Pick<EstateData, "dusd" | "dart" | "try">): 
 export const isOurs = (d: Pick<EstateData, "ours">, addr?: string) => !!addr && d.ours.includes(addr.toLowerCase());
 
 // ---------------- 鏈上即時動態（W-F） ----------------
-// 模組＋金庫一次 eth_getLogs（範圍上限 20,000 塊，代理也這樣擋）；不夠 n 筆再往前一段，最多 maxCalls 次，不逐塊查。
-export const FEED_SPAN = 20_000;
+// 模組＋金庫一次 eth_getLogs（範圍上限 10,000 塊＝節點上限，代理也這樣擋）；不夠 n 筆再往前一段，最多 maxCalls 次，不逐塊查。
+export const FEED_SPAN = 9_999; // ME 測試網節點上限：from～to 距離 ≤ 10,000（2026-11-17 實測錯誤訊息 "maximum [from, to] blocks distance: 10000"）
 export const FEED_EVENTS = new Set(Object.keys(EVENT_TEXT).filter((x) => x !== "Transfer" && x !== "Approval" && x !== "RegisterChanged" && x !== "CredentialUsed"));
 
 export async function readFeed(rpc: Rpc, d: EstateData, n = 10, maxCalls = 4): Promise<{ block: number; events: Ev[]; scanned: [number, number] }> {

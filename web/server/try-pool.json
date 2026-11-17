@@ -13,7 +13,7 @@
  "operator": "0x83D99Ed1CBD5522FCB7692210ed20A2c98AFD745",
  "approver": "0xeB3732337A290f8dF8Bf63BF2BDaC41CF30A7f2B",
  "issuer": "0x952725211A70a83C490dA1Fa59F98E1fa20E8203",
- "generatedAt": "2026-11-12T15:16:50.658Z",
+ "generatedAt": "2026-11-17T04:03:22.661Z",
  "cases": [
   {
    "i": 0,
@@ -694,6 +694,210 @@
    ],
    "heirshipVc": "0xefbd5a51984238538ed823c98268a4e15bb1d5e807a2b0c9a9cfc5fce3dfa978",
    "taxVc": "0x4fefcbcd909ade17bb6d8b75e4c52a5fd7bd4ba418d749b40bda1f3e4f4f00ad"
+  },
+  {
+   "i": 40,
+   "caseId": "56",
+   "deceased": "0x59eAD852bc5F42866c8bA5c99A090eb94b495E96",
+   "heirs": [
+    "0xeb4C8162d33F5FD2805f575C77ccAD15BF525fad",
+    "0x9dC262E214D0E21003B44E9B76e668cbC983EBf2"
+   ],
+   "deceasedRef": "0x55358fd66999a8ac0da76526416c0693abfd546d27891512570ff39c3d20cd39",
+   "heirRefs": [
+    "0x4c727a8f1991c4acb22739b429524961d79875636760917cdc2e611eba147b98",
+    "0x8a43089c75275c6935cce030ec7ad37e2749cacc538c4ad8ceb46acaec6ba07c",
+    "0xaedd8fd29a9484a691361a0fadc0787a0e021868086d7cf0022bd382d82e045c"
+   ],
+   "heirshipVc": "0xb0d9ee301503af8cf20c06e5dc428be8533bfe11cd198dc0ab6bf96be91cd8f0",
+   "taxVc": "0xb4f4ce5deb6360b524e0288254be7a6b785bd7be3c23cc8393cf00bf2db417d7"
+  },
+  {
+   "i": 41,
+   "caseId": "57",
+   "deceased": "0xD382954bB3e18e08D1C6a15f6cE7B969e34C552D",
+   "heirs": [
+    "0xcb7B063D1921A91806102FEA5a4D11E7059BF51a",
+    "0x406305f5A160d95119f615d1396578130d060027"
+   ],
+   "deceasedRef": "0x8d727391266d2f76ed3cb9056dc1c5f7e7a4c00c774c3c0be7340f46657a64fe",
+   "heirRefs": [
+    "0xe71379c9593ffaef806896a8b655888c3491990bcad939565c76ac16b7997219",
+    "0x0d93dc6e1ba8d8221a7bdaf270da6a87c98075ed540cc3bbdbeb85008aebf9e3",
+    "0x30cae3f6bb26daafbfb2e620e2e09d6272a403eea2f0ceb676c87c68f368603b"
+   ],
+   "heirshipVc": "0xb187313cc49f850b828dd88a04b04560ab29d80402ab2dd939b173a2bfcde59e",
+   "taxVc": "0x4637a8474f24a243af5421ab9d88eb04eecd3ce4ad3030ba1a24ccbe64067a55"
+  },
+  {
+   "i": 42,
+   "caseId": "58",
+   "deceased": "0x772585e629C740875b9eF6c146C37ec93017b428",
+   "heirs": [
+    "0xFF38d418cbDae16D3602bb2B9c55061D9E8181F2",
+    "0x9Eaf8559E4A1772F5F6c1518C3D9c204285A2d68"
+   ],
+   "deceasedRef": "0xb46ca2b051ba6aba60ec48ebc0924ea7954a14a773c54537a043e0ab077b92d4",
+   "heirRefs": [
+    "0xa36b1ea572d4f1cf41890a6df404ecc68008f6185bd4b203f057d55b2360aafa",
+    "0x912906dce93570c1537473220774f1c016a21932439033f5396d80e93466a667",
+    "0xce54d539f211a825f291e50d09de743d9ca89ae466c7fd62bb5881dcb7d47771"
+   ],
+   "heirshipVc": "0x626f3e06e2d612da4d1975e1377d1f5144bd24fe638a05ade451a0804e0d0487",
+   "taxVc": "0x7766116ad726155a2777694d839089480301fb2fff0c7f863afc5dcd44302f41"
+  },
+  {
+   "i": 43,
+   "caseId": "59",
+   "deceased": "0x0F1FD6495AafAe773265436D8b307d6CCF8a3F69",
+   "heirs": [
+    "0x48dF731683ab81A0FF55240ebA6509344ade37cA",
+    "0x5CeEcF98a916ae3A9221a31d7d05AF4c2bb11E3b"
+   ],
+   "deceasedRef": "0xb0fdf9e83633717a00e2fa1140c911d922d70595882df88db3993a2e2e2f7b6f",
+   "heirRefs": [
+    "0x7cc624d6ad5047202b266c88e60a46c64be9b9b05691e21b180532b088a20f9e",
+    "0x34f69c94c93424328a0197a7efcfb9db126d1dccfe39058ef94d0f74d65fe229",
+    "0xe033efedc0275b31b3409082fb88ef343a61e635ada62fbfa3730ee641968f5c"
+   ],
+   "heirshipVc": "0x0bbbb339dcbeb316dbb14e87a2d4230dd7b6390084b9358d68504233588af879",
+   "taxVc": "0xc57bcf9ca36a15d11a0dbe6bc674a0b9089745ef6e0aea5a10a9eac728847748"
+  },
+  {
+   "i": 44,
+   "caseId": "60",
+   "deceased": "0x839439a1FB1428ECdf01CcF7090BBa796bc52BeA",
+   "heirs": [
+    "0xa3b276306B290f2de45a173d7c690665024899d0",
+    "0xfb3F84306dec3EBd55760ae694d256DE0637A90a"
+   ],
+   "deceasedRef": "0xc5d3f297f4ff042c87012fcc293a1a7168e83c92b2ae3ccf23450165788b1fde",
+   "heirRefs": [
+    "0x7556c96daef6848b4f80287349d6c13ef638b9f47f316449bece7bf2a440e24e",
+    "0x37aa6cfae3aa74920eb60a4b739ae952de9e00413c0d1b548bf0271545077879",
+    "0x5808d1a78ccedd9aaeeca9a8ee4753fcadd3ff4eb28063b40d0c1a024634a285"
+   ],
+   "heirshipVc": "0x40cf8f3a0dc9074f7904cfcc94ba72d9806b90a86d5e84fb786cb7db33bd5884",
+   "taxVc": "0x43d633075eeb19dac37a73b5ec6dabba31023162baa9ec929e2bae2b4c721bc0"
+  },
+  {
+   "i": 45,
+   "caseId": "61",
+   "deceased": "0x1071CE7Df872a11E57bf4f8DDfE852954D2B2964",
+   "heirs": [
+    "0xC1887bA582F70b1b5a0D2BDc8c2c488035b9DBdF",
+    "0xC175c43963f65Ff5Df9fd6895dc9CB5bed0E7bDa"
+   ],
+   "deceasedRef": "0x063589fc97732487848ce14bcfb0a4bd55bd17a6db905d5d322373444e6fe0b8",
+   "heirRefs": [
+    "0x6583873b46dc4eb20bf6d0a4ea4922859b4239d00c6e9e8749f2283d272a77fc",
+    "0xb22ce041f77e524ceb4dd20cd02e6afc5d5b547899ddb5becdfc7be814d3274c",
+    "0xe4aa9eda798730a286814a3642e3ecffb190ed2d68108b93b1eba257f0a34eea"
+   ],
+   "heirshipVc": "0xd0d464e2e45ad033fa2ade254f9d3b0c51444cea03df630b7d5f4c417c39dfe5",
+   "taxVc": "0x6707347a9a43db1539d750f2812b354e9ebc547be9d47fef994255d09b640b16"
+  },
+  {
+   "i": 46,
+   "caseId": "62",
+   "deceased": "0xA1673311C68bF3Cb6748FF7D621DF3c7F4B73C51",
+   "heirs": [
+    "0xdF93d718A72045bf9fA25689eee13ddD0e9a5b51",
+    "0x5565DEDA0fA3Ee45c3EB79725e335FE08773B1a9"
+   ],
+   "deceasedRef": "0xec2dfa0c31ea72e25e78056f8f1ea998fd7108ca1aa50f1ca531181bb3b5c627",
+   "heirRefs": [
+    "0x7b83ce412b8ffcbeca5ab153a67155213aa1c5ec7638362923eef0aca1a8f63b",
+    "0xe23d26da8a5bd014c5d25186caf40cc7e8271f15ecde56275f0324c8cbf43e06",
+    "0x81d576f3a8069714d03e4a0b5a66478aebfe2206593ae36f3146f3189a610cca"
+   ],
+   "heirshipVc": "0x8f73093a45f56eeb3fa671b57eaa8e3a4d28d1392ebbd04b4cee1c8c6f078f09",
+   "taxVc": "0xf8dbd68c0213288e8856f5abc42ed479107abbbaec9151ec06a35db226ac97e2"
+  },
+  {
+   "i": 47,
+   "caseId": "63",
+   "deceased": "0x10447816591DC774580B2c99BE3f20ccFF0cCA33",
+   "heirs": [
+    "0x22b4e8AA796c3158aD5bBb795DbC4C0DB70D765e",
+    "0xAa1e7aA72fce27a4EA1d1d69F05741c1c5447c3E"
+   ],
+   "deceasedRef": "0xb5ec63a2d6042e5a944ffd46c54b5cc157580a2c88de901a487329a54c7464c8",
+   "heirRefs": [
+    "0xae6cc2a48181887d84c3972acb434b2261f2c7cbf0c915a8806c34289bafc19b",
+    "0xd57c8697b07e53c24fa0f9564a2e6a605c97d5a516d2c66cf170bfb92a9a71c6",
+    "0x2d4f0e5343d1c53af833b449a61891bd0695fc0d058e1e612a6e5dcfaa9ff077"
+   ],
+   "heirshipVc": "0x32a9482a061784926882ab9a1b5f8fb057f21436590dcb5ffda1d0e5fd963445",
+   "taxVc": "0x76a30c9cda464db49da485a408d1cc306ba30b784eebeac5c32cdeb14ee0f88b"
+  },
+  {
+   "i": 48,
+   "caseId": "64",
+   "deceased": "0xDf7145B74bBA5ceeA1E25E309174f35b53105671",
+   "heirs": [
+    "0x237410db6fA3273D77Df22548538d1601E9237DC",
+    "0xB19A543397880ABfc7dcfa33a8bB6cc7497aB8CC"
+   ],
+   "deceasedRef": "0xb4f74cad1fc28a2ebf973da063aebe8fbd60f3e4768ba0207ec0ecb0933ba023",
+   "heirRefs": [
+    "0x3014f93bf50c917a630d8d59e5d7ed8dc03314992c590312691ea99abf83b6bf",
+    "0x416afd67250fcbfd82bc53d7bacd4b9ee759ee6c19aa4d6429fcbe7bdf2af95e",
+    "0x0e699186492755e4d7d7b4b570d2f80a63cb9fa1d5e505b8f391e2f5d37896b1"
+   ],
+   "heirshipVc": "0xbeddace14e3f6eba841e06c3d929651ba8f3a23f3c52584d795cf6e4ac7dfb75",
+   "taxVc": "0xcc610bf5f2ddd7c883c128f5d9d97c1ba6f360e86499f88474ac16046617fce3"
+  },
+  {
+   "i": 49,
+   "caseId": "65",
+   "deceased": "0xa268F31Df9779cb24602c1FB0A2293d9b92d581E",
+   "heirs": [
+    "0x7F169e441fc147C58Edc285761f91f2b68b0fBd0",
+    "0xabE4bB12c846Bf41a9D2860808C3b3F96b54b192"
+   ],
+   "deceasedRef": "0xcca5d0b0737027c0c112fcc57919f99eaf18ea0fd94e6101431069bc9e5d2bb9",
+   "heirRefs": [
+    "0xb6755ad39a02f09e0c969e8d8f9857c043eaa09c2be66d0948304fd1f217f231",
+    "0xebac5abb107f0b52daa6dbf9bcf1feae80715124025a02cba9d43599e9013d6a",
+    "0xc0cf9b9d8b80bfa85672d31b5313a082474dcac8cf15eaa64c2adc29fbb04db2"
+   ],
+   "heirshipVc": "0x0271631fc23e43e3efe9595cbc63e972a55236c99d322524ede0846e665d4df1",
+   "taxVc": "0x4d755cd10368beb10975d730a300c925c5952aacbe0cbab202e85373f9282b26"
+  },
+  {
+   "i": 50,
+   "caseId": "66",
+   "deceased": "0x2DD178cf96408Eb5A0DAed8b940383CcD7FBF41F",
+   "heirs": [
+    "0xd37BbaDAb0152ad8E56142aC2A977d99362e8E55",
+    "0x45Cfb200168f3560c3f5F991395a576F8df05CD2"
+   ],
+   "deceasedRef": "0xc32f5f5c8fe1d68f70650548de790b2f814f9ba18e53aca16d8a363bff62f228",
+   "heirRefs": [
+    "0xabfe3bdfd74afae9b210cd4c8a52aab5169b8cb853457a0e56ecf2f01b827227",
+    "0x38c689f0ebe3d7d9d8fb5d34adb798b406adce9fbfb86194cdbf41e7cfe7a0c5",
+    "0x90891466f17039a23830c7281c60aa45f2362d888d0e9f054a60275287320a74"
+   ],
+   "heirshipVc": "0xb0d2f148fd37ac4a54a7735e6cefffe2e788dff4321dfb3f539b90fd8abb1185",
+   "taxVc": "0xeb69ca0ece24b4d283a5753fd2308fe3b64ad12dcc68330daff541dc7f7711c4"
+  },
+  {
+   "i": 51,
+   "caseId": "67",
+   "deceased": "0x53C13A31654379A6f72584877720a781C5648D82",
+   "heirs": [
+    "0xFC520a7Ad0c1B396c3b236789CccfbE3D2Ca27fb",
+    "0xe8506263AA4ecC86962078f2dc1B95b9954B8cB0"
+   ],
+   "deceasedRef": "0x161f3abf38395d6830c0fb53530d9d8267cada7f59051916db9b444510c098bb",
+   "heirRefs": [
+    "0xa9ae6609bf2c7e1115881172c73472d3c7c5f3facef1582ffc35c1c7b730ee20",
+    "0x3772d5109828b1b319a1a3d96013d9b5c4ba5d3e4c5fc70e35f375c5b2b96699",
+    "0xa4dcbb0b4f462a19279b106f2ab1d4b2129576196c4cda4577019dc99f6e0879"
+   ],
+   "heirshipVc": "0x9a103ee5e21dac4573e932fdfb8243b93cc867fe639b4e5f305294aba83391f0",
+   "taxVc": "0xc6a8ff09d1f81bf0b2ec996df4d56570ee7595c12e1af56e82de9b32fe3e8d60"
   }
  ],
  "abi": {

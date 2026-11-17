@@ -16,7 +16,7 @@ type MeidRes = { did: string; didHash: string; me: MeInfo; registry: string; onc
 type Tx = { step: string; hash: string; block?: string };
 type CaseStart = { caseId: string; address: string; token: string; symbol: string; typedData: any; txs: Tx[]; resumed: boolean };
 type CaseDone = { caseId: string; status: number; wallet: string; shares: string; escrowed: string; verified: boolean; txs: Tx[]; already: boolean };
-export type MeidStats = { meIds: number; viaSite: number; relays: number; realCasesDone: number; realCasesTotal: number; toBlock: string; source: string };
+export type MeidStats = { meIds: number; viaSite: number; relays: number; realCasesDone: number; realCasesTotal: number; realCasesLeft?: number; toBlock: string; source: string };
 
 const ZERO = "0x" + "0".repeat(40);
 const KEY = ["主帳戶公鑰還沒上鏈（沒送過交易）", "Cosmos 型 secp256k1", "Keccak 型 ethsecp256k1"];
@@ -52,7 +52,7 @@ export function MeIdCount({ refresh = 0 }: { refresh?: number }) {
       {s && s !== "fail" && (
         <p>
           已有 <b>{s.meIds}</b> 個 ME 鏈上的真 ME ID 寫進正式身分註冊表（其中 <b>{s.viaSite}</b> 個是透過本站「用你的 ME ID 參加」寫入），
-          真 ME ID 案件完成 <b>{s.realCasesDone}</b> 件
+          真 ME ID 案件完成 <b>{s.realCasesDone}</b> 件{typeof s.realCasesLeft === "number" ? <>，可參加的名額還剩 <b data-testid="meid-left">{s.realCasesLeft}</b>／{s.realCasesTotal} 件{s.realCasesLeft === 0 ? "（已用完）" : ""}</> : null}
           <span className="hint">（鏈上讀回：{s.source}，到區塊 {Number(s.toBlock).toLocaleString()}；含 ME 測試網既有的測試帳號，不是模擬身分）</span>
         </p>
       )}
@@ -174,7 +174,7 @@ export function MeIdJoin() {
           {busy === "read" ? "讀取中…（寫入時約 10～20 秒）" : "讀取並寫進合約"}
         </button>
         <p className="hint">
-          只讀 ME 鏈上任何人都查得到的欄位（等級、狀態、子帳戶、主帳戶），不讀姓名證件。號碼本身不上鏈，合約只存雜湊。防濫用：同一個 ME ID 每天最多寫 1 次，全站每天有上限。
+          只讀 ME 鏈上任何人都查得到的欄位（等級、狀態、子帳戶、主帳戶），不讀姓名證件。號碼本身不上鏈，合約只存雜湊。防濫用：同一個 ME ID 24 小時內最多寫 1 次，全站 24 小時有上限（都以鏈上紀錄計）。
         </p>
       </div>
 

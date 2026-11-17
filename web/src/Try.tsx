@@ -11,6 +11,7 @@ type Formal = { checked: boolean; found?: boolean; didHash?: string; kycLevel?: 
 type Started = { caseId: string; address: string; token: string; symbol: string; consentCount: number; heirs: number; typedData: any; txs: Tx[]; resumed: boolean; formal?: Formal };
 type Signed = { caseId: string; address: string; status: number; consentCount: number; heirs: number; shares: string; txs: Tx[]; already: boolean; formal?: Formal };
 type Stats = { signatures: number; addresses: number; toBlock: string; source: string };
+export type Info = { dailyLimit: number; usedToday: number; open: boolean; counter: string; poolLeft: number | null; poolSize: number; poolLow: boolean | null };
 
 async function api<T>(path: string, body?: unknown, ms = 150_000): Promise<T> {
   const r = await fetch(`/api/try/${path}`, {
@@ -42,12 +43,15 @@ export function Try() {
   const [sg, setSg] = useState<Signed | null>(null);
   const [chainShares, setChainShares] = useState<string | null>(null);
   const [stats, setStats] = useState<Stats | null | "fail">(null);
+  const [info, setInfo] = useState<Info | null | "fail">(null);
   const [elapsed, setElapsed] = useState(0);
   const timer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     api<Stats & { ok: boolean }>("stats", undefined, 30_000).then(setStats, () => setStats("fail"));
-  }, [sg]);
+    api<Info & { ok: boolean }>("info", undefined, 30_000).then(setInfo, () => setInfo("fail"));
+  }, [sg, st]);
+  const soldOut = !!info && info !== "fail" && (info.poolLeft === 0 || info.usedToday >= info.dailyLimit);
 
   const busy = phase === "starting" || phase === "signing";
   useEffect(() => {
@@ -146,6 +150,7 @@ export function Try() {
             <span className="hint">（鏈上讀回：{stats.source}，到區塊 {Number(stats.toBlock).toLocaleString()}）</span>
           </p>
         )}
+        <PoolLine info={info} />
       </div>
 
       <ol className="trysteps">
@@ -187,8 +192,8 @@ export function Try() {
         <li className={phase === "connected" || phase === "starting" ? "now" : st ? "ok" : ""}>
           <h3>2. 開一件案件，等你簽</h3>
           {(phase === "connected" || phase === "starting") && (
-            <button className="primary" onClick={start} disabled={busy}>
-              {phase === "starting" ? `處理中…（${elapsed} 秒）` : "開案（伺服器代送交易）"}
+            <button className="primary" onClick={start} disabled={busy || soldOut}>
+              {phase === "starting" ? `處理中…（${elapsed} 秒）` : soldOut ? "體驗名額已用完" : "開案（伺服器代送交易）"}
             </button>
           )}
           {st && (
@@ -244,6 +249,21 @@ export function Try() {
       {msg && <p className="livebar ok" role="status">{msg}</p>}
       {err && <p className="err" role="alert">{err}</p>}
     </section>
+  );
+}
+
+/** 體驗名額：事先備好的案件還剩幾件（鏈上逐件讀 caseStatus）＋ 24 小時內已用（鏈上事件數） */
+export function PoolLine({ info }: { info: Info | null | "fail" }) {
+  if (info === null) return <p className="muted" data-testid="pool-line">正在讀體驗名額…</p>;
+  if (info === "fail") return <p className="warn" data-testid="pool-line">體驗名額：目前讀不到，按「開案」時伺服器會再檢查。</p>;
+  const left = info.poolLeft;
+  const out = left === 0 || info.usedToday >= info.dailyLimit;
+  return (
+    <p data-testid="pool-line" className={out ? "warn" : undefined}>
+      {left === null ? "體驗名額：剩餘件數讀不到" : out ? <b>體驗名額已用完</b> : <>體驗名額：還剩 <b data-testid="pool-left">{left}</b> 件</>}
+      （事先備好的案件共 {info.poolSize} 件）｜24 小時內已用 {info.usedToday}／{info.dailyLimit}
+      <span className="hint">（{info.counter === "chain" ? "以鏈上事件數計，跨伺服器執行個體有效" : "鏈上讀不到，暫用伺服器記憶體計數"}{left !== null && left < 10 && left > 0 ? "；名額快用完，我們會再補案件" : ""}）</span>
+    </p>
   );
 }
 

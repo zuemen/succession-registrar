@@ -2,7 +2,8 @@
 //   web/public/estate.json（位址、案件 E 歷程、案件 F 快照、「我們自己的位址」清單）與 web/src/estateAbi.ts（前端要用的 ABI 子集）。
 // 網站的數字一律即時讀鏈；estate.json 的快照只在讀不到鏈時顯示並標「快照」。
 // 用法：node export-estate.mjs
-import { readFileSync, writeFileSync, readdirSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
+import { privateKeyToAccount } from "viem/accounts";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -14,7 +15,19 @@ const est = rd("out-testnet-estate.json");
 const ta = rd("out-testnet-try-assets.json");
 const pool = JSON.parse(readFileSync(resolve(ROOT, "web/server/try-pool.json"), "utf8"));
 const C = est.contracts;
-const SELF = "0xac26159ac2f7af1ca4b24c45b205c94c92816673"; // 本人位址：不寫進任何清單
+// 隊員本人的位址：不寫進任何清單，也不寫在程式碼裡。來源（取聯集，不印出）：環境變數 OWNER_ADDR（逗號分隔）、
+// .secrets/owner-address.txt（每行一個）、.secrets/本人主帳戶.env 的私鑰推出的位址。
+function ownerAddrs() {
+  const out = new Set((process.env.OWNER_ADDR ?? "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean));
+  const txt = resolve(ROOT, ".secrets/owner-address.txt");
+  if (existsSync(txt)) for (const l of readFileSync(txt, "utf8").split(/\r?\n/)) if (/^0x[0-9a-fA-F]{40}$/.test(l.trim())) out.add(l.trim().toLowerCase());
+  const env = resolve(ROOT, ".secrets/本人主帳戶.env");
+  const m = existsSync(env) ? readFileSync(env, "utf8").match(/^ME_MAIN_PRIVKEY=(0x[0-9a-fA-F]{64})\s*$/m) : null;
+  if (m) out.add(privateKeyToAccount(m[1]).address.toLowerCase());
+  if (!out.size) throw new Error("找不到隊員本人位址（OWNER_ADDR 或 .secrets/owner-address.txt），為避免把本人位址寫進清單，停止匯出。");
+  return out;
+}
+const SELF = ownerAddrs();
 
 // 我們自己的位址（伺服器拋棄鑰、deployer、各輪模擬角色）：動態牆據此標「外部錢包」
 const ours = new Set();
@@ -27,7 +40,7 @@ for (const f of readdirSync(here).filter((x) => /^out-testnet.*\.json$/.test(x))
   walk(rd(f), "");
 }
 for (const a of [pool.relay, pool.operator, pool.approver, pool.issuer, ...pool.cases.flatMap((c) => [c.deceased, ...c.heirs])]) ours.add(a.toLowerCase());
-ours.delete(SELF);
+for (const a of SELF) ours.delete(a);
 
 const pick = (s) => ({ step: s.step.replace(/^[EF] /, ""), tx: s.tx, block: s.block, from: s.from, simulated: !!s.simulated, reverted: s.reverted });
 const caseSteps = (tag) => est.steps.filter((s) => s.step.startsWith(tag + " ") && s.step.indexOf("示範註冊表") < 0 && s.step.indexOf("示範 KYC") < 0).map(pick);

@@ -4,7 +4,8 @@
 //     → 讀 ME 測試網 REST /metaearth/did/didInfo 與主帳戶 /cosmos/auth/v1beta1/accounts（指定同一個區塊高度），
 //       回 KYC 等級、狀態、子帳戶、主帳戶、主帳戶公鑰型別與收股錢包來源（規則 2b，和 engine/src/relay.ts、IdentityRegistry 相同）。
 //     → 正式身分註冊表還沒有這個 ME ID，或鏈上資料和註冊表不同時，由 tryRelay（已授權的 DidInfo 中繼）呼叫 relayDidInfo 寫入，附 ME 高度。
-//       防濫用：只收 10～16 位數字；同一個 ME ID 每天最多寫 1 次；全站每天最多 TRY_MEID_DAILY 次（預設 100）；中繼餘額不足就不寫。
+//       防濫用：只收 10～16 位數字；同一個 ME ID 24 小時內最多寫 1 次；全站 24 小時最多 TRY_MEID_DAILY 次（預設 100）；中繼餘額不足就不寫。
+//       兩個額度都以鏈上 MeDidInfoRelayed（relayer＝tryRelay）事件計，跨執行個體有效（見 try-quota.js）。
 //   POST /api/try/meid-case {did, address}
 //     → 這個 ME ID 在正式註冊表有收股錢包、而且 address 就是那個錢包，才開一件「真 ME ID 案件」（make-meid-pool.mjs 備好的、停在已受理）：
 //       tryRelay 錨定繼承系統表（只列這個 ME ID）→ 經辦送件（受領錢包＝註冊表綁定的錢包）、補完稅、提分割案 → 覆核登記公同共有 → 回要簽的 EIP-712。
@@ -18,6 +19,7 @@
 // 不用 node:crypto（Cloudflare Functions 沒開 nodejs_compat 也要能打包）：雜湊用 viem，secp256k1 公鑰解壓縮用 BigInt。
 import { getAddress, isAddress, keccak256, sha256, ripemd160, encodeAbiParameters, toBytes, bytesToHex, hashTypedData, recoverTypedDataAddress } from "viem";
 import { CONSENT_TYPES, consentDomain, walletTypedData, planHashOf, TRY_CHAIN_ID } from "./try-derive.js";
+import { usedOf } from "./try-quota.js";
 
 export const ME_REST_DEFAULT = "http://118.175.0.249:1317";
 export const DID_RE = /^[1-9][0-9]{9,15}$/;
@@ -255,9 +257,10 @@ export async function meidTry(h, body) {
     const today = h.dayKey();
     const kDid = `meid:${a.didHash}:${today}`;
     const kDay = `meidw:${today}`;
-    const used = Number((await h.store.get(kDay)) ?? 0);
-    if (await h.store.get(kDid)) write = { needed: true, skipped: "PER_DID", note: "這個 ME ID 今天已經寫過一次，明天再更新。" };
-    else if (used >= h.cfg.meidDaily) write = { needed: true, skipped: "DAILY", note: `今日寫入額度用完（每天 ${h.cfg.meidDaily} 次）。` };
+    const q = await usedOf({ pub: h.ctx.pub, store: h.store, key: kDay }, "meid", { registry: meid.regMe, relayer: h.cfg.relay.address, didHash: a.didHash });
+    const used = q.used;
+    if (q.didUsed || (await h.store.get(kDid))) write = { needed: true, skipped: "PER_DID", note: "這個 ME ID 24 小時內已經寫過一次，稍後再更新。" };
+    else if (used >= h.cfg.meidDaily) write = { needed: true, skipped: "DAILY", note: `今日寫入額度用完（24 小時內 ${h.cfg.meidDaily} 次，以鏈上紀錄計）。` };
     else if ((await h.ctx.pub.getBalance({ address: h.cfg.relay.address })) < h.cfg.minRelay) write = { needed: true, skipped: "DAILY", note: "今日寫入額度用完（中繼帳戶餘額不足）。" };
     else if (a.meHeight <= before.meHeight) write = { needed: true, skipped: "STALE", note: "ME 節點回的高度不比註冊表新，這次不寫。" };
     else {
@@ -273,7 +276,7 @@ export async function meidTry(h, body) {
       const sent = await h.broadcast(h.ctx, h.cfg.relay, [{ address: meid.regMe, abiItems: meid.abi.registry, fn: "relayDidInfo", args, gas: 320_000n, step: `中繼 ME ID DidInfo 寫進正式註冊表（ME 高度 ${a.meHeight}）` }]);
       const done = await h.waitAll(h.ctx, sent);
       await h.store.put(kDid, 1);
-      await h.store.put(kDay, used + 1);
+      await h.store.put(kDay, q.mem + 1);
       write = { needed: true, tx: done[0].hash, block: done[0].block };
       statsCache = null;
     }
@@ -331,13 +334,14 @@ export async function meidCaseStart(h, body) {
   }
   const today = h.dayKey();
   const kDay = `meidc:${today}`;
-  const used = Number((await h.store.get(kDay)) ?? 0);
-  if (used >= h.cfg.meidCaseDaily) throw new h.TryError(429, "DAILY_LIMIT", `今日真 ME ID 案件額度用完（每天 ${h.cfg.meidCaseDaily} 件）。`);
+  const q = await usedOf({ pub: h.ctx.pub, store: h.store, key: kDay }, "meidCase", { module: meid.module, caseIds: meid.cases.map((c) => c.caseId) });
+  const used = q.used;
+  if (used >= h.cfg.meidCaseDaily) throw new h.TryError(429, "DAILY_LIMIT", `今日真 ME ID 案件額度用完（24 小時內 ${h.cfg.meidCaseDaily} 件，以鏈上紀錄計）。`);
   if ((await h.ctx.pub.getBalance({ address: h.cfg.relay.address })) < h.cfg.minRelay) throw new h.TryError(503, "DAILY_LIMIT", "今日額度用完（出資帳戶餘額不足）。");
   const free = all.find(({ c, cs }) => Number(cs.status) === 1 && !same(c.deceased, addr) && !same(c.deceasedRef, didHash));
   if (!free) throw new h.TryError(503, "DAILY_LIMIT", "事先備好的真 ME ID 案件都用掉了，請稍後再試。");
   const out = await advanceMeid(h, free.c, didHash, addr, free.cs);
-  await h.store.put(kDay, used + 1);
+  await h.store.put(kDay, q.mem + 1);
   return { resumed: false, caseId: free.c.caseId, ...out };
 }
 
@@ -430,6 +434,7 @@ export async function meidStats(h, now = Date.now()) {
     ...countMeIds(logs, h.cfg.relay.address),
     realCasesDone: st.filter((s) => Number(s[0]) === 4).length,
     realCasesTotal: meid.cases.length,
+    realCasesLeft: st.filter((s) => Number(s[0]) === 1).length,
     registry: meid.regMe,
     fromBlock: from,
     toBlock: latest,
