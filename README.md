@@ -283,7 +283,7 @@ OUT=out-testnet-estate.json timeout 870 node flow-estate.mjs           # 整份�
 | `contracts/succession-evm/lib/forge-std` | 第三方（MIT／Apache-2.0） | Foundry 測試函式庫 v1.11.0 |
 
 ## 致謝與授權
-- 本作品授權：見 LICENSE.md（待本人確認，預設 MIT）
+- 本作品授權：MIT（見 LICENSE；本人 2026-11-17 確認）。第三方素材依各自授權，不在 MIT 範圍內。
 - 第三方：見 docs/第三方素材與授權.md
 - AI 工具使用：見 docs/AI使用聲明.md
 
