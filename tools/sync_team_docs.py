@@ -3,16 +3,19 @@
 來源（比賽資料夾，本人電腦）：01_繳交檔案、02_表單填寫內容、04_說明書（docx 轉成 md，原檔也一起放）、00_發想\\剩餘計畫_至交件.md。
 刻意不同步：00_發想\\團隊.md（含個人錢包位址與隊友資料）、任何 .secrets。
 用法：在 heirscan 根目錄執行 `python tools/sync_team_docs.py`，再 git add docs/團隊 並 commit。
+程式庫不在比賽資料夾底下（例如 git worktree 開在別處）時，用 `--comp <比賽資料夾>` 或環境變數 BEACON_COMP_DIR 指定。
 """
 from __future__ import annotations
 
+import argparse
+import os
 import shutil
 from pathlib import Path
 
 import docx  # python-docx
 
 ROOT = Path(__file__).resolve().parents[1]
-COMP = ROOT.parents[1]  # 比賽資料夾
+COMP = ROOT.parents[1]  # 比賽資料夾（預設：程式庫在 <比賽資料夾>/05_程式碼/heirscan）
 OUT = ROOT / "docs" / "團隊"
 
 
@@ -52,6 +55,14 @@ def docx_to_md(src: Path) -> str:
 
 def main() -> None:
     """清空 docs/團隊 後重新複製與轉檔，印出同步了哪些檔。"""
+    global COMP
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--comp", default=os.environ.get("BEACON_COMP_DIR"), help="比賽資料夾（預設由腳本位置推）")
+    args = ap.parse_args()
+    if args.comp:
+        COMP = Path(args.comp)
+    if not (COMP / "01_繳交檔案").is_dir() or not (COMP / "04_說明書").is_dir():
+        raise SystemExit(f"找不到比賽資料夾（{COMP} 底下沒有 01_繳交檔案／04_說明書）；請用 --comp 指定")
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
