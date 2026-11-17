@@ -2,6 +2,8 @@
 // 只轉送「讀」的請求：EVM 只放行唯讀 JSON-RPC 方法，ME REST 只放行 ME ID 資料查詢。
 // 測試網節點是 http，瀏覽器在 https 頁面直接打會被混合內容擋下，所以一律經過這裡。
 
+import { parseTransaction } from "viem";
+
 export const DEFAULT_EVM = "http://118.175.0.249:8545";
 export const DEFAULT_ME = "http://118.175.0.249:1317";
 
@@ -39,6 +41,38 @@ const READ_ONLY = new Set([
 const RELAY_ONLY = new Set(["eth_sendRawTransaction"]);
 const relayAllowed = (request, env) => !!env.RELAY_TOKEN && request.headers.get("x-relay-token") === env.RELAY_TOKEN;
 
+// W-D 生前設定頁（2026-11-13）：體驗者用「自己的錢包」送交易（setupPlan、approve、存入、撤回）。
+// 公開端點只轉送「已簽好、鏈編號 400、收件合約在白名單」的原始交易：整份遺產金庫＋體驗用示範資產（dUSD、dART）。
+// 不能部署合約、不能轉帳給任意位址；簽名是使用者錢包自己簽的，代理拿不到也不需要任何金鑰。
+export const PUBLIC_SEND_TO = new Set([
+  "0x37cac322c2b83e0fc242413e9b54319420294ae4", // EstateVault
+  "0x25e476a1bfa8b0fd8531eaafbf2535b36559d017", // 體驗用 dUSD（DemoERC20，minter＝體驗中繼鑰）
+  "0x41106c3761d0c84c976bef12214331a892c7bcb7", // 體驗用 dART（DemoERC721）
+]);
+export function publicSendAllowed(body) {
+  if (body.method !== "eth_sendRawTransaction" || !Array.isArray(body.params) || typeof body.params[0] !== "string") return false;
+  try {
+    const tx = parseTransaction(body.params[0]);
+    return Number(tx.chainId) === 400 && !!tx.to && PUBLIC_SEND_TO.has(tx.to.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
+// eth_getLogs（W-F 鏈上即時動態）：一定要指定合約位址（最多 4 個）、起訖區塊都是數字、範圍不超過 20,000 塊，避免拿代理掃全鏈。
+export const LOG_RANGE_MAX = 20_000;
+export function logsAllowed(body) {
+  if (body.method !== "eth_getLogs" || !Array.isArray(body.params) || body.params.length !== 1) return false;
+  const f = body.params[0];
+  if (!f || typeof f !== "object" || f.blockHash) return false;
+  const addrs = Array.isArray(f.address) ? f.address : [f.address];
+  if (!addrs.length || addrs.length > 4 || !addrs.every((a) => typeof a === "string" && /^0x[0-9a-fA-F]{40}$/.test(a))) return false;
+  const hex = (x) => typeof x === "string" && /^0x[0-9a-fA-F]{1,16}$/.test(x);
+  if (!hex(f.fromBlock) || !hex(f.toBlock)) return false;
+  const span = BigInt(f.toBlock) - BigInt(f.fromBlock);
+  return span >= 0n && span <= BigInt(LOG_RANGE_MAX);
+}
+
 // 錢包擴充功能從自己的背景頁呼叫 RPC，給唯讀端點加寬鬆 CORS（只讀，不帶憑證）
 export const PUBLIC_CORS = {
   "access-control-allow-origin": "*",
@@ -66,7 +100,7 @@ export async function proxyEvm(request, env = {}) {
   }
   if (Array.isArray(body) || typeof body !== "object" || body === null) return json(400, { error: { message: "不收批次請求" } });
   const relay = RELAY_ONLY.has(body.method) && relayAllowed(request, env);
-  if (!READ_ONLY.has(body.method) && !relay) return json(403, { error: { message: `不允許的方法：${String(body.method)}` } });
+  if (!READ_ONLY.has(body.method) && !relay && !publicSendAllowed(body) && !logsAllowed(body)) return json(403, { error: { message: `不允許的方法：${String(body.method)}` } });
   const init = {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -93,6 +127,30 @@ export async function proxyMe(request, env = {}) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/^\/api\/me/, "");
   const did = url.searchParams.get("did") ?? "";
+  // W-G：EVM 交易雜湊 → Cosmos 交易雜湊（官方測試網瀏覽器 explorer-testnet.me 只認 Cosmos 雜湊）。只回 txhash 與高度。
+  if (path === "/evmtx") {
+    const h = url.searchParams.get("hash") ?? "";
+    if (!/^0x[0-9a-fA-F]{64}$/.test(h)) return json(403, { error: "hash 必須是 0x 加 64 個十六進位字元" });
+    const q = `/cosmos/tx/v1beta1/txs?events=${encodeURIComponent(`ethereum_tx.ethereumTxHash='${h.toLowerCase()}'`)}&pagination.limit=1`;
+    const slim = async (r, upstream) => {
+      const j = await r.json().catch(() => null);
+      const t = j?.tx_responses?.[0];
+      return json(r.ok ? 200 : r.status, t ? { txhash: t.txhash, height: t.height } : { txhash: null }, { "x-upstream": upstream });
+    };
+    try {
+      return await slim(await fetch(`${env.ME_REST || DEFAULT_ME}${q}`, { signal: AbortSignal.timeout(directTimeout(env)) }), "direct");
+    } catch (e) {
+      if (env.FALLBACK_PROXY) {
+        try {
+          const r = await viaFallback(env, `/api/me/evmtx?hash=${h}`, { method: "GET" });
+          return json(r.status, await r.json(), { "x-upstream": "fallback" });
+        } catch {
+          /* 落到下面 */
+        }
+      }
+      return json(502, { error: "ME 測試網沒有回應" });
+    }
+  }
   if (path !== "/metaearth/did/didInfo" || !/^\d{1,20}$/.test(did)) return json(403, { error: "只開放 ME ID 資料查詢（did 必須是數字）" });
   const pass = async (r, upstream) => {
     const height = r.headers.get("grpc-metadata-x-cosmos-block-height");

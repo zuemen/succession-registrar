@@ -68,14 +68,14 @@ test("Vercel 代理的 lib/proxy.js 與本檔一致", async () => {
 test("Vercel 的「自己簽一次」複本（try.js、try-derive.js、try-pool.json）與 web/server 一致", async () => {
   const { readFile } = await import("node:fs/promises");
   const norm = (s) => s.replace(/\r\n/g, "\n");
-  for (const f of ["try.js", "try-derive.js", "try-pool.json"]) {
+  for (const f of ["try.js", "try-derive.js", "try-estate.js", "try-meid.js", "try-pool.json", "try-meid.json"]) {
     const a = norm(await readFile(new URL(`../server/${f}`, import.meta.url), "utf8"));
     const b = norm(await readFile(new URL(`../../proxy-vercel/lib/${f}`, import.meta.url), "utf8"));
     assert.equal(a, b, `改了 web/server/${f} 要複製到 proxy-vercel/lib/${f} 並重新部署 Vercel`);
   }
 });
 
-test("Cloudflare 的 /api/try/* 在設了 TRY_API 時原樣轉送（只放行四個端點）", async () => {
+test("Cloudflare 的 /api/try/* 在設了 TRY_API 時原樣轉送（只放行五個端點）", async () => {
   const { onRequest } = await import("../functions/api/try/[[path]].js");
   const seen = [];
   const orig = globalThis.fetch;

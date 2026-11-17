@@ -3,27 +3,37 @@ import { Demo } from "./Demo";
 import { Registrar } from "./Registrar";
 import { Heir } from "./Heir";
 import { Try } from "./Try";
+import { Estate } from "./Estate";
+import { Plan } from "./Plan";
+import { TxLookup } from "./TxLookup";
+import { MeIdCount, MeIdJoin } from "./MeId";
 import { readLive, revertKinds, type DemoCase, type Live } from "./data";
 
 // 圍爐 Hearthround（舊名繼承過戶所）：Demo 主線、股務代理工作台、繼承人頁。
 // 資料：ME 測試網 EVM 第 5b 輪實測紀錄（/demo-case-v5b.json；第 4、5 輪的舊檔保留不刪）；按「即時讀鏈」從測試網讀回，讀不到就退回快照並標示。
 // Demo 頁最上方的常駐案件另讀 /standing.json，進頁面就自動讀鏈（見 Standing.tsx）。
 
-type Tab = "demo" | "registrar" | "heir" | "try";
+type Tab = "demo" | "estate" | "plan" | "registrar" | "heir" | "try" | "tx";
 const TABS: Array<[Tab, string]> = [
   ["demo", "一分鐘看懂"],
+  ["estate", "整份遺產"],
+  ["plan", "生前設定（自己的錢包）"],
   ["registrar", "股務代理工作台"],
   ["heir", "繼承人頁"],
   ["try", "自己簽一次（真交易）"],
+  ["tx", "交易查詢"],
 ];
 
+// #tx/<雜湊> → 交易查詢頁並帶入雜湊
 function tabFromHash(): Tab {
-  const h = location.hash.replace("#", "");
+  const h = location.hash.replace("#", "").split("/")[0];
   return (TABS.find(([k]) => k === h)?.[0] ?? "demo") as Tab;
 }
+const txFromHash = () => location.hash.match(/^#tx\/(0x[0-9a-fA-F]+)/)?.[1] ?? "";
 
 export default function App() {
   const [tab, setTab] = useState<Tab>(tabFromHash);
+  const [txq, setTxq] = useState(txFromHash);
   const [d, setD] = useState<DemoCase | null>(null);
   const [err, setErr] = useState("");
   const [live, setLive] = useState<Live | null>(null);
@@ -34,7 +44,10 @@ export default function App() {
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`讀不到實測資料（${r.status}）`))))
       .then(setD)
       .catch((e) => setErr(String(e.message ?? e)));
-    const on = () => setTab(tabFromHash());
+    const on = () => {
+      setTab(tabFromHash());
+      setTxq(txFromHash());
+    };
     addEventListener("hashchange", on);
     return () => removeEventListener("hashchange", on);
   }, []);
@@ -71,12 +84,17 @@ export default function App() {
       </header>
 
       <div className="wrap">
-        <LiveBar d={d} live={live} busy={busy} onRead={goLive} />
+        {!["estate", "plan", "tx"].includes(tab) && <LiveBar d={d} live={live} busy={busy} onRead={goLive} />}
         {err && <p className="err">{err}</p>}
+        {tab === "demo" && <MeIdCount />}
         {d && tab === "demo" && <Demo d={d} />}
         {d && tab === "registrar" && <Registrar d={d} live={live} />}
         {d && tab === "heir" && <Heir d={d} live={live} />}
+        {tab === "try" && <MeIdJoin />}
         {tab === "try" && <Try />}
+        {tab === "estate" && <Estate />}
+        {tab === "plan" && <Plan />}
+        {tab === "tx" && <TxLookup hash={txq} />}
 
         <footer className="foot">
           <p>

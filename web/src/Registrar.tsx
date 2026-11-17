@@ -1,3 +1,4 @@
+import { TxLink } from "./TxLink";
 import { useState } from "react";
 import {
   CASES, MEMBER, R_DECEASED, R_HEIRS, R_LABEL, S_PEOPLE, STAGES, STAGE_NOTE, WALLET_SOURCE, balKey, isTestDid, mec, n, plainRevert, plainStep, rPaid, short, stageOf,
@@ -71,7 +72,7 @@ function StepRow({ s, live }: { s: Step; live: Live | null }) {
           <small>合約拒絕：{plainRevert(s.reverted)}（模擬呼叫驗證，沒有送出交易）</small>
         ) : (
           <small>
-            區塊 {Number(s.block).toLocaleString()}　交易 <code title={s.tx}>{short(s.tx, 10)}</code>
+            區塊 {Number(s.block).toLocaleString()}　交易 <TxLink h={s.tx} n={10} />
             {r && <span className="sure">　鏈上讀回：{r.ok ? "成功" : "失敗"}（區塊 {r.block.toLocaleString()}）</span>}
           </small>
         )}
@@ -131,7 +132,7 @@ function Identity({ d, c, live }: { d: DemoCase; c: CaseKey; live: Live | null }
                   {!member && r.walletSource === 0 && id !== R_DECEASED && <><br /><small className="muted">沒有子帳戶錢包</small></>}
                 </td>
                 <td>
-                  <small>ME 高度 {r.meHeight.toLocaleString()}<br />交易 <code title={r.tx}>{short(r.tx)}</code></small>
+                  <small>ME 高度 {r.meHeight.toLocaleString()}<br />交易 <TxLink h={r.tx} n={8} /></small>
                   {l?.height && <><br /><small className="sure">現在 ME 高度 {l.height.toLocaleString()}</small></>}
                 </td>
               </tr>

@@ -1,6 +1,8 @@
+import { TxLink } from "./TxLink";
 import { useEffect, useState } from "react";
 import { mec, n, sDividend, short, type DemoCase, type Step } from "./data";
 import { Standing } from "./Standing";
+import { Feed } from "./Feed";
 
 // Demo 主線：左邊是現有做法（凍結＋一步強制過戶），右邊是圍爐 Hearthround。
 // 最上方是鏈上常駐案件（Standing：即時讀鏈＋唯讀版「自己按」）；下面的故事數字全部來自丁公司案（測試網第 5b 輪實測，金額與第 5 輪相同）。
@@ -98,6 +100,7 @@ export function Demo({ d }: { d: DemoCase }) {
   return (
     <section className="demo">
       <Standing />
+      <Feed />
       <p className="muted">稅閘、代表表決、共有期間股利與 ME ID 資格，都是為了守住死亡到分割之間這一段。</p>
       <p className="muted">故事：父親過世，留下丁公司 9,000 股；繼承人是母親和兩個兒子，應繼分各 1/3。以下每一步都對到 ME 測試網上的實測紀錄。</p>
 
@@ -181,7 +184,7 @@ export function Demo({ d }: { d: DemoCase }) {
           )}
           {tx?.tx && (
             <p className="txline">
-              <span className="sure">已上鏈</span> 區塊 {Number(tx.block).toLocaleString()}　交易 <code title={tx.tx}>{short(tx.tx, 10)}</code>
+              <span className="sure">已上鏈</span> 區塊 {Number(tx.block).toLocaleString()}　交易 <TxLink h={tx.tx} n={10} />
             </p>
           )}
         </div>

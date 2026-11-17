@@ -10,6 +10,8 @@
 //     → 用鏈上案件內容重算 typed data、還原簽名人，必須＝案件登記的第 3 位繼承人錢包，且示範註冊表裡這個錢包對應同一個 ME ID
 //     → 中繼代送 submitConsent（3/3）→ 覆核 executePartition → 回交易雜湊與 address 鏈上持股
 //   GET  /api/try/info → 鏈參數、代幣、今日剩餘額度（不回任何金鑰）
+//   POST /api/try/faucet {address, chainId?} → W-D 生前設定頁：鑄示範 dUSD＋1 枚 dART 給 address、代付 0.0005 MEC gas（見 try-estate.js；每位址 1 次由鏈上保證）
+//   POST /api/try/meid、meid-case、meid-sign，GET /api/try/meid-stats → M1／M2「用你的 ME ID 參加」與 ME ID 參與計數（見 try-meid.js；正式身分註冊表）
 //   GET  /api/try/stats → 外部錢包真簽次數／不同位址數（從鏈上 ConsentGiven 事件數，排除伺服器自己的拋棄鑰；讀不到鏈就回錯誤，不給假數字）
 //
 // 防濫用：同一位址只能體驗 1 件（鏈上判斷：示範註冊表已登記＝用過）；全站每天上限 TRY_DAILY_LIMIT（預設 50，有 TRY_KV 綁定才跨機器準確）；
@@ -19,6 +21,8 @@
 import { createPublicClient, createWalletClient, http, defineChain, getAddress, isAddress, hashTypedData, recoverTypedDataAddress, BaseError, ContractFunctionRevertedError, TransactionReceiptNotFoundError } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { tryKey, planHashOf, CONSENT_TYPES, consentDomain, walletTypedData, TRY_CHAIN_ID, TRY_BPS } from "./try-derive.js";
+import { faucetTry } from "./try-estate.js";
+import { meidTry, meidCaseStart, meidCaseSign, meidStats } from "./try-meid.js";
 
 const ZERO32 = "0x" + "0".repeat(64);
 const MEC = 10n ** 16n; // ME EVM：1 MEC = 1e16 wei（實測）
@@ -77,8 +81,12 @@ export function loadConfig(env, pool) {
   return {
     relay, op, ap, seed: env.TRY_HEIR_SEED, rpc, headers,
     dailyLimit: Number(env.TRY_DAILY_LIMIT || 50),
+    faucetDaily: Number(env.TRY_FAUCET_DAILY || 100),
     minRelay: BigInt(env.TRY_MIN_BALANCE_WEI || MEC / 100n),
     deadlineMs: Number(env.TRY_DEADLINE_MS || 45_000),
+    meRest: env.ME_REST || "http://118.175.0.249:1317",
+    meidDaily: Number(env.TRY_MEID_DAILY || 100),
+    meidCaseDaily: Number(env.TRY_MEID_CASE_DAILY || 20),
   };
 }
 
@@ -105,7 +113,7 @@ async function broadcast(ctx, account, calls) {
   const gasPrice = await ctx.gasPrice();
   const out = [];
   for (const c of calls) {
-    const hash = await wal(account).writeContract({ address: c.address, abi: ctx.abi[c.abi], functionName: c.fn, args: c.args, type: "legacy", gas: GAS[c.fn], gasPrice, nonce, ...(c.value ? { value: c.value } : {}) });
+    const hash = await wal(account).writeContract({ address: c.address, abi: c.abiItems ?? ctx.abi[c.abi], functionName: c.fn, args: c.args, type: "legacy", gas: c.gas ?? GAS[c.fn], gasPrice, nonce, ...(c.value ? { value: c.value } : {}) });
     out.push({ step: c.step, hash, from: account.address });
     nonce++;
   }
@@ -422,8 +430,36 @@ export async function infoTry(ctx, store) {
   };
 }
 
+// ---------------- faucet（W-D 生前設定頁：領示範資產） ----------------
+export async function faucet(ctx, store, body) {
+  const { pool, cfg } = ctx;
+  await checkChain(ctx);
+  const send = async (calls) => {
+    let nonce = await ctx.pub.getTransactionCount({ address: cfg.relay.address, blockTag: "pending" });
+    const gasPrice = await ctx.gasPrice();
+    const out = [];
+    for (const c of calls) {
+      const base = { type: "legacy", gas: c.gas, gasPrice, nonce };
+      const hash =
+        c.kind === "value"
+          ? await ctx.wal(cfg.relay).sendTransaction({ ...base, to: c.to, value: c.value })
+          : await ctx.wal(cfg.relay).writeContract({ ...base, address: c.address, abi: c.abi, functionName: c.fn, args: c.args });
+      out.push({ step: c.step, hash, from: cfg.relay.address });
+      nonce++;
+    }
+    return out;
+  };
+  return faucetTry(
+    {
+      pub: ctx.pub, relay: cfg.relay, send, wait: (sent) => waitAll(ctx, sent), store, dayKey, TryError, getAddress, isAddress,
+      ours: [pool.relay, pool.operator, pool.approver, pool.issuer], dailyLimit: cfg.faucetDaily, minRelay: cfg.minRelay,
+    },
+    body,
+  );
+}
+
 // ---------------- 路由 ----------------
-export async function handleTry(request, env = {}, { pool, store } = {}) {
+export async function handleTry(request, env = {}, { pool, store, meid, fetchImpl } = {}) {
   const path = new URL(request.url).pathname.replace(/^\/api\/try\/?/, "");
   try {
     const cfg = loadConfig(env, pool);
@@ -431,8 +467,11 @@ export async function handleTry(request, env = {}, { pool, store } = {}) {
     const st = store ?? makeStore(env);
     if (path === "info" && request.method === "GET") return json(200, await infoTry(ctx, st));
     if (path === "stats" && request.method === "GET") return json(200, { ok: true, ...(await statsTry(ctx)) });
+    const mh = { ctx, cfg, store: st, meid, fetch: fetchImpl, TryError, dayKey, broadcast, waitAll, checkChain, revertName };
+    if (path === "meid-stats" && request.method === "GET") return json(200, { ok: true, ...(await meidStats(mh)) });
     if (request.method !== "POST") throw new TryError(405, "METHOD", "只收 POST。");
-    if (path !== "start" && path !== "sign") throw new TryError(404, "NOT_FOUND", "沒有這個端點。");
+    const MEID = { meid: meidTry, "meid-case": meidCaseStart, "meid-sign": meidCaseSign };
+    if (path !== "start" && path !== "sign" && path !== "faucet" && !MEID[path]) throw new TryError(404, "NOT_FOUND", "沒有這個端點。");
     const text = await request.text();
     if (text.length > 2048) throw new TryError(413, "TOO_LARGE", "請求太大。");
     let body;
@@ -444,7 +483,8 @@ export async function handleTry(request, env = {}, { pool, store } = {}) {
     if (!body || typeof body !== "object" || Array.isArray(body)) throw new TryError(400, "BAD_JSON", "請求格式不對。");
     const run = () => {
       ctx.deadline = Date.now() + cfg.deadlineMs;
-      return path === "start" ? startTry(ctx, st, body) : signTry(ctx, body);
+      if (MEID[path]) return MEID[path](mh, body);
+      return path === "start" ? startTry(ctx, st, body) : path === "faucet" ? faucet(ctx, st, body) : signTry(ctx, body);
     };
     const res = await withDeadline(serial(run), cfg.deadlineMs + 8_000);
     return json(200, { ok: true, ...res });

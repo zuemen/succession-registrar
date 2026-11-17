@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addressFromPubKey, bech32Decode, meToEvm, readAuthAccount, readDidInfoForRelay, toRelayArgs } from "../src/relay.ts";
+import { addressFromPubKey, bech32Decode, countMeIds, meToEvm, readAuthAccount, readDidInfoForRelay, toRelayArgs } from "../src/relay.ts";
 import { didRef } from "../src/succession.ts";
 
 // 測試網樣本 DID 1788228745701 的子帳戶（2026-11-11 REST 實測回傳）；04 深化 1.3 已核對它的 ethsecp256k1 公鑰位址是 0x277c…a9b4
@@ -150,4 +150,11 @@ test("readAuthAccount：節點不接受指定高度 → 不帶重查、記實際
   const r2 = await readAuthAccount(ETH_ME, 500, "http://node", y.f);
   assert.equal(r2.account, null);
   assert.equal(toRelayArgs({ ...base, sub_account: "", address: ETH_ME }, 500, r2).mainKeyType, 0);
+});
+
+test("M2 計數：同一個 ME ID 中繼多次只算 1；meHeight＝1 的模擬資料不算；本站中繼另計", () => {
+  const R = "0x" + "a".repeat(40);
+  const L = (did: string, h: number, relayer = "0x" + "b".repeat(40)) => ({ args: { did, meHeight: BigInt(h), relayer } });
+  assert.deepEqual(countMeIds([L("0x01", 5), L("0x01", 6), L("0x02", 7, R), L("0x03", 1)], R), { meIds: 2, viaSite: 1, relays: 3, simulatedExcluded: 1 });
+  assert.deepEqual(countMeIds([]), { meIds: 0, viaSite: 0, relays: 0, simulatedExcluded: 0 });
 });

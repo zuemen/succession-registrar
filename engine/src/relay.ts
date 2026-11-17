@@ -192,3 +192,22 @@ export async function readDidInfoForRelay(did: string, rest = TESTNET.rest, f: t
   const auth = await readAuthAccount(info.address, h, rest, f);
   return { ...toRelayArgs(info, h, auth), url, authUrl: auth.url };
 }
+
+/** M2「ME ID 參與計數」：正式註冊表 MeDidInfoRelayed 事件 → 不同 ME ID 數（排除 meHeight＝1 的模擬資料；relay 給定時另算本站中繼的）。
+ *  網站伺服器 web/server/try-meid.js 的 countMeIds 是同一個規則（web/test/try-meid.test.mjs 交叉比對）。 */
+export type RelayedLog = { args: { did: string; meHeight: bigint | number | string; relayer: string } };
+export function countMeIds(logs: RelayedLog[], relay?: string) {
+  const all = new Set<string>();
+  const site = new Set<string>();
+  let sim = 0;
+  for (const l of logs) {
+    if (BigInt(l.args.meHeight) === 1n) {
+      sim++;
+      continue;
+    }
+    const d = String(l.args.did).toLowerCase();
+    all.add(d);
+    if (relay && String(l.args.relayer).toLowerCase() === relay.toLowerCase()) site.add(d);
+  }
+  return { meIds: all.size, viaSite: site.size, relays: logs.length - sim, simulatedExcluded: sim };
+}
