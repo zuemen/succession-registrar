@@ -33,7 +33,7 @@
   1. **自己簽一次（真交易，主線）**（分頁 `#try`）：用自己的瀏覽器錢包（目前請用 MetaMask；沒有錢包可按「用一次性測試錢包體驗」）當一件遺產案的第 3 位繼承人。
      連錢包時會請你加入「ME 測試網 EVM（鏈編號 400）」→ 按「開案」（伺服器在示範身分註冊表把你的位址登記成模擬 ME ID、送件、代送前兩位的簽章，停在 2/3）
      → 按「用錢包簽名」（eth_signTypedData_v4，只是鏈下簽名，不花錢）→ 伺服器先用鏈上案件內容重算、確認簽名人就是第 3 位繼承人，才代送你的簽章並覆核分割，**3,000 股真的撥到你的錢包**，頁面從鏈上讀回持股並附交易雜湊，可按「把代幣加到錢包」。
-     不需要 MEC；每個位址限 1 次、全站每天上限 50 件；換錢包簽會被拒絕（403）、同一位址再玩會被拒絕（409）。頁首顯示「外部錢包真簽 N 次／N 個不同位址」，從鏈上 ConsentGiven 事件數（排除伺服器的拋棄鑰）。
+     不需要 MEC；每個位址限 1 次、全站 24 小時上限 50 件（以鏈上事件數計，跨伺服器執行個體有效）；換錢包簽會被拒絕（403）、同一位址再玩會被拒絕（409）。頁首顯示「外部錢包真簽 N 次／N 個不同位址」（從鏈上 ConsentGiven 事件數，排除伺服器的拋棄鑰）與**體驗名額：還剩 N 件**（逐件讀鏈上 caseStatus；剩 0 件顯示「已用完」並停用開案鈕）。
      **正式站實測（2026-11-13 10:10，Playwright 注入拋棄鑰錢包）**：案號 17、代幣 TRY-HEIR；開案 19.5 秒、簽名到分割 13.5 秒；簽章 tx `0x1fb4734b8b8bae2d2831bd5dc6026a631a3e3ca6db53d1117c833a3cb53262d7`（區塊 5,291,249）、分割 tx `0x94e7bfaa9bb628b5e84e7433439529aca991b66192d2d7d5423e89f3e90c85aa`（區塊 5,291,250）；評審位址鏈上持股 0 → 3,000；10 筆收據全部成功；一次性錢包流程也過；手機 390 寬無橫捲。紀錄 `spike/evm/out-testnet-evm-try-e2e.json`、截圖 `docs/screenshots/try/`。
   2. **常駐案件即時狀態**（Demo 頁最上方，進頁面就自動讀鏈，標「即時」與區塊高度；讀不到標「快照」）：一行並排「一般證券型代幣：1 筆交易轉走 9,000 股｜圍爐：少 1 人簽，0 股移動」，下面三格簽名（兩格已簽、第三格未簽）與每人名下股數、共有帳 9,000 股。常駐案件是案號 4（第 5b 輪），第三位繼承人的私鑰產生後就丟了，永遠湊不齊 3/3。
   3. **自己按（唯讀）**：三個按鈕都只送模擬呼叫（eth_call），不送交易——「按分割」→ `ConsentsIncomplete(2,3)`、「發行公司硬轉 9,000 股」→ `SuccessionLocked`、「冒充第三位繼承人簽名」→ `BadSignature`。
@@ -41,8 +41,13 @@
   5. **股務代理工作台**：兩個案件 × 8 個關卡（受理、稅閘、共有、推派代表、逐人簽署、分割、託管、領回），每步附交易雜湊；丙公司案列出 4 位繼承人從 ME 鏈上讀回的驗證等級、收股錢包來源與結果（隊員那一格只顯示代號與結果）。
   6. **繼承人頁**：選一位繼承人，看份額、簽署狀態、推派的代表、股利共有帳、ME ID。
   7. **即時讀鏈**：從 ME 測試網讀回主要交易收據、持股與 ME ID 資料；測試網連不上時退回實測快照並標示。
-- **整份遺產金庫目前沒有網頁畫面**（生前設定頁 W-D、鏈上即時動態 W-F 還沒做）：金庫的證據請用第三章的交易與 `cast` 指令重查。
-- 截圖：`docs/screenshots/try/`（自己簽一次，正式站 Vercel 執行版）；`docs/screenshots/live/r5b_*`（第 5b 輪正式站畫面，桌機 1440＋手機 390，26 張）；第 5 輪 `docs/screenshots/live/r5_*` 與 `docs/screenshots/r5/`、舊版 `docs/screenshots/`（2026-11-11）保留。
+  8. **用你的 ME ID 參加**（`#try` 上半，M1～M4）：輸入 ME ID 號碼（例：測試網測試帳號 1788228745704）→ 伺服器讀 ME 鏈上公開的 DidInfo 與主帳戶公鑰型別（同一高度），資料和正式身分註冊表不同才由 tryRelay 寫入，顯示 KYC 等級與分到股份會撥到哪個錢包；用該 ME ID 綁定的錢包連線可再開一件「真 ME ID 案件」自己簽（錢包不對會被拒）。頁上顯示正式註冊表裡的真 ME ID 數與真 ME ID 案件剩餘名額。
+  9. **整份遺產**（分頁 `#estate`，W-C 畫面）：進頁面即時讀常駐整份遺產案件 F（模組案號 49、金庫計畫 2）——金庫裡 0.01 MEC、300 dUSD、NFT #3 #4，共有帳 9,000 股，模組分割同意與金庫 NFT 歸屬同意都停在 2/3、金庫已鎖定，**少 1 人簽，一樣都不動**；下方對照案件 E（案號 48）全體簽完後股份＋金庫一筆分出、託管與領回的鏈上事件。讀不到鏈才顯示快照並標「快照」。
+  10. **生前設定（自己的錢包）**（分頁 `#plan`，W-D＋M3）：連 MetaMask（或一次性測試錢包）→「領示範資產」（本站鑄 100 dUSD、1 枚 dART、代付 0.0005 MEC 當 gas，每位址 1 次）→「用我的錢包建立計畫」（`setupPlan`，可填最多 3 位繼承人的 ME ID，只上鏈雜湊 sha256("did:me:號碼")）→ 存入 dUSD（approve＋depositERC20）、NFT、MEC → 「我的計畫」鏈上讀回 → 在世時撤回（`withdraw`）。每筆交易都是你的錢包自己簽、自己送。
+  11. **鏈上即時動態**（首頁常駐案件下方，W-F）：一次 `eth_getLogs` 查過戶模組＋金庫最近一段區塊（每段 ≤ 9,999 塊，節點上限 10,000），列最新 10 筆事件；評審等外部錢包做的標「外部錢包」。
+  12. **交易查詢**（分頁 `#tx`，W-G）：ME 測試網沒有公開的 EVM 區塊瀏覽器，全站每個交易雜湊都連到這頁（`#tx/<雜湊>`），經唯讀代理讀收據、交易與區塊時間，用合約 ABI 解出事件。
+  **正式站全流程實測（2026-11-17 12:2x，Playwright 注入拋棄鑰錢包，`web/test/e2e_full1117.py`）**：自己簽一次開案 23.6 秒、簽名到分割 14.3 秒，評審位址鏈上持股 0 → 3,000（簽章 tx `0xddc7d7d63d2ee10698024c8fbfce5dabc4f82a96099ef4f4f86a7a4fc52f9fa3` 區塊 5,363,234、分割 tx `0x601e13abdeceae2b59ce4308eb9de2ed1e07915aba57cfc36dffc275a53e94d0` 區塊 5,363,235）；用你的 ME ID 參加 1788228745704 → KYC 2、子帳戶、資料一致不重寫；生前設定計畫 4：setupPlan tx `0xaea330e7d6550d264f1bda289049ae19420db8febe764a5aad034b4686fb6071`（區塊 5,363,244），存入後 0.0001 MEC／50 dUSD／1 枚 dART，撤回後全部歸零，12 筆收據全部成功；整份遺產頁即時讀回 2/3、2/3；交易查詢頁從雜湊連結打開成功；7 頁 × 桌機 1280／手機 390 無橫捲、最小字 15px、console 0 錯誤。紀錄 `spike/evm/out-testnet-e2e-full1117-live.json`（本機版 `-local.json`）、截圖 `docs/screenshots/live/full1117_*`。
+- 截圖：`docs/screenshots/live/full1117_*`（11/17 完整版正式站全流程，13 張）；`docs/screenshots/try/`（自己簽一次，正式站 Vercel 執行版）；`docs/screenshots/live/r5b_*`（第 5b 輪正式站畫面，桌機 1440＋手機 390，26 張）；第 5 輪 `docs/screenshots/live/r5_*` 與 `docs/screenshots/r5/`、舊版 `docs/screenshots/`（2026-11-11）保留。
 - 本機：見「啟動步驟」；本機示範模式（在遊樂場案件上按最後一個簽名結案）只在開發伺服器出現。
 
 ## 一、使用場景
@@ -255,7 +260,7 @@ OUT=out-testnet-estate.json timeout 870 node flow-estate.mjs           # 整份�
 ## 指定 commit
 <交件時補：commit 雜湊與 tag `submission-BEACON2026-<日期>`；評審請以這個 commit 為準>
 
-開發中的版本點：`beacon-start`（起手）→ `testnet-r3`（第 3 輪，已被取代）→ `testnet-r4`（第 4 輪，已被第 5 輪取代）→ `testnet-r5`（commit `fec0e06`，第 5 輪，已被 5b 取代）→ `testnet-r5b`（合約 commit `8a553f8`：案件綁定經辦／覆核、撤件兩段式；第 5b 輪主輪、常駐案件與網站快照，11/12，**股份主線的證據**）→ 本人真 ME ID 領回（11/12）→ 整份遺產金庫 W-C（commit `d5ce5f3`，11/12）→ 正式站「自己簽一次」改由 Vercel 執行並實測（`eadd135`、`5d24cd0`，11/13）。
+開發中的版本點：`beacon-start`（起手）→ `testnet-r3`（第 3 輪，已被取代）→ `testnet-r4`（第 4 輪，已被第 5 輪取代）→ `testnet-r5`（commit `fec0e06`，第 5 輪，已被 5b 取代）→ `testnet-r5b`（合約 commit `8a553f8`：案件綁定經辦／覆核、撤件兩段式；第 5b 輪主輪、常駐案件與網站快照，11/12，**股份主線的證據**）→ 本人真 ME ID 領回（11/12）→ 整份遺產金庫 W-C（commit `d5ce5f3`，11/12）→ 正式站「自己簽一次」改由 Vercel 執行並實測（`eadd135`、`5d24cd0`，11/13）→ 11/17 完整版（M1～M4、整份遺產／生前設定／動態／交易查詢頁上線、額度改鏈上計數，`e9cbdfd`）。
 
 ## 11 月新增
 本作品在賽期內（2026-11-11 起）開始寫。起手骨架 commit 打 tag `beacon-start`；`git log beacon-start..` 可看完整新增紀錄。
@@ -272,6 +277,7 @@ OUT=out-testnet-estate.json timeout 870 node flow-estate.mjs           # 整份�
 | W-B 本人真 ME ID 自證與領回 `spike/evm/real-me-claim.mjs` | 新寫（2026-11-12） | 只連 chain id 400；私鑰只在記憶體，紀錄不含私鑰 |
 | W-C 整份遺產金庫 `contracts/succession-evm/src/EstateVault.sol`、`EstateVault.t.sol`、`spike/evm/flow-estate.mjs` | 新寫（2026-11-12） | 模組沒改 |
 | W-A 「自己簽一次」頁 `web/src/Try.tsx`、體驗 API `proxy-vercel/api/try/`、`web/test/try.test.mjs` | 新寫（2026-11-12～13） | 改由 Vercel 執行（11/13） |
+| M1～M4「用你的 ME ID 參加」`web/src/MeId.tsx`、`web/server/try-meid.js`；整份遺產 `Estate.tsx`、生前設定 `Plan.tsx`、鏈上動態 `Feed.tsx`、交易查詢 `TxLookup.tsx`、示範資產 faucet `try-estate.js`；鏈上計數額度 `try-quota.js`；`web/test/try-meid.test.mjs`、`quota-estate.test.mjs`、`e2e_full1117.py` | 新寫（2026-11-13～17） | 11/17 上線；說明 `docs/ME_ID應用強化_M1-M4.md` |
 | v2 生前授權合約 heir-vault、應繼分與特留分、清點引擎 | 新寫 | 11 月起 |
 | 撤銷「只有發行方能撤」的規則 | **既有（概念移植）** | ChainTrust 的 RevocationRegistry；本作品重寫 |
 | `contracts/succession-evm/lib/forge-std` | 第三方（MIT／Apache-2.0） | Foundry 測試函式庫 v1.11.0 |
