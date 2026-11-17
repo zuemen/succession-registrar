@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "node --test test/proxy.test.mjs test/standing.test.mjs test/try.test.mjs test/try-meid.test.mjs test/quota-estate.test.mjs"
+    "test": "node --test test/proxy.test.mjs test/standing.test.mjs test/try.test.mjs test/try-meid.test.mjs test/quota-estate.test.mjs test/me-wallet.test.mjs"
   },
   "dependencies": {
     "react": "18.3.1",

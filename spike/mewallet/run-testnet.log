@@ -1,0 +1,32 @@
+已產生新的拋棄式金鑰（助記詞只在 .secrets/me-consent-keys.json，不印出）
+位址： {
+  deployer: 'me1hswc42v0cpf4p82t0wtptgq3rn9g7d4vk378pz',
+  opener: 'me1dl2af08g640euphgzhzagqpn52rkyahlt0m6wz',
+  heir1: 'me1nz76nycxk9tfffhw9qh8z3ce60eqtv0u6e6ujx',
+  heir2: 'me1ge4lrrsz2z355qd8qjarknull8m5hn3zsg84rt',
+  heir3: 'me1ctjatt6zs59rgcwj2n49f95lkyr6f29x4pa0mq'
+}
+✓ store heir-consent  F77E7A3B383E50689135AD07896130605B68D4C26C07EA12C3AFEEFC8E43998A
+✓ instantiate heir-consent（無 admin，不可升級）  D43668FA76361CB15C95CA27DCECA9524A17921FE62A366AB7EDDE886A157225
+code id 23 合約 me1kd3mza5ev6f5ur0sl3dmq4f2jhpcupsjwjvucpc8ey58a0dr2spqvlxat3
+✓ fund opener,heir1,heir2,heir3  33DA590ACA2DA2AF4688A4D443F3E07B175819BA74839BEC86BF2E616F60FF94
+✓ open_case spike-mwkb2bfl（存入 3000000 umec）  A86B0645D03E0FDEC7BE53A447E7C05FFCAE782C3D28F459F50E20F283500D17
+plan_hash d2dd9b12cccb4b901b1e2a1148fb946f0fd10ee3093db88417c2b9cd3ab75f7e 公開原文重算一致： true
+✗（預期）開案人（非繼承人）送同意 → 拒絕 NotHeir：Query failed with (6): rpc error: code = Unknown desc = failed to execute message; message index: 0: 送出交易的位址不是這件案件的繼承人（同意只能由繼承人自己的錢包送出）: execute wasm contract f
+✗（預期）繼承人 1 用錯的 plan_hash → 拒絕 PlanHashMismatch：Query failed with (6): rpc error: code = Unknown desc = failed to execute message; message index: 0: 分割方案雜湊不符：合約目前是 d2dd9b12cccb4b901b1e2a1148fb946f0fd10ee3093d
+✓ heir1 同意（1/3）  F7713C0DE39442D914848D7959AAF640C3D969BEDE3453E732EAC43E09D3138D
+✓ heir2 同意（2/3）  CE84771CB4596C79001367D9DC17CDBD2E66F8D6A72430FB39C3A494014B2A88
+✓ heir2 重送（冪等，不重複計數）  3F76B564529DB3E8B3F8B8BDE73F22A6155BC29AB4F3E37CF979ACC22FCF026A
+2/3 時： { consentCount: 2, needed: 3, status: 'open', heir1Balance: '960903' } （少一人，一樣都不動）
+✓ heir3（模擬評審錢包）同意（3/3）→ 合約當場撥付  BB8356D935AE3F7F473EB9A05253D4FA87458B360DC089C595CD38DF04F12105
+完成： {
+  status: 'released',
+  consentCount: 3,
+  releasedHeight: 5364618,
+  contractBalance: '0',
+  heirBalanceDelta: {
+    me1nz76nycxk9tfffhw9qh8z3ce60eqtv0u6e6ujx: '961103',
+    me1ge4lrrsz2z355qd8qjarknull8m5hn3zsg84rt: '926195',
+    me1ctjatt6zs59rgcwj2n49f95lkyr6f29x4pa0mq: '954059'
+  }
+} { max_heirs: 16, cases_opened: 1, cases_released: 1 }

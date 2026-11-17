@@ -108,6 +108,7 @@
 - **限制**：測試網是 me-hub v2.0.16-7，EVM 合約不能直接讀 ME ID（#1491 未上），所以仍是鏈下中繼轉寫；升到 v2.0.18 後可改 WASM 直接查（選做）。
 - **MEC**：共有期間股利用 MEC 結算（發行公司存進共有帳、分割時同筆撥付）；MEC 本身也是遺產的一部分（存進金庫、依份數分出）；也是測試網手續費（EVM 端 1 MEC＝10^16 wei，最小單位 1e10 wei，股利與金庫存入只收 1e10 的倍數，實測）。
 - **ME 測試網 CosmWasm＋authz（v2 生前指定）**：生前授權合約 code id 15、`MsgExec` 分配已實測。
+- **ME 錢包親簽（ME 原生路線，2026-11-17）**：ME Pass／Meta Earth Wallet 不支援 EIP-1193／EIP-712／WalletConnect，簽不了 EVM 主線的同意。另做 CosmWasm 合約 `contracts/heir-consent`（測試網 code id 23、合約 `me1kd3mza5ev6f5ur0sl3dmq4f2jhpcupsjwjvucpc8ey58a0dr2spqvlxat3`）：每位繼承人用自己的 ME 錢包送「同意」，誰同意由交易簽名人決定、不能冒名；全體齊了合約當場撥示範 MEC，少一人一樣都不動。拋棄式位址完整一輪與體驗端點已在測試網實測。桌機用 Chrome 擴充 Meta Earth Wallet 的 `window.meWallet` 簽（**這個介面 ME 沒有官方文件，格式照擴充 v3.5.10 原始碼，擴充改版可能變動**；真擴充按簽署尚待實測）；ME Pass 小程式可用 `sendAuthSign` 呼叫同一合約，需上開放平台審核。詳見 `docs/ME錢包簽署_CosmWasm.md`。
 
 ### ME 使用證據
 完整紀錄：`spike/結果_2026-11-12.md`（「第 5b 輪（補 P1-1）」「本人真 ME ID 領回」「整份遺產金庫（W-C）」「質押中的 MEC」各節）、`spike/evm/out-testnet-evm-v5b.json`（主輪）、`spike/evm/out-testnet-evm-v5b-standing.json`（常駐案件、對照組、遊樂場）、`spike/evm/out-testnet-estate.json`（金庫）、`spike/evm/out-testnet-real-me-claim.json`（本人領回，不含私鑰）、`spike/evm/out-testnet-evm-try-e2e.json`（正式站自己簽一次）；唯讀複核輸出 `spike/evm/verify-v5b.json`、`spike/evm/verify-v5b-standing.json`。ME 測試網 EVM 目前沒有找到公開區塊瀏覽器，請用 RPC 查：`cast receipt <交易雜湊> --rpc-url http://118.175.0.249:8545`，或用「啟動步驟」的 `recheck.mjs`、`verify-round.mjs`（不用金鑰）。
@@ -278,6 +279,7 @@ OUT=out-testnet-estate.json timeout 870 node flow-estate.mjs           # 整份�
 | W-C 整份遺產金庫 `contracts/succession-evm/src/EstateVault.sol`、`EstateVault.t.sol`、`spike/evm/flow-estate.mjs` | 新寫（2026-11-12） | 模組沒改 |
 | W-A 「自己簽一次」頁 `web/src/Try.tsx`、體驗 API `proxy-vercel/api/try/`、`web/test/try.test.mjs` | 新寫（2026-11-12～13） | 改由 Vercel 執行（11/13） |
 | M1～M4「用你的 ME ID 參加」`web/src/MeId.tsx`、`web/server/try-meid.js`；整份遺產 `Estate.tsx`、生前設定 `Plan.tsx`、鏈上動態 `Feed.tsx`、交易查詢 `TxLookup.tsx`、示範資產 faucet `try-estate.js`；鏈上計數額度 `try-quota.js`；`web/test/try-meid.test.mjs`、`quota-estate.test.mjs`、`e2e_full1117.py` | 新寫（2026-11-13～17） | 11/17 上線；說明 `docs/ME_ID應用強化_M1-M4.md` |
+| ME 原生路線 `contracts/heir-consent`（CosmWasm）、`web/src/MeWallet.tsx`＋`meWalletLib.ts`、體驗端點 `proxy-vercel/api/try/me-consent.js`、`spike/mewallet/`、`web/test/me-wallet.test.mjs` | 新寫（2026-11-17） | `window.meWallet` 參數格式讀自 Meta Earth Wallet 擴充原始碼（非公開介面） |
 | v2 生前授權合約 heir-vault、應繼分與特留分、清點引擎 | 新寫 | 11 月起 |
 | 撤銷「只有發行方能撤」的規則 | **既有（概念移植）** | ChainTrust 的 RevocationRegistry；本作品重寫 |
 | `contracts/succession-evm/lib/forge-std` | 第三方（MIT／Apache-2.0） | Foundry 測試函式庫 v1.11.0 |

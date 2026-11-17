@@ -1,0 +1,12 @@
+{
+  "name": "heirscan-spike-mewallet",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ME 原生路線 heir-consent：store／instantiate、拋棄式 me1 地址模擬「各自用錢包簽」完整一輪（同意 2/3 → 3/3 → 釋放）",
+  "dependencies": {
+    "@cosmjs/cosmwasm-stargate": "0.32.4",
+    "@cosmjs/proto-signing": "0.32.4",
+    "@cosmjs/stargate": "0.32.4"
+  }
+}

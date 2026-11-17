@@ -1,0 +1,67 @@
+{
+  "runs": [
+    {
+      "at": "2026-11-17T07:30:43.573Z",
+      "steps": [
+        {
+          "name": "deployer → 體驗服務開案人 0.3 MEC",
+          "tx": "DBBF99CA9BE2353A6F3D2178D21324214B5D8B57C5162D63E27D3732E52AF786",
+          "server": "me1wx9r2gz03wtwkjcxwqap7zm50s5gfxtpvdk4c7"
+        },
+        {
+          "name": "錯誤位址 → 400",
+          "status": 400,
+          "code": "BAD_ADDRESS"
+        },
+        {
+          "name": "模擬評審錢包（新拋棄式，餘額 0）",
+          "address": "me1p4xypzrh7yanpy58e0ftqvaehzmr6qnvrwc2v5"
+        },
+        {
+          "name": "POST 開案（伺服器：補手續費＋開案＋模擬甲乙同意）",
+          "status": 200,
+          "ms": 26052,
+          "caseId": "try-nvrwc2v5-tomy7f",
+          "consent": "2/3",
+          "txs": {
+            "open": "E31DE98A359495AB499AA3BCE472E912C57B1D008F5359E3F5D73ECDA91BD285",
+            "simA": "302074BA626674C8E234A900280B09A2FF9D8B36036E4D4A3E52FE49006AA6F4",
+            "simB": "F80CCD1AF3239225967E5B57BA0BB6E6317F54A2D1797D9F958BC935AE16957E"
+          },
+          "gasGranted": "1000000"
+        },
+        {
+          "name": "再 POST 一次 → 接續同一件、不再上鏈",
+          "status": 200,
+          "resumed": true,
+          "sameCase": true
+        },
+        {
+          "name": "walletParams（要交給 window.meWallet.requestTransaction）",
+          "params": {
+            "transactionType": "ContractExecution",
+            "initiatingAddress": "me1p4xypzrh7yanpy58e0ftqvaehzmr6qnvrwc2v5",
+            "contractAddress": "me1kd3mza5ev6f5ur0sl3dmq4f2jhpcupsjwjvucpc8ey58a0dr2spqvlxat3",
+            "msg": "{\"consent\":{\"case_id\":\"try-nvrwc2v5-tomy7f\",\"plan_hash\":\"f4b902e2222d9271d20e70a48133d9a24435fdfbe64cffb1f46c869926482bb9\"}}",
+            "memo": "Hearthround consent"
+          }
+        },
+        {
+          "name": "模擬評審錢包簽同意（3/3）→ 撥付",
+          "tx": "089B06586AAAA64D680855EA7C8607AE65E4F289125B659236E6E71B9A42C617",
+          "gasUsed": "263858",
+          "payouts": "me1dtn0xhh3v8y2p9ugh73hsdpne0tzltc0ey5g27:99990umec,me1zuy3cafkspcgsceh9prztp666vzrzv4x84da5g:99990umec,me1p4xypzrh7yanpy58e0ftqvaehzmr6qnvrwc2v5:100020umec",
+          "balBefore": "1000000",
+          "balAfter": "1054049"
+        },
+        {
+          "name": "GET 查案件",
+          "status": 200,
+          "statusField": "released",
+          "consent": "3/3",
+          "releasedHeight": 5365453
+        }
+      ]
+    }
+  ]
+}

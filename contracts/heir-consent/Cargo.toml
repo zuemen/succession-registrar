@@ -1,0 +1,30 @@
+[package]
+name = "heir-consent"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.78"
+description = "圍爐 Hearthround ME 原生路線：全體繼承人各自用自己的 ME 錢包（me1）簽同意，齊了才釋放；少一人一樣都不動"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+cosmwasm-std = "1.5"
+cosmwasm-schema = "1.5"
+cw-storage-plus = "1.2"
+schemars = "0.8"
+serde = { version = "1.0", default-features = false, features = ["derive"] }
+thiserror = "1.0"
+sha2 = "0.10"
+hex = "0.4"
+
+[dev-dependencies]
+cw-multi-test = "0.20"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+overflow-checks = true

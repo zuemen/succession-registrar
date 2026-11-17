@@ -1,0 +1,85 @@
+// ME 原生路線（heir-consent CosmWasm）的純函式：不連網、不依賴套件，前後端與測試共用。
+// 合約與部署紀錄見 docs/ME錢包簽署_CosmWasm.md、spike/mewallet/out-testnet.json（2026-11-17 測試網實測）。
+
+export const ME_CONSENT = Object.freeze({
+  chainId: "mechain_400-1",
+  rpc: "http://118.175.0.249:26657",
+  rest: "http://118.175.0.249:1317",
+  codeId: 23,
+  contract: "me1kd3mza5ev6f5ur0sl3dmq4f2jhpcupsjwjvucpc8ey58a0dr2spqvlxat3",
+  denom: "umec",
+});
+
+// 體驗案件參數（umec；1 MEC＝1e8 umec）
+export const TRY_ME = Object.freeze({
+  escrow: "300000", // 開案存入 0.003 MEC，齊了照比例撥給三位繼承人
+  gasGrant: "1000000", // 評審錢包餘額不足時補 0.01 MEC 手續費（一次同意約 0.00003 MEC）
+  gasGrantBelow: 300000n,
+  simTopUp: "2000000",
+  simTopUpBelow: 500000n,
+  perAddress: 2, // 同一個 me1 位址最多開 2 件
+  shares: [3333, 3333, 3334], // [模擬繼承人甲, 模擬繼承人乙, 你]
+});
+
+// ---------------- bech32（BIP-173）驗證：只收 me1 開頭、20 bytes 的帳戶位址
+const CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+const GEN = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
+function polymod(values) {
+  let chk = 1;
+  for (const v of values) {
+    const b = chk >>> 25;
+    chk = ((chk & 0x1ffffff) << 5) ^ v;
+    for (let i = 0; i < 5; i++) if ((b >>> i) & 1) chk ^= GEN[i];
+  }
+  return chk;
+}
+const hrpExpand = (hrp) => [...[...hrp].map((c) => c.charCodeAt(0) >> 5), 0, ...[...hrp].map((c) => c.charCodeAt(0) & 31)];
+
+export function isMeAddress(s, { bytes = 20 } = {}) {
+  if (typeof s !== "string" || s !== s.toLowerCase() || !s.startsWith("me1")) return false;
+  const data = [];
+  for (const c of s.slice(3)) {
+    const i = CHARSET.indexOf(c);
+    if (i < 0) return false;
+    data.push(i);
+  }
+  if (data.length < 6 || polymod([...hrpExpand("me"), ...data]) !== 1) return false;
+  return Math.floor(((data.length - 6) * 5) / 8) === bytes;
+}
+
+// ---------------- 案件與訊息
+export const tryCaseId = (address, nowMs) => `try-${address.slice(-8)}-${Math.floor(nowMs / 1000).toString(36)}`;
+
+export const tryPlan = (evaluator, simA, simB) => ({ heirs: [simA, simB, evaluator], shares_bps: [...TRY_ME.shares] });
+
+export const consentMsg = (caseId, planHash) => ({ consent: { case_id: caseId, plan_hash: planHash } });
+
+/** Meta Earth Wallet 擴充 requestTransaction 的參數（ContractExecution）：msg、funds 都要是 JSON「字串」，整包再 JSON.stringify。
+ *  欄位名照擴充 v3.5.10 原始碼（background.js 的欄位白名單）：transactionType、initiatingAddress、contractAddress、msg、funds、memo。 */
+export function contractExecutionParams({ initiatingAddress, contractAddress, msg, funds, memo }) {
+  const p = { transactionType: "ContractExecution", initiatingAddress, contractAddress, msg: JSON.stringify(msg) };
+  if (funds && funds.length) p.funds = JSON.stringify(funds.map((c) => ({ denom: c.denom, amount: String(c.amount) })));
+  if (memo) p.memo = memo;
+  return JSON.stringify(p);
+}
+
+/** 從某位址的案件清單挑「還沒完成、可以接續」的體驗案件 */
+export function pickResumable(views, address) {
+  return views.find((v) => v.case_id.startsWith("try-") && v.status === "open" && v.heirs.some((h) => h.address === address && !h.consented)) ?? null;
+}
+
+/** 案件查詢結果 → 前端要的精簡格式 */
+export function summarize(v) {
+  return {
+    caseId: v.case_id,
+    status: v.status,
+    planHash: v.plan_hash,
+    planPreimage: v.plan_preimage,
+    proposalNonce: v.proposal_nonce,
+    consentCount: v.consent_count,
+    needed: v.needed,
+    heirs: v.heirs.map((h) => ({ address: h.address, shareBps: h.share_bps, consented: h.consented, height: h.consent_height ?? null })),
+    escrow: v.escrow,
+    releasedHeight: v.released_height ?? null,
+  };
+}
