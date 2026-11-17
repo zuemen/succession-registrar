@@ -101,7 +101,7 @@ full_flow（2/3 不撥 → 3/3 撥付、餘額核對、雜湊可重算）、impe
   - 沒裝擴充：顯示 Chrome 商店連結 https://chromewebstore.google.com/detail/meta-earth-wallet/baokghoddjopfpobfonciijjedpfbnfc ＋白話步驟（切到 Testnet）。
   - 有裝：連線 → 開體驗案件（2/3）→ 「用 Meta Earth Wallet 簽同意」→ 顯示交易雜湊、鏈上原始紀錄連結、3/3。
 - `web/src/meWalletLib.ts`：偵測（等注入腳本最多 1.5 秒）、connect／getAccount、組 ContractExecution 參數、錯誤白話。單元測試 `web/test/me-wallet.test.mjs`（假 `window.meWallet`，8 項）。
-- 後端 `proxy-vercel/api/try/me-consent.js`（POST {address}／GET ?case=）＋`lib/try-meconsent.js`、`lib/try-meconsent-core.js`。依賴新增 `@cosmjs/*` 0.32.4。
+- 後端 `/api/try/me-consent`（POST {address}／GET ?case=；11/17 起十個體驗端點合成 `proxy-vercel/api/try/[action].js` 一支函式，因 Vercel Hobby 一次部署最多 12 支）＋`lib/try-meconsent.js`、`lib/try-meconsent-core.js`。依賴新增 `@cosmjs/*` 0.32.4。
 - 送給擴充的參數（**全部是字串**）：
   ```json
   {"transactionType":"ContractExecution","initiatingAddress":"me1…","contractAddress":"me1kd3m…xat3",

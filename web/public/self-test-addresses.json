@@ -1,6 +1,6 @@
 {
  "note": "本站自己端到端測試用的拋棄式錢包位址（不是外部使用者）。網站的「外部錢包」標記與真簽計數一律排除這些位址。只有公開位址，沒有金鑰。由 web/test/selftest_addrs.py 從 spike/evm/ 的自測紀錄產生，e2e 腳本每次跑完自動追加。",
- "count": 13,
+ "count": 15,
  "addresses": [
   {
    "address": "0x5435d2b873efc6cd8a36cfccaf5097d8f0fdba0d",
@@ -91,6 +91,20 @@
    "role": "一次性錢包（站上產生）",
    "date": "2026-11-17",
    "source": "spike/evm/out-testnet-try-video1117.json burner.burnerAddress",
+   "basis": "實測紀錄"
+  },
+  {
+   "address": "0x2c663f814f248563b4853501c6f98d1849ffa750",
+   "role": "評審錢包（Playwright 注入）",
+   "date": "2026-11-17",
+   "source": "spike/evm/out-testnet-e2e-full1117-live.json judgeAddress",
+   "basis": "實測紀錄"
+  },
+  {
+   "address": "0x46a01dbab66a8d52441cace6c1b93b6567f1b793",
+   "role": "生前設定一次性測試錢包",
+   "date": "2026-11-17",
+   "source": "spike/evm/out-testnet-e2e-full1117-live.json plan.address",
    "basis": "實測紀錄"
   }
  ]

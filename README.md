@@ -244,7 +244,7 @@ cd ../heir-vault && docker run --rm -v "$PWD":/code -w /code rust:1.81 cargo tes
 cd ../../web && npm install && npm run dev                # 前端 http://localhost:5173（開發代理接測試網，7 個分頁、常駐案件、「自己按」與「即時讀鏈」都可用）
 #   本機示範模式：開發伺服器才有「按最後一個簽名（本機示範）」，真的在遊樂場案件 Q2／Q3 上送第 3 個簽名並分割（每件只能一次；常駐案件 P 一律拒絕）。
 #   要 .secrets 裡的拋棄式測試鑰；正式建置（npm run build）不含這一段。本機 anvil 演練：EVM_RPC=http://127.0.0.1:8646 HEARTH_LOCAL_OUT=out-local-v5-standing-p4.json npm run dev
-npm test                                                  # 24 項（2026-11-13 實測；含 test/try.test.mjs「自己簽一次」API）：讀鏈代理（只放行唯讀方法）、錯誤選擇器與 caseStatus 解碼、呼叫編碼、standing.json 不含金鑰、本機示範端點只收遊樂場、體驗案件清單沒有私鑰欄位
+(cd ../proxy-vercel && npm ci) && npm test                # 53 項（2026-11-17 實測；測試會載入 proxy-vercel 的 API 程式，所以先在 proxy-vercel 裝依賴；含「自己簽一次」「用你的 ME ID 參加」「ME 錢包」API）：讀鏈代理（只放行唯讀方法）、錯誤選擇器與 caseStatus 解碼、呼叫編碼、standing.json 不含金鑰、本機示範端點只收遊樂場、體驗案件清單沒有私鑰欄位
 npm run build && npx wrangler@4 pages dev dist            # 和線上相同的環境（含讀鏈代理、安全標頭）http://127.0.0.1:8788
 #   「自己簽一次」的寫入 API 在 proxy-vercel/（Vercel），部署前要設 secret，見 docs/部署_Cloudflare_Pages.md
 
@@ -284,7 +284,7 @@ OUT=out-testnet-estate.json timeout 870 node flow-estate.mjs           # 整份�
 | W-C 整份遺產金庫 `contracts/succession-evm/src/EstateVault.sol`、`EstateVault.t.sol`、`spike/evm/flow-estate.mjs` | 新寫（2026-11-12） | 模組沒改 |
 | W-A 「自己簽一次」頁 `web/src/Try.tsx`、體驗 API `proxy-vercel/api/try/`、`web/test/try.test.mjs` | 新寫（2026-11-12～13） | 改由 Vercel 執行（11/13） |
 | M1～M4「用你的 ME ID 參加」`web/src/MeId.tsx`、`web/server/try-meid.js`；整份遺產 `Estate.tsx`、生前設定 `Plan.tsx`、鏈上動態 `Feed.tsx`、交易查詢 `TxLookup.tsx`、示範資產 faucet `try-estate.js`；鏈上計數額度 `try-quota.js`；`web/test/try-meid.test.mjs`、`quota-estate.test.mjs`、`e2e_full1117.py` | 新寫（2026-11-13～17） | 11/17 上線；說明 `docs/ME_ID應用強化_M1-M4.md` |
-| ME 原生路線 `contracts/heir-consent`（CosmWasm）、`web/src/MeWallet.tsx`＋`meWalletLib.ts`、體驗端點 `proxy-vercel/api/try/me-consent.js`、`spike/mewallet/`、`web/test/me-wallet.test.mjs` | 新寫（2026-11-17） | `window.meWallet` 參數格式讀自 Meta Earth Wallet 擴充原始碼（非公開介面） |
+| ME 原生路線 `contracts/heir-consent`（CosmWasm）、`web/src/MeWallet.tsx`＋`meWalletLib.ts`、體驗端點 `/api/try/me-consent`（`proxy-vercel/api/try/[action].js` 分派到 `lib/try-meconsent.js`）、`spike/mewallet/`、`web/test/me-wallet.test.mjs` | 新寫（2026-11-17） | `window.meWallet` 參數格式讀自 Meta Earth Wallet 擴充原始碼（非公開介面） |
 | v2 生前授權合約 heir-vault、應繼分與特留分、清點引擎 | 新寫 | 11 月起 |
 | 撤銷「只有發行方能撤」的規則 | **既有（概念移植）** | ChainTrust 的 RevocationRegistry；本作品重寫 |
 | `contracts/succession-evm/lib/forge-std` | 第三方（MIT／Apache-2.0） | Foundry 測試函式庫 v1.11.0 |

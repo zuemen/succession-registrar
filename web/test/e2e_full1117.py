@@ -5,6 +5,7 @@
 # 用法：
 #   本機：python test/e2e_full1117.py --serve            （在 web/ 下自動起 wrangler pages dev dist :8788，跑完關掉；.dev.vars 放體驗用金鑰）
 #   正式站：python test/e2e_full1117.py https://succession-registrar.pages.dev --tag live
+#   選項：--prefix arch1117（截圖檔名前綴，預設 full1117）、--desk 1440（桌機寬，預設 1280）
 # 輸出：spike/evm/out-testnet-e2e-full1117-<tag>.json（只有位址、交易雜湊、鏈上讀回；拋棄鑰只在記憶體）、docs/screenshots/<tag>/full1117_*.png
 import json, os, subprocess, sys, time, urllib.request
 from pathlib import Path
@@ -18,8 +19,11 @@ ROOT = Path(__file__).resolve().parents[2]
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 SERVE = "--serve" in sys.argv
 TAG = sys.argv[sys.argv.index("--tag") + 1] if "--tag" in sys.argv else "local"
-if TAG in args:
-    args.remove(TAG)
+PREFIX = sys.argv[sys.argv.index("--prefix") + 1] if "--prefix" in sys.argv else "full1117"
+DESK = int(sys.argv[sys.argv.index("--desk") + 1]) if "--desk" in sys.argv else 1280
+for v in (TAG, PREFIX, str(DESK)):
+    if v in args:
+        args.remove(v)
 BASE = args[0] if args else "http://127.0.0.1:8788"
 RPC = "http://118.175.0.249:8545"
 TEST_MEID = "1788228745704"  # ME 測試網既有的測試帳號（不是真人）
@@ -61,7 +65,7 @@ MIN_FONT = """() => {
 
 
 def shot(pg, name):
-    pg.screenshot(path=str(SHOTS / f"full1117_{name}.png"), full_page=True)
+    pg.screenshot(path=str(SHOTS / f"{PREFIX}_{name}.png"), full_page=True)
 
 
 def wait_tx_ok(hashes):
@@ -74,7 +78,7 @@ def flow(p, rec):
     judge = Account.create()
     rec["judgeAddress"] = judge.address
     b = p.chromium.launch()
-    ctx = b.new_context(viewport={"width": 1280, "height": 900})
+    ctx = b.new_context(viewport={"width": DESK, "height": 900})
     pg = ctx.new_page()
     pg.expose_function("__pwAddr", lambda: judge.address)
 
@@ -190,7 +194,7 @@ def flow(p, rec):
     # ---- 7. 乾淨巡一遍各頁：console 錯誤、手機 390、字級 ----
     errs.clear()
     rec["pages"] = {}
-    for vw in (1280, 390):
+    for vw in (DESK, 390):
         pg.set_viewport_size({"width": vw, "height": 900 if vw > 400 else 844})
         for t in TABS:
             pg.goto(f"{BASE}/#{t}")
@@ -199,9 +203,38 @@ def flow(p, rec):
             fs = pg.evaluate(MIN_FONT)
             ov = pg.evaluate("document.documentElement.scrollWidth - window.innerWidth")
             rec["pages"][f"{t}@{vw}"] = {"overflowPx": ov, "minFont": fs["min"], "small": fs["bad"]}
-            if vw == 390 and t in ("demo", "estate", "plan", "try", "tx"):
-                shot(pg, f"9_手機390_{t}")
+            shot(pg, f"9_{'手機390' if vw == 390 else f'桌機{vw}'}_{t}")
     rec["consoleErrors"] = list(errs)
+
+    # ---- 8. ME 錢包卡三狀態（沒有真的擴充）：① 無擴充 ② 偵測到 window.meWallet（測試替身，不簽任何東西）③ 展開後照實顯示服務狀態 ----
+    rec["meWalletCard"] = {}
+    for state, stub in (("1_無擴充", False), ("2_偵測到擴充", True)):
+        c2 = b.new_context(viewport={"width": DESK, "height": 900})
+        if stub:
+            c2.add_init_script("const no = () => Promise.reject(new Error('測試替身不簽')); window.meWallet = { connect: no, requestTransaction: no, getAccount: no, on: () => {} };")
+        p2 = c2.new_page()
+        e2 = []
+        p2.on("console", lambda m, e2=e2: m.type == "error" and e2.append(m.text))
+        p2.on("pageerror", lambda e, e2=e2: e2.append(str(e)))
+        p2.goto(f"{BASE}/#try")
+        card = p2.locator(".wopt").filter(has_text="ME 錢包（Chrome 擴充")
+        card.first.wait_for(timeout=60_000)
+        time.sleep(2)
+        card.first.scroll_into_view_if_needed()
+        rec["meWalletCard"][state] = {"text": card.first.inner_text()[:400], "consoleErrors": list(e2)}
+        p2.screenshot(path=str(SHOTS / f"{PREFIX}_10_ME錢包卡_{state}.png"), full_page=False)
+        if stub:
+            p2.get_by_role("button", name="用 ME 錢包簽（測試網）").click()
+            p2.get_by_text("體驗服務").first.wait_for(timeout=30_000)
+            time.sleep(2)
+            status = p2.evaluate("fetch('/api/try/me-consent?status=1').then(r => r.json())")
+            note = p2.locator("[role=status]").filter(has_text="體驗服務").first
+            note.scroll_into_view_if_needed()
+            rec["meWalletCard"]["3_展開"] = {"status": status, "note": note.inner_text()[:300], "consoleErrors": list(e2)}
+            if not status.get("configured"):
+                assert "尚未開放" in rec["meWalletCard"]["3_展開"]["note"], rec["meWalletCard"]
+            p2.screenshot(path=str(SHOTS / f"{PREFIX}_10_ME錢包卡_3_展開.png"), full_page=False)
+        c2.close()
     b.close()
 
 
