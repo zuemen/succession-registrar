@@ -37,7 +37,7 @@ export type StandingData = {
   recheck: { rpc: string; cast: string[]; curl: string[]; script: string };
 };
 
-type View = {
+export type View = {
   live: boolean;
   block: number;
   at: string;
@@ -86,7 +86,7 @@ const PRESS: Array<{ key: PressKey; label: string; who: string }> = [
 ];
 type PressResult = { block: number; at: string; err?: DecodedError; passed?: boolean; fail?: string };
 
-export function Standing() {
+export function Standing({ onView }: { onView?: (v: View) => void } = {}) {
   const [s, setS] = useState<StandingData | null>(null);
   const [v, setV] = useState<View | null>(null);
   const [busy, setBusy] = useState(false);
@@ -104,6 +104,10 @@ export function Standing() {
       setBusy(false);
     }
   }, []);
+
+  useEffect(() => {
+    if (v && onView) onView(v);
+  }, [v, onView]);
 
   useEffect(() => {
     fetch("/standing.json")
@@ -143,9 +147,9 @@ export function Standing() {
   const C = s.control;
 
   return (
-    <div className="standing" data-testid="standing">
-      <h2 className="lede">一份遺產、所有資產，少一人簽，一樣都不動。</h2>
-      <p className="problem" data-testid="problem">要解決的問題：<b>ME ID 綁定的地址，持有人過世後，私鑰還在，但握著私鑰的人已經沒有權利動它。</b>遺產分割前屬全體繼承人共有，處分要全體同意；鏈上只認私鑰，圍爐補的就是這一步。</p>
+    <div className="standing" id="standing" data-testid="standing">
+      <h2 className="lede">常駐案件：少一人簽，一股都不動</h2>
+      <p className="muted">這是一件一直開在 ME 測試網上的遺產案（示範戊公司 9,000 股，模擬身分）：三位繼承人只簽了兩位。下方標「即時」時，數字是剛從鏈上讀回的。</p>
 
       <div className={`stamp ${v.live ? "ok" : "snap"}`} role="status" data-testid="standing-stamp">
         <span className="dot" aria-hidden />

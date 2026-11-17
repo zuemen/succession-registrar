@@ -104,7 +104,7 @@ def flow(p, rec):
     pg.goto(f"{BASE}/#try")
     pg.get_by_test_id("pool-left").wait_for(timeout=60_000)
     rec["try"] = {"poolLine": pg.get_by_test_id("pool-line").inner_text()}
-    pg.get_by_role("button", name="用 MetaMask（Playwright 測試注入）").last.click()  # 「自己簽一次」的連線鈕（在頁面下半）
+    pg.get_by_test_id("try-sign").get_by_role("button", name="用 MetaMask（Playwright 測試注入）").click()  # 「自己簽一次」的連線鈕（11/17 起在頁面上半）
     pg.get_by_text("已連上").first.wait_for(timeout=30_000)
     t0 = time.time()
     pg.get_by_role("button", name="開案（伺服器代送交易）").click()
@@ -116,7 +116,7 @@ def flow(p, rec):
     pg.get_by_text("完成：").wait_for(timeout=180_000)
     rec["try"]["signSeconds"] = round(time.time() - t0, 1)
     time.sleep(3)
-    txs = pg.evaluate("[...document.querySelectorAll('section.try:last-of-type .txlist code')].map(x => x.textContent)")
+    txs = pg.evaluate("[...document.querySelectorAll('[data-testid=try-sign] .txlist code')].map(x => x.textContent)")
     wait_tx_ok(txs)
     tok = pg.evaluate("fetch('/api/try/info').then(r => r.json())")
     rec["try"]["txs"] = txs
@@ -134,7 +134,7 @@ def flow(p, rec):
     assert resp.value.status == 200, body
     time.sleep(3)
     meid = pg.evaluate(f"fetch('/api/try/meid-stats').then(r => r.json())")
-    rec["meid"] = {"stats": {k: meid.get(k) for k in ("meIds", "viaSite", "realCasesDone", "realCasesTotal", "realCasesLeft")}, "card": pg.locator("section.try").first.inner_text()[:900]}
+    rec["meid"] = {"stats": {k: meid.get(k) for k in ("meIds", "viaSite", "realCasesDone", "realCasesTotal", "realCasesLeft")}, "card": pg.get_by_test_id("meid-join").inner_text()[:900]}
     shot(pg, "4_用你的ME_ID參加_測試帳號")
 
     # ---- 4. 生前設定（一次性測試錢包＝瀏覽器當場產生的拋棄鑰，自己簽、自己送） ----

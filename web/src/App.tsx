@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Demo } from "./Demo";
 import { Registrar } from "./Registrar";
 import { Heir } from "./Heir";
@@ -6,7 +6,7 @@ import { Try } from "./Try";
 import { Estate } from "./Estate";
 import { Plan } from "./Plan";
 import { TxLookup } from "./TxLookup";
-import { MeIdCount, MeIdJoin } from "./MeId";
+import { MeIdJoin } from "./MeId";
 import { readLive, revertKinds, type DemoCase, type Live } from "./data";
 
 // 圍爐 Hearthround（舊名繼承過戶所）：Demo 主線、股務代理工作台、繼承人頁。
@@ -20,7 +20,7 @@ const TABS: Array<[Tab, string]> = [
   ["plan", "生前設定（自己的錢包）"],
   ["registrar", "股務代理工作台"],
   ["heir", "繼承人頁"],
-  ["try", "自己簽一次（真交易）"],
+  ["try", "▶ 自己簽一次（真交易）"],
   ["tx", "交易查詢"],
 ];
 
@@ -38,6 +38,14 @@ export default function App() {
   const [err, setErr] = useState("");
   const [live, setLive] = useState<Live | null>(null);
   const [busy, setBusy] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+
+  // 手機導覽列是單列左右滑：切頁時把目前這頁的膠囊捲到中間（只捲導覽列，不捲頁面）
+  useEffect(() => {
+    const nav = navRef.current;
+    const a = nav?.querySelector<HTMLElement>("a.on");
+    if (nav && a && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = a.offsetLeft - nav.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2;
+  }, [tab]);
 
   useEffect(() => {
     fetch("/demo-case-v5b.json")
@@ -70,12 +78,12 @@ export default function App() {
             <span className="mark" aria-hidden>爐</span>
             <div>
               <h1>圍爐 Hearthround</h1>
-              <p className="sub">ME ID 持有人過世後，整份鏈上遺產的未分割狀態機</p>
+              <p className="sub">ME ID 持有人過世後，鏈上遺產要全體繼承人簽同一份分割才動得了</p>
             </div>
           </div>
-          <nav aria-label="頁面">
+          <nav aria-label="頁面" ref={navRef}>
             {TABS.map(([k, label]) => (
-              <a key={k} href={`#${k}`} className={tab === k ? "on" : ""} aria-current={tab === k ? "page" : undefined}>
+              <a key={k} href={`#${k}`} className={[tab === k ? "on" : "", k === "try" ? "go" : ""].join(" ").trim() || undefined} aria-current={tab === k ? "page" : undefined}>
                 {label}
               </a>
             ))}
@@ -84,14 +92,13 @@ export default function App() {
       </header>
 
       <div className="wrap">
-        {!["estate", "plan", "tx"].includes(tab) && <LiveBar d={d} live={live} busy={busy} onRead={goLive} />}
+        {["registrar", "heir"].includes(tab) && <LiveBar d={d} live={live} busy={busy} onRead={goLive} />}
         {err && <p className="err">{err}</p>}
-        {tab === "demo" && <MeIdCount />}
-        {d && tab === "demo" && <Demo d={d} />}
+        {d && tab === "demo" && <Demo d={d} liveBar={<LiveBar d={d} live={live} busy={busy} onRead={goLive} />} />}
         {d && tab === "registrar" && <Registrar d={d} live={live} />}
         {d && tab === "heir" && <Heir d={d} live={live} />}
-        {tab === "try" && <MeIdJoin />}
         {tab === "try" && <Try />}
+        {tab === "try" && <MeIdJoin />}
         {tab === "estate" && <Estate />}
         {tab === "plan" && <Plan />}
         {tab === "tx" && <TxLookup hash={txq} />}
@@ -104,7 +111,7 @@ export default function App() {
           </p>
           {d && (
             <p>
-              實測時間 {new Date(d.stats.finishedAt).toLocaleString("zh-TW", { hour12: false })}（台灣時間）｜ME 測試網 EVM（鏈編號 {d.chainId}）區塊 {d.stats.fromBlock.toLocaleString()}～{d.stats.toBlock.toLocaleString()}｜{d.stats.tx} 筆交易成功、{d.stats.simulated} 項違規動作（{revertKinds(d)} 種錯誤）被合約擋下（第 {d.round} 輪）
+              實測時間 {new Date(d.stats.finishedAt).toLocaleString("zh-TW", { hour12: false })}（台灣時間）｜ME 測試網 EVM（鏈編號 {d.chainId}）區塊 {d.stats.fromBlock.toLocaleString()}～{d.stats.toBlock.toLocaleString()}｜{d.stats.tx} 筆交易成功、{d.stats.simulated} 項違規動作（{revertKinds(d)} 種錯誤）被合約擋下
             </p>
           )}
         </footer>
@@ -120,7 +127,7 @@ function LiveBar({ d, live, busy, onRead }: { d: DemoCase | null; live: Live | n
     <div className={`livebar ${state}`} role="status">
       <span className="dot" aria-hidden />
       <span className="msg">
-        {state === "snap" && "下方常駐案件卡是即時讀鏈；其餘交易紀錄目前顯示測試網實測快照。按右邊按鈕，可直接從 ME 測試網讀回交易、持股與 ME ID 資料。"}
+        {state === "snap" && "這一段顯示 11/12 在 ME 測試網上的實測紀錄（快照）。按右邊按鈕，可直接從 ME 測試網讀回這些交易、持股與 ME ID 資料。"}
         {state === "ok" && `已從 ME 測試網即時讀回（目前區塊 ${live!.block?.toLocaleString()}，${new Date(live!.at).toLocaleTimeString("zh-TW", { hour12: false })}）。標「鏈上讀回」的數字是剛剛查到的。`}
         {state === "part" && `部分讀回（區塊 ${live!.block?.toLocaleString()}）：${live!.error}。`}
         {state === "fail" && `讀鏈失敗（${live!.error}），以下仍是測試網實測快照。`}

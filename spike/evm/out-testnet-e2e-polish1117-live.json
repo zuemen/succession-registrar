@@ -1,0 +1,38 @@
+{
+ "base": "https://succession-registrar.pages.dev",
+ "at": "2026-11-17T13:22:57+0800",
+ "judgeAddress": "0x0217364C8344f1d738308C77fFC04D85b97633fD",
+ "hero": {
+  "problem": "一個 ME ID 綁定的地址，持有人過世後，私鑰還在，但握著私鑰的人已經沒有權利動它。",
+  "hero-standing": "簽名 2/3，移動 0 股\n區塊 5,363,887｜還差 1 人",
+  "hero-external": "0 次／0 個錢包\n照實計數，已排除本站自測 7 次；你可以是第一位",
+  "hero-pool": "還剩 39 件\n共 52 件｜24 小時內已用 2／50",
+  "hero-cta": "用你的錢包親自試\n約 2 分鐘，不用 MEC"
+ },
+ "startSeconds": 22.9,
+ "signSeconds": 15.3,
+ "txs": [
+  "0x7388e168077dc4dd04651130152250c382f42467cba25fba95b0ce291cff4f3f",
+  "0x433ac3c4f2e2f82b5f54eefd768a958be9d4c15b411090a9c84fafbd203b5e9a",
+  "0xd8f1fd427308764190aa21af0188fa1c1c7d9fba4ad775d7a384f53320007fa2",
+  "0xd9c84896ed0eaf5464626e400f58c1294d02164988b4f68f4b4226858464e8b1",
+  "0x74cc0506b3dd1cae9c23f51ceb18a905306e2b88b4f059f2825be4d78fc8fa11",
+  "0x86f3bd928d301ce177b0c62ed0f9e942ffda62a672965f7f6f9fc82ff9efe39b",
+  "0x86a9f05211708e3162de64ccb527ca77ecd8d4cf1dd66000847dc7ac9f9b6c4c",
+  "0xb53ed1edcb324c52a793c6d76f04d00a6e69a3610e394c27d04998af552ad607",
+  "0x901e89c5a5a245d2c73de97b0387185d29dbc5fd343ea91af0bcc18b8e0636a5",
+  "0x6f922f42416a0d39ce28598ec4c12494849fad7ed04cd38e4000bd62d148b448"
+ ],
+ "sharesOnChain": 3000,
+ "poolAfter": {
+  "poolLeft": 38,
+  "poolSize": 52,
+  "usedToday": 3,
+  "dailyLimit": 50
+ },
+ "mobileOverflowDemo": 0,
+ "mobileOverflowTry": 0,
+ "mobileNavScroll": 617,
+ "consoleErrors": [],
+ "ok": true
+}

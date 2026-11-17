@@ -1,6 +1,6 @@
 {
  "note": "本站自己端到端測試用的拋棄式錢包位址（不是外部使用者）。網站的「外部錢包」標記與真簽計數一律排除這些位址。只有公開位址，沒有金鑰。由 web/test/selftest_addrs.py 從 spike/evm/ 的自測紀錄產生，e2e 腳本每次跑完自動追加。",
- "count": 10,
+ "count": 11,
  "addresses": [
   {
    "address": "0x5435d2b873efc6cd8a36cfccaf5097d8f0fdba0d",
@@ -71,6 +71,13 @@
    "date": "2026-11-13",
    "source": "11/13 09:51（區塊 5,291,009）改由 Vercel 執行前的自測執行，該次腳本未存紀錄；之後 10:10 那次 out-testnet-evm-try-e2e.json 的 stats.recent 有記到它。網站 11/13 10:12 才公開這個功能",
    "basis": "推論"
+  },
+  {
+   "address": "0x0217364c8344f1d738308c77ffc04d85b97633fd",
+   "role": "評審錢包（Playwright 注入）",
+   "date": "2026-11-17",
+   "source": "spike/evm/out-testnet-e2e-polish1117-live.json judgeAddress",
+   "basis": "實測紀錄"
   }
  ]
 }

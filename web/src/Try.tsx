@@ -130,8 +130,9 @@ export function Try() {
   }
 
   return (
-    <section className="try">
+    <section className="try" id="try-sign" data-testid="try-sign">
       <h2>自己簽一次（真交易）</h2>
+      <p className="quick">三步：<b>連錢包</b>（沒有錢包就按金色的「用一次性測試錢包體驗」）→ <b>開案</b> → <b>簽名</b>。約 2 分鐘，不用 MEC，結束後 3,000 股示範股進你的錢包。</p>
       <p>
         用你自己的瀏覽器錢包，當一件遺產案的<b>第 3 位繼承人</b>，簽下「同意分割」。前兩位繼承人已經簽好，你簽完，
         股務代理（覆核）就在 ME 測試網上真的把 9,000 股按三人各 1/3 撥出去——<b>3,000 股會進到你的錢包</b>，你可以在鏈上查到。
@@ -170,9 +171,15 @@ export function Try() {
                   ))}
                 </div>
               ) : (
-                <p>
-                  這個瀏覽器沒有偵測到錢包。請先安裝 <a href="https://metamask.io/download/" target="_blank" rel="noreferrer">MetaMask</a>（Chrome、Firefox、Edge 擴充功能，或手機 MetaMask App 內建瀏覽器），裝好後重新整理這頁。
-                </p>
+                <>
+                  <p>
+                    <button className="primary" onClick={async () => connect(await makeBurner())}>用一次性測試錢包體驗</button>
+                    <span className="hint">　最快的方式：瀏覽器當場產生一把拋棄鑰，只存在這個分頁的記憶體，關掉就沒了；簽名一樣是真的、交易一樣上鏈。</span>
+                  </p>
+                  <p className="hint">
+                    想用自己的錢包：這個瀏覽器沒有偵測到錢包，請先安裝 <a href="https://metamask.io/download/" target="_blank" rel="noreferrer">MetaMask</a>（Chrome、Firefox、Edge 擴充功能，或手機 MetaMask App 內建瀏覽器），裝好後重新整理這頁。
+                  </p>
+                </>
               )}
               <p className="hint">
                 目前請用 MetaMask：連上後會請你加入「ME 測試網 EVM（鏈編號 400）」，網路設定由本站的唯讀代理提供。
@@ -180,10 +187,12 @@ export function Try() {
                   ? " 偵測到 Meta Earth Wallet 的瀏覽器注入，但我們還沒驗證它能不能切到鏈 400、簽 EIP-712，不保證可用。"
                   : " Meta Earth Wallet 擴充功能目前查不到它對網頁提供以太坊錢包介面（EIP-1193）的證據，所以不列為支援。"}
               </p>
-              <p>
-                沒有錢包也可以：<button onClick={async () => connect(await makeBurner())}>用一次性測試錢包體驗</button>
-                <span className="hint">（瀏覽器當場產生一把拋棄鑰，只存在這個分頁的記憶體，關掉就沒了；簽名一樣是真的、交易一樣上鏈）</span>
-              </p>
+              {wallets.length > 0 && (
+                <p>
+                  沒有錢包也可以：<button onClick={async () => connect(await makeBurner())}>用一次性測試錢包體驗</button>
+                  <span className="hint">（瀏覽器當場產生一把拋棄鑰，只存在這個分頁的記憶體，關掉就沒了；簽名一樣是真的、交易一樣上鏈）</span>
+                </p>
+              )}
             </>
           ) : (
             <p>
