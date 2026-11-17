@@ -233,7 +233,7 @@
 ## 啟動步驟
 ```bash
 # 需要 Node 23.6 以上（引擎直接跑 .ts）、Foundry（forge）；Rust 測試用 Docker
-git clone <倉庫連結> succession-registrar && cd succession-registrar
+git clone https://github.com/zuemen/succession-registrar.git succession-registrar && cd succession-registrar   # 私有倉庫；評審權限請洽主辦
 cd engine && node --test                                  # 50 項：憑證、憑證包檢查、拆分預覽、應繼分（份數）、特留分、ME DidInfo 中繼（含規則 2b 公鑰型別）
 
 cd ../contracts/succession-evm && forge test              # 113 項（7 個測試檔；單元 96＋模糊 5＋不變量 12，2026-11-13 實測；含 EstateVault.t.sol 26 項）
@@ -264,7 +264,7 @@ OUT=out-testnet-estate.json timeout 870 node flow-estate.mjs           # 整份�
 ```
 
 ## 指定 commit
-<交件時補：commit 雜湊與 tag `submission-BEACON2026-<日期>`；評審請以這個 commit 為準>
+交件指定：tag `submission-BEACON2026-1117`＝commit `326f37df11dffb6086eec4471fc19a4d55cd84f6`（2026-11-17；評審請以這個 commit 為準。該 commit 的 README 本節仍是待補字樣，本節之後的 commit 只補文件）。
 
 開發中的版本點：`beacon-start`（起手）→ `testnet-r3`（第 3 輪，已被取代）→ `testnet-r4`（第 4 輪，已被第 5 輪取代）→ `testnet-r5`（commit `fec0e06`，第 5 輪，已被 5b 取代）→ `testnet-r5b`（合約 commit `8a553f8`：案件綁定經辦／覆核、撤件兩段式；第 5b 輪主輪、常駐案件與網站快照，11/12，**股份主線的證據**）→ 本人真 ME ID 領回（11/12）→ 整份遺產金庫 W-C（commit `d5ce5f3`，11/12）→ 正式站「自己簽一次」改由 Vercel 執行並實測（`eadd135`、`5d24cd0`，11/13）→ 11/17 完整版（M1～M4、整份遺產／生前設定／動態／交易查詢頁上線、額度改鏈上計數，`e9cbdfd`）。
 
