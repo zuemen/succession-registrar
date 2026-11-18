@@ -1,0 +1,177 @@
+{
+  "chainId": "mechain_400-1",
+  "purpose": "質押 MEC：authz 代領獎勵與代解押（拋棄式小額）",
+  "steps": [
+    {
+      "name": "fund delegator",
+      "ok": true,
+      "at": "2026-11-18T07:33:01.565Z",
+      "tx": "8294DFFF60343A9BAAFA00E94A6BE54F60D1612C1AFC51CD82E2BF2CA46ED4C7",
+      "height": 5383030,
+      "gasUsed": "124259",
+      "code": 0,
+      "amount": "3000000"
+    },
+    {
+      "name": "fund grantee",
+      "ok": true,
+      "at": "2026-11-18T07:33:08.352Z",
+      "tx": "07BEB519F15B27D1DE2F965AAED9E0655D035DFADAD17E78FBCE8331B2990B29",
+      "height": 5383031,
+      "gasUsed": "124153",
+      "code": 0,
+      "amount": "500000"
+    },
+    {
+      "name": "MsgDelegate 0.02 MEC",
+      "ok": true,
+      "at": "2026-11-18T07:33:12.042Z",
+      "tx": "E10751D91730B82CE3553D611721DDDEE9FFEC954FD65543C3FBB1C791A8011A",
+      "height": 5383032,
+      "gasUsed": "161133",
+      "code": 0
+    },
+    {
+      "name": "MsgGrant（領獎勵＋解押）",
+      "ok": true,
+      "at": "2026-11-18T07:33:15.924Z",
+      "tx": "19DC8C44DA7CA95BC9BCFD82008824558C346E50716C85F64F7A09A9F10CFE9D",
+      "height": 5383033,
+      "gasUsed": "162283",
+      "code": 0,
+      "grants": [
+        "/cosmos.distribution.v1beta1.MsgWithdrawDelegatorReward",
+        "/cosmos.staking.v1beta1.MsgUndelegate"
+      ],
+      "expirationUnix": "1797579192"
+    },
+    {
+      "name": "MsgExec 代領獎勵",
+      "ok": false,
+      "at": "2026-11-18T07:33:39.053Z",
+      "tx": null,
+      "height": null,
+      "gasUsed": null,
+      "code": -1,
+      "rawLog": "Query failed with (6): rpc error: code = Unknown desc = failed to execute message; message index: 0: failed to execute message; message delegator_address:\"me18dfyz2kh4w26hw74tg4yv0wydcq7kkzrqm95az\" validator_address:\"mevaloper195tqpa956phnwm4475w53muhmpxamddjpcfmlh\" : no delegation distribution info [cosmos/cosmos-sdk@v0.47.13/x/authz/keeper/keeper.go:150] With gas wanted: '18446744073709551615' a"
+    },
+    {
+      "name": "MsgExec 代解押 0.01 MEC",
+      "ok": true,
+      "at": "2026-11-18T07:33:47.337Z",
+      "tx": "398710696D97967207D33C7F85661C004B01FC219C75223F78ACA2474DBB8CA4",
+      "height": 5383039,
+      "gasUsed": "204424",
+      "code": 0
+    },
+    {
+      "name": "MsgExec 代領獎勵",
+      "ok": false,
+      "at": "2026-11-18T07:34:45.084Z",
+      "tx": null,
+      "height": null,
+      "gasUsed": null,
+      "code": -1,
+      "rawLog": "Query failed with (6): rpc error: code = Unknown desc = failed to execute message; message index: 0: failed to execute message; message delegator_address:\"me18dfyz2kh4w26hw74tg4yv0wydcq7kkzrqm95az\" validator_address:\"mevaloper195tqpa956phnwm4475w53muhmpxamddjpcfmlh\" : no delegation distribution info [cosmos/cosmos-sdk@v0.47.13/x/authz/keeper/keeper.go:150] With gas wanted: '18446744073709551615' a"
+    },
+    {
+      "name": "MsgExec 代解押剩下 0.01 MEC",
+      "ok": true,
+      "at": "2026-11-18T07:34:51.855Z",
+      "tx": "5BEE12ED6D2BFEB53B889A6D2C93F8C78B8DCECB41CB174453D90A265D48D830",
+      "height": 5383052,
+      "gasUsed": "190226",
+      "code": 0
+    }
+  ],
+  "addresses": {
+    "funder": "me1hswc42v0cpf4p82t0wtptgq3rn9g7d4vk378pz",
+    "delegator": "me18dfyz2kh4w26hw74tg4yv0wydcq7kkzrqm95az",
+    "grantee": "me1f0mfq9uyn2w9qfx57wel82ht3r6dqgfyyn6ahr"
+  },
+  "validator": {
+    "operator": "mevaloper195tqpa956phnwm4475w53muhmpxamddjpcfmlh",
+    "moniker": "node3",
+    "commission": "0.100000000000000000"
+  },
+  "stakingParams": {
+    "unbonding_time": "1814400s",
+    "max_validators": 100,
+    "max_entries": 7,
+    "historical_entries": 10000,
+    "bond_denom": "umec",
+    "min_commission_rate": "0.000000000000000000"
+  },
+  "funderBefore": "91552475",
+  "delegationAfterDelegate": [
+    {
+      "delegation": {
+        "delegator_address": "me18dfyz2kh4w26hw74tg4yv0wydcq7kkzrqm95az",
+        "validator_address": "mevaloper1ng46jx6ncrq8vc84enrcau8kke3520cg05pjlf",
+        "shares": "0.000000000000000000",
+        "amount": "0",
+        "unmovable": "0",
+        "unMeidAmount": "0"
+      },
+      "balance": {
+        "denom": "umec",
+        "amount": "0"
+      }
+    }
+  ],
+  "grantsOnChain": [
+    {
+      "type": "/cosmos.authz.v1beta1.GenericAuthorization",
+      "msg": "/cosmos.distribution.v1beta1.MsgWithdrawDelegatorReward",
+      "expiration": "2026-12-18T07:33:12Z"
+    },
+    {
+      "type": "/cosmos.authz.v1beta1.GenericAuthorization",
+      "msg": "/cosmos.staking.v1beta1.MsgUndelegate",
+      "expiration": "2026-12-18T07:33:12Z"
+    }
+  ],
+  "rewardsBeforeWithdraw": {
+    "code": 13,
+    "message": "runtime error: invalid memory address or nil pointer dereference",
+    "details": []
+  },
+  "delegationAfterExec": [],
+  "unbonding": [
+    {
+      "delegator_address": "me18dfyz2kh4w26hw74tg4yv0wydcq7kkzrqm95az",
+      "validator_address": "mevaloper1ng46jx6ncrq8vc84enrcau8kke3520cg05pjlf",
+      "entries": [
+        {
+          "creation_height": "5383039",
+          "completion_time": "2026-11-25T07:33:40.829566729Z",
+          "initial_balance": "1000000",
+          "balance": "1000000",
+          "unbonding_id": "9",
+          "unbonding_on_hold_ref_count": "0"
+        },
+        {
+          "creation_height": "5383052",
+          "completion_time": "2026-11-25T07:34:44.793282605Z",
+          "initial_balance": "1000000",
+          "balance": "1000000",
+          "unbonding_id": "10",
+          "unbonding_on_hold_ref_count": "0"
+        }
+      ]
+    }
+  ],
+  "negativeSend": {
+    "rejected": true,
+    "code": 2,
+    "tx": "16547E0A069A01BDA35FF5F5F25B5754D2F5B75CC7517B02BC64A3DDFC71B0AE",
+    "height": 5383040,
+    "rawLog": "failed to execute message; message index: 0: failed to update grant with key \u0001\u0014;RA*׫����Z*F=�n\u0001�XC\u0014K��\u0017���P$���������!$/cosmos.bank.v1beta1.MsgSend: authorization not found"
+  },
+  "final": {
+    "delegator": "934564",
+    "grantee": "394592",
+    "funder": "87997562",
+    "at": "2026-11-18T07:34:52.508Z"
+  }
+}
