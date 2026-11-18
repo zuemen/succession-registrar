@@ -8,7 +8,7 @@
 //     G「空窗重現＋守門補鎖」：生前 setupPlan、存 0.0002 MEC → 模擬戶政只錨定死亡 → 私鑰持有人撤回 0.0001 MEC 成功（＝空窗）
 //       → 守門（tools/death-lock-gap.mjs 找出空窗，任何人送 lockOnDeath）→ 再撤回：真的送一筆交易，收據 revert（IsLocked）
 //     H「同一流程」：模擬戶政用連續 nonce 送「錨定死亡」與「lockOnDeath」→ 記兩筆區塊 → 私鑰持有人撤回：收據 revert（IsLocked）
-//   timeout 300 node lock-gap.mjs --keeper   只跑守門：找出所有空窗，用 deployer（拋棄式測試鑰）逐筆送 lockOnDeath
+//   timeout 300 node lock-gap.mjs --keeper   只跑守門：找出所有空窗，用 deployer（拋棄式測試鑰）逐筆送 lockOnDeath（逐筆 try/catch，紀錄寫 out-testnet-lock-gap-keeper.json）
 // 金鑰：.secrets/evm-keys.json＋evm-keys-r5.json（新角色 deceasedG、deceasedH 自動產生並存進 r5）；只印位址與 tx，不印私鑰。只連 chain id 400。
 import { encodeFunctionData } from "viem";
 import { readFileSync } from "node:fs";
@@ -20,7 +20,8 @@ import { findDeathLockGaps } from "../../tools/death-lock-gap.mjs";
 
 ABI.EstateVault = art("EstateVault").abi;
 const KEEPER = process.argv.includes("--keeper");
-const ctx = setup({ outFile: process.env.OUT ?? "out-testnet-lock-gap.json" });
+// --keeper 的紀錄另寫 out-testnet-lock-gap-keeper.json，不覆寫／混入 G／H 實測證據檔
+const ctx = setup({ outFile: process.env.OUT ?? (KEEPER ? "out-testnet-lock-gap-keeper.json" : "out-testnet-lock-gap.json") });
 const { out, save, send, read, fund, ensureKeys, pub, wal, waitR, A, log, done, addr } = ctx;
 out.kind = "lock-gap";
 out.round = "1118";
@@ -45,14 +46,21 @@ const HALF = DEPOSIT / 2n;
 async function keeper(role, tag) {
   const r = await findDeathLockGaps({ rpc: ctx.rpc, vault: addr("vault"), anchors: addr("anchors") });
   out.keeperRuns ??= [];
-  const run = { tag, at: new Date().toISOString(), head: r.head, deaths: r.deaths, plans: r.plans.length, gaps: r.gaps.map((g) => ({ planId: g.planId, vcHash: g.vcHash, anchoredBlock: g.anchoredBlock })), locked: [] };
+  const run = { tag, at: new Date().toISOString(), head: r.head, deaths: r.deaths, plans: r.plans.length, gaps: r.gaps.map((g) => ({ planId: g.planId, vcHash: g.vcHash, anchoredBlock: g.anchoredBlock })), locked: [], failed: [] };
+  // 逐筆 try/catch：一筆失敗（例如別人剛好先鎖、gas 不足、RPC 逾時）記下錯誤，繼續下一筆
   for (const g of r.gaps) {
-    const s = await send(role, "vault", "lockOnDeath", [BigInt(g.planId), g.vcHash], `${tag} 守門補鎖 計畫 ${g.planId}`);
-    run.locked.push({ planId: g.planId, tx: s.tx, block: s.block });
+    try {
+      const s = await send(role, "vault", "lockOnDeath", [BigInt(g.planId), g.vcHash], `${tag} 守門補鎖 計畫 ${g.planId}`);
+      run.locked.push({ planId: g.planId, tx: s.tx, block: s.block });
+    } catch (e) {
+      run.failed.push({ planId: g.planId, vcHash: g.vcHash, error: String(e?.shortMessage ?? e?.message ?? e).slice(0, 300) });
+      console.error(`守門補鎖 計畫 ${g.planId} 失敗，繼續下一筆：${String(e?.shortMessage ?? e?.message ?? e).slice(0, 160)}`);
+    }
+    save();
   }
   out.keeperRuns.push(run);
   save();
-  console.log(`守門 ${tag}：區塊 ${r.head}、死亡錨點 ${r.deaths}、計畫 ${r.plans.length}、空窗 ${r.gaps.length}、補鎖 ${run.locked.length}`);
+  console.log(`守門 ${tag}：區塊 ${r.head}、死亡錨點 ${r.deaths}、計畫 ${r.plans.length}、空窗 ${r.gaps.length}、補鎖 ${run.locked.length}、失敗 ${run.failed.length}`);
   return run;
 }
 
@@ -87,8 +95,8 @@ async function setupPlanFor(tag, role) {
 }
 
 if (KEEPER) {
-  await keeper("deployer", `keeper ${new Date().toISOString()}`);
-  process.exit(0);
+  const run = await keeper("deployer", `keeper ${new Date().toISOString()}`);
+  process.exit(run.failed.length ? 1 : 0);
 }
 
 ensureKeys(["deceasedG", "deceasedH"]);

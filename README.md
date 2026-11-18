@@ -153,7 +153,7 @@
 - R 案的 4 位繼承人中，只有隊員那一格是真人（隊員本人真實的 ME ID）；1788228745701～703 是連號的測試帳號，2602273538161 是交易很頻繁的服務帳號（KYC 一級、沒有子帳戶），都不是真人遺產。我們沒有這些 ME ID 的私鑰，所以 R 案走法院裁判書。隊員本人在第 5b 輪只被唯讀中繼、沒有簽交易；11/12 才由本人主帳戶自己送 `proveMainAccount` 與 `claimEscrow` 兩筆交易領回（本人主帳戶的私鑰只用來送這兩筆）。
 - 本人送完兩筆 EVM 交易後，ME 鏈上 auth 帳戶仍是 `pub_key: null`（實測）：EVM 交易不會把公鑰登記到 auth 帳戶，所以證明靠「這個位址送得出 EVM 交易」本身，這正是規則 2b 第 ③ 條存在的理由。規則 2b 的來源 2（Keccak 型主帳戶）在測試網上**只有模擬身分示範**（K1 是拋棄鑰，DidInfo 是 oracle 寫入的模擬值，meHeight 填 1），沒有真 ME ID 走過。
 - S 案、常駐案件 P、對照組 C、遊樂場 Q、金庫案件 E／F、自己簽一次都用示範註冊表（可手動登記、KYC 由 oracle 寫入），身分都是模擬；對照組用的是本 repo 的 ERC-3643 最小實作（forcedTransfer 語意對齊 EIP-3643 原文），不是 T-REX 官方部署，只證明這個標準介面允許 agent 一筆轉走，不是指控任何產品。
-- 「自己簽一次」頁首的外部真簽計數，截至 11/18 外部使用者 0；鏈上 12 次簽名全是本站自測錢包（12 個位址，Playwright 注入／一次性錢包；自測清單共 18 個位址；11/18 `GET /api/try/stats` 實測），網站計數已排除（清單 `web/public/self-test-addresses.json`）。
+- 「自己簽一次」頁首的外部真簽計數，截至 11/18 外部使用者 0；鏈上 16 次簽名全是本站自測錢包（16 個位址，Playwright 注入／一次性錢包；自測清單 29 個位址；11/18 `GET /api/try/stats` 實測），網站計數已排除（清單 `web/public/self-test-addresses.json`）。
 - 我們仍持有常駐案件 P 的經辦、覆核與模擬法院的測試鑰，理論上能走裁判書路徑結案或重新提案；我們承諾不動 P，任何變動都會在鏈上留下事件，`recheck.mjs` 會一併檢查提案序號仍是 1、狀態仍是共有、簽章仍是 2。金庫常駐案件 F 同樣承諾不動。
 - 第 5 輪（tag `testnet-r5`，commit `fec0e06`，模組 `0x2c76341dc1c347605226ef7a5d4c4c7f7d8ce694`，常駐案件當時是案號 3）已被第 5b 輪取代：合約補上「案件綁定受理當時的經辦／覆核、撤件兩段式」後重新部署；紀錄保留在 `spike/evm/out-testnet-evm-v5.json`、`out-testnet-evm-v5-standing.json` 與結果檔第 5 輪段落，不再當作目前證據（第 5 輪的常駐案件 P 仍卡在 2/3，可用 `node recheck.mjs out-testnet-evm-v5-standing.json` 重查）。
 - 第 4 輪（tag `testnet-r4`，模組 `0x7d90626e9ed475ee3865c6c57dd173a3b7b7d0e4`）已被取代；紀錄保留在 `spike/evm/out-testnet-evm-v4-r4.json` 與結果檔第 4 輪段落，不當作證據。第 3 輪（tag `testnet-r3`，模組 `0x92ce7050ce1ad23d4d6f747c9c574cf42918206b`）、v3 第 2 輪（模組 `0x32dca192a4a05bda38a389442ca4490a5a1c48b8`，`spike/evm/out-testnet-evm.json`）與第 1 輪（`spike/evm/out-testnet-evm_第1輪_已被取代.json`）也都已被取代。
@@ -211,13 +211,13 @@
 - **合約大小接近上限**：鏈上 `eth_getCode` 實測 SuccessionModule 22,229 bytes、**EstateVault 24,061 bytes**（EIP-170 上限 24,576，金庫只剩 515 bytes）。為了壓進上限，NFT 只支援「存入」。再加功能（議案登錄、雙重門檻）就要拆合約或改用函式庫；11/30 功能凍結前不再加合約功能。
 - **股份與金庫是 2 筆交易**：股份由模組 `executePartition`（覆核，1 筆）分出，金庫由 `distribute`（任何人，1 筆）一次分出 MEC＋ERC-20＋全部 NFT；模組不改就沒辦法在同一筆交易裡回呼金庫。撥付不需要任何人裁量，任何人都能送。下一版打算讓模組在分割時回呼金庫（要改模組並重新部署，Demo Day 後）。
 - **有 NFT 要多簽一份**：模組的分割同意不含 NFT 欄位，有 NFT 時每位繼承人另簽一份 `EstateConsent`（不改模組的代價）；只有 MEC／ERC-20 時不用。
-- **質押中的 MEC（11/18 測試網實測）**：拋棄式金鑰小額 `MsgDelegate` → `MsgGrant`（只授權解押與領獎勵）→ 被授權方 `MsgExec` 代解押**成功**（兩筆，解押期實際 7 天，參數寫 21 天）；代領獎勵**不通**（`no delegation distribution info`，ME 質押獎勵隨解押發放）；未授權的 `MsgSend` 被鏈拒絕。解押後錢回到原地址，還要另一筆轉帳授權才能進金庫（未做）；KYC 送的 1 枚永久質押 MEC 沒測（拋棄式帳戶沒有 KYC）。見 `docs/質押MEC_authz實測_2026-11-18.md`。
+- **質押中的 MEC（11/18 測試網實測）**：拋棄式金鑰小額 `MsgDelegate` → `MsgGrant`（只授權解押與領獎勵）→ 被授權方 `MsgExec` 代解押**成功**（兩筆，解押期實際 7 天，參數寫 21 天）；代領獎勵**不通**（`no delegation distribution info`）；重測改填鏈上實際的驗證人 node2，連委託人自己領也同樣失敗，所以不是授權或驗證人填錯的問題，是 ME 測試網標準領獎勵訊息本身不可用（獎勵隨解押發放為推論）；未授權的 `MsgSend` 被鏈拒絕。解押後錢回到原地址，還要另一筆轉帳授權才能進金庫（未做）；KYC 送的 1 枚永久質押 MEC 沒測（拋棄式帳戶沒有 KYC）。見 `docs/質押MEC_authz實測_2026-11-18.md`。
 - **死亡到鎖定之間的空窗**：死亡錨點上鏈後要有人送 `lockOnDeath`（或受理）才鎖；之前持有死者私鑰的人仍可撤回金庫資產（11/18 測試網實測確認）。補法（不重新部署）：寫死亡錨點的流程用連續 nonce 緊接 `lockOnDeath`（實測兩筆同一區塊、之後撤回 revert）＋`tools/death-lock-gap.mjs` 掃描「有錨點未鎖」＋`spike/evm/lock-gap.mjs --keeper` 補鎖＋健康檢查列故障；同區塊搶先仍是本質限制。見 `docs/死亡錨點鎖定空窗_2026-11-18.md`。撤件後死亡錨點仍有效時，資產留在金庫等新案件；永遠不重新受理就一直鎖著。惡意 ERC-20／NFT 若耗盡 gas 可能拖垮撥付。
 - **生前設定頁（W-D）用示範資產**：體驗者用自己的錢包 setupPlan、存入、撤回都是真交易，但存的是本站鑄給你的示範 dUSD／dART 與 0.0005 MEC（每位址 1 次）；計畫綁的是體驗代幣 TRY-HEIR，沒有人會替你的計畫送死亡證明，所以頁面上看不到「鎖定」那一段（鎖定與分割看「整份遺產」頁的常駐案件 F）。
 - **體驗名額**：「自己簽一次」的案件要事先在鏈上備好（`spike/evm/make-try-pool.mjs`，要 deployer、模擬戶政、模擬國稅局的鑰，不放上雲），所以伺服器不會自動補；頁面顯示剩餘件數（逐件讀 `caseStatus`），剩 0 件就顯示「已用完」並停用開案鈕。剩不到 10 件時由我們在本機跑 `make-try-pool.mjs <新總數>` 補，並重新部署（11/17 補到 52 件；剩餘以 `GET /api/try/info` 的 poolLeft 為準，11/17 晚實測剩 36 件）。
 - **評審真簽的身分是模擬**：「自己簽一次」把評審位址登記在示範註冊表（模擬 ME ID、KYC 由 oracle 寫入），不是讀評審真的 ME ID（要用真 ME ID 請走「用你的 ME ID 參加」）；伺服器的拋棄式測試鑰代付手續費、代送前兩位的簽章。每個位址限 1 次、全站 24 小時上限 20 件（11/18 由 50 調降），中繼鑰餘額不足就停。
 - **每日額度以鏈上事件數計（11/17 起）**：Vercel 每個執行個體記憶體各自獨立，所以額度改數鏈上「最近 24 小時」的事件（自己簽一次＝體驗案件的 `PlanSubmitted`、ME ID 寫入＝`MeDidInfoRelayed` 且 relayer＝tryRelay、真 ME ID 案件＝其案件的 `PlanSubmitted`、領示範資產＝dART 鑄造），跨執行個體有效、不需要 KV 或新服務（`web/server/try-quota.js`）。24 小時用區塊數換算（ME 測試網約 4.9 秒一塊，多算 5%）；讀不到鏈時退回單一執行個體的記憶體計數。
-- **真實使用者數**：截至 11/18 外部使用者 0；鏈上 12 次簽名全是本站自測錢包（12 個位址，Playwright 注入／一次性錢包；自測清單共 18 個位址；11/18 `GET /api/try/stats` 實測），網站計數已排除（清單 `web/public/self-test-addresses.json`）；要在官方 TG 與校園社團發試用連結，只算非隊員位址。
+- **真實使用者數**：截至 11/18 外部使用者 0；鏈上 16 次簽名全是本站自測錢包（16 個位址，Playwright 注入／一次性錢包；自測清單 29 個位址；11/18 `GET /api/try/stats` 實測），網站計數已排除（清單 `web/public/self-test-addresses.json`）；要在官方 TG 與校園社團發試用連結，只算非隊員位址。
 - 規則 2b 的來源 2（Keccak 型主帳戶）在測試網上只有模擬身分示範，沒有真 ME ID 走過；來源 3 已由隊員本人真實的 ME ID 走過（11/12）。
 - 合約不能直接讀 ME ID：KYC 等級、sub_account 與主帳戶公鑰型別由中繼照 ME 鏈上 DidInfo 與 auth 帳戶轉寫（中心化的一環，每筆寫入有事件與 ME 查詢高度，可複核）。
 - 「被擋下」的動作是用 eth_call 模擬呼叫驗證合約會拒絕，沒有上鏈的失敗交易。

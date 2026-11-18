@@ -9,7 +9,9 @@
 //
 // 做法：讀 CredentialAnchor 的 Anchored 事件（kind＝1 死亡），逐一比對金庫每個有效計畫的被繼承人 ME ID 雜湊；
 //       錨點仍有效、計畫卻 isLocked＝false → 列為空窗。
-// 用法：node tools/death-lock-gap.mjs [--json]    結束碼 0＝沒有空窗、2＝有空窗、1＝讀不到鏈
+// 用法：node tools/death-lock-gap.mjs [--json] [--timeout 秒] [--cache 檔案]    結束碼 0＝沒有空窗、2＝有空窗、1＝讀不到鏈或逾時
+//       --timeout：整次掃描的總逾時（預設 120 秒；每個 RPC 另有 20 秒逾時）。逾時會丟出清楚的錯誤（掃到哪個區塊）。
+//       --cache：增量掃描。檔案記「已掃到的區塊＋死亡錨點清單」，下次只從快取起點往後掃 eth_getLogs（檔案不存在就從部署區塊掃）。
 //       程式內：import { findDeathLockGaps } from "./death-lock-gap.mjs"（tools/healthcheck.mjs、spike/evm/lock-gap.mjs 共用）
 // 環境變數：HC_RPC（預設測試網 EVM 裸 IP）
 
@@ -19,6 +21,7 @@ export const DEFAULTS = {
   anchors: "0x638187cb0a4e43447f646ab693425af7366be9d7", // CredentialAnchor
   anchorsFromBlock: 5282021, // CredentialAnchor 部署區塊（spike/evm/out-testnet-evm-v5b.json「deploy anchors」）
   chunk: 10_000,
+  totalTimeoutMs: 120_000,
 };
 // 選擇器與事件 topic（cast sig／cast sig-event 算出）
 const SEL = {
@@ -58,14 +61,23 @@ function rpcClient(url, timeoutMs = 20_000) {
  */
 export async function findDeathLockGaps(opts = {}) {
   const o = { ...DEFAULTS, ...opts };
-  const rpc = opts.rpcFn || rpcClient(o.rpc);
+  const rpc0 = opts.rpcFn || rpcClient(o.rpc);
+  const deadline = Date.now() + o.totalTimeoutMs;
+  let stage = "開始";
+  const rpc = async (m, p) => {
+    if (Date.now() > deadline) throw new Error(`death-lock-gap 掃描超過總逾時 ${Math.round(o.totalTimeoutMs / 1000)} 秒（停在：${stage}）；可加大 --timeout 或用 --cache 增量掃描`);
+    return rpc0(m, p);
+  };
   const call = (to, data) => rpc("eth_call", [{ to, data }, "latest"]);
   const head = Number(await rpc("eth_blockNumber"));
 
-  // 1. 所有死亡錨點（subject 不是 indexed，從 data 第 0 個字取）
-  const deaths = [];
-  for (let s = o.anchorsFromBlock; s <= head; s += o.chunk) {
+  // 1. 所有死亡錨點（subject 不是 indexed，從 data 第 0 個字取）；有快取就從快取的下一個區塊往後掃
+  const c = o.cache && o.cache.anchors?.toLowerCase() === o.anchors.toLowerCase() && Number.isInteger(o.cache.scannedTo) ? o.cache : null;
+  const deaths = c ? [...(c.deathList || [])] : [];
+  const from = c ? c.scannedTo + 1 : o.anchorsFromBlock;
+  for (let s = from; s <= head; s += o.chunk) {
     const e = Math.min(head, s + o.chunk - 1);
+    stage = `掃死亡錨點 區塊 ${s}–${e}（目標 ${head}）`;
     const logs = await rpc("eth_getLogs", [
       { address: o.anchors, fromBlock: "0x" + s.toString(16), toBlock: "0x" + e.toString(16), topics: [TOPIC_ANCHORED, null, "0x" + pad(KIND_DEATH.toString(16))] },
     ]);
@@ -79,10 +91,12 @@ export async function findDeathLockGaps(opts = {}) {
   }
 
   // 2. 金庫每個計畫
+  stage = "讀金庫計畫";
   const n = Number(await call(o.vault, SEL.planCount));
   const plans = [];
   const gaps = [];
   for (let id = 1; id <= n; id++) {
+    stage = `讀金庫計畫 ${id}/${n}`;
     const r = await call(o.vault, SEL.planInfo + pad(id.toString(16)));
     const owner = toAddr(word(r, 0));
     const token = toAddr(word(r, 1));
@@ -106,14 +120,33 @@ export async function findDeathLockGaps(opts = {}) {
       }
     }
   }
-  return { head, deaths: deaths.length, plans, gaps };
+  return { head, deaths: deaths.length, plans, gaps, cache: { anchors: o.anchors, scannedTo: head, deathList: deaths }, incrementalFrom: c ? from : null };
 }
 
 // 直接執行時印報告
-if (import.meta.url === `file://${process.argv[1].replace(/\\/g, "/").replace(/^([A-Za-z]):/, "/$1:")}` || process.argv[1]?.endsWith("death-lock-gap.mjs")) {
+// process.argv[1] 在 node -e／REPL／被打包時可能不存在，先防護再比對
+const argv1 = process.argv[1] ?? "";
+if (argv1 && (import.meta.url === `file://${argv1.replace(/\\/g, "/").replace(/^([A-Za-z]):/, "/$1:")}` || argv1.endsWith("death-lock-gap.mjs"))) {
   const json = process.argv.includes("--json");
+  const arg = (k) => {
+    const i = process.argv.indexOf(k);
+    return i > 0 ? process.argv[i + 1] : undefined;
+  };
+  const { existsSync, readFileSync, writeFileSync } = await import("node:fs");
   try {
-    const r = await findDeathLockGaps({ rpc: process.env.HC_RPC || DEFAULTS.rpc });
+    const t = Number(arg("--timeout"));
+    const cacheFile = arg("--cache");
+    let cache = null;
+    if (cacheFile && existsSync(cacheFile)) {
+      try {
+        cache = JSON.parse(readFileSync(cacheFile, "utf8"));
+      } catch {
+        console.error(`快取 ${cacheFile} 讀不懂，改從部署區塊全掃`);
+      }
+    }
+    const r = await findDeathLockGaps({ rpc: process.env.HC_RPC || DEFAULTS.rpc, ...(t > 0 ? { totalTimeoutMs: t * 1000 } : {}), cache });
+    if (cacheFile) writeFileSync(cacheFile, JSON.stringify(r.cache) + "\n");
+    if (r.incrementalFrom != null && !json) console.log(`（增量掃描：從快取區塊 ${r.incrementalFrom} 起）`);
     if (json) console.log(JSON.stringify(r, null, 2));
     else {
       console.log(`區塊 ${r.head}；死亡錨點 ${r.deaths} 筆；金庫計畫 ${r.plans.length} 個（鎖定 ${r.plans.filter((p) => p.locked).length}）`);

@@ -111,6 +111,10 @@ full_flow（2/3 不撥 → 3/3 撥付、餘額核對、雜湊可重算）、impe
 | 對照：不設 `min_kyc_level`，兩位都同意 | released（高度 5,382,984），與 v0.1 行為相同 |
 
 - **沒有做的**：正式站 ME 錢包體驗（`/api/try/me-consent`）**仍用 code 23**——體驗模式的另兩位繼承人是伺服器模擬鑰、評審錢包多半沒有 ME ID，強制 KYC 會讓體驗跑不完；要切換時把 `try-meconsent-core.js` 的合約位址換成 v0.2、開案帶 `min_kyc_level`，並重新部署 Vercel。EVM 主線的 KYC 仍靠 DidInfo 中繼（EVM 讀不到 ME 模組）。
+- **v0.2 的驗證範圍與限制（照實寫）**：
+  - **KYC 達標者同意→通過，只有單元測試**（`cargo test` 的 mock 查詢回 KYC 2）；鏈上只實測了「拒絕」（沒有 ME ID 被拒，tx `0BC761E9…`）與「讀值」（`Query::Kyc` 2／1／查無）。2026-11-18 補正向交易時，把本機所有拋棄式 ME 金鑰（部署者、oracle、household、A／B／W、ME 錢包體驗的開案人／三位繼承人／伺服器、綁定自測、質押重測兩把，共 14 個位址）逐一查 `/metaearth/did/did`，**全部 DID not found**；有 KYC 的兩個位址（`me18yfq…3vwp`、`me1tes4…2c39`）不是本專案持有金鑰的拋棄式帳號，不能拿來簽，所以**鏈上正向交易沒有做**。
+  - **KYC 只在同意當下查**：`Consent` 時查簽名人 DidInfo；之後放行（released）不會複查。同意後 KYC 被降級或 DID 停用，已記下的同意仍有效。
+  - **protobuf 欄位號是讀碼**：`kyc.rs` 先試 JSON、再試 protobuf；protobuf 分支用 `DidInfo` 的 status＝欄位 4、kycLevel＝欄位 6，是讀 me-hub proto 定義得來，單元測試用的是自己組的位元組。鏈上讀值與 REST 一致，但沒有記錄當時走的是 JSON 還是 protobuf 分支，所以欄位 4、6 **未實測**。
 
 ## 五、元件怎麼用
 

@@ -1,0 +1,211 @@
+{
+  "chainId": "mechain_400-1",
+  "purpose": "代領獎勵重測：驗證人改填鏈上實際記帳的那個",
+  "at": "2026-11-18T07:59:37.880Z",
+  "steps": [
+    {
+      "name": "fund delegator 0.003 MEC（拋棄式部署者）",
+      "ok": true,
+      "at": "2026-11-18T07:59:45.860Z",
+      "tx": "FCC101EDFD1BF506A5292E12C7D6547FD51A263FC9404C2CA6B27BCF26202A20",
+      "height": 5383356,
+      "gasUsed": "108015",
+      "code": 0,
+      "amount": "300000",
+      "events": [
+        {
+          "type": "transfer",
+          "attributes": [
+            "recipient=me1hgefcc0n0gfzv7nh8k8tw4s87j8vy3ggjgth9n",
+            "amount=2518umec"
+          ]
+        },
+        {
+          "type": "transfer",
+          "attributes": [
+            "recipient=me1lfy56w69s7dh9usy0tug863t452l0tjg8v6cnn",
+            "amount=5037umec"
+          ]
+        },
+        {
+          "type": "transfer",
+          "attributes": [
+            "recipient=me1jrkxf9xjuzrudcywl0kwxp5q5qxy43yejrddke",
+            "amount=17633umec"
+          ]
+        },
+        {
+          "type": "transfer",
+          "attributes": [
+            "recipient=me18dfyz2kh4w26hw74tg4yv0wydcq7kkzrqm95az",
+            "sender=me1hswc42v0cpf4p82t0wtptgq3rn9g7d4vk378pz",
+            "amount=300000umec"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "MsgDelegate 0.01 MEC（訊息填 node2）",
+      "ok": true,
+      "at": "2026-11-18T07:59:52.552Z",
+      "tx": "A06243FE90E4D785F62E4054E2E816A6E0222265F683A7ED40A5A18592154D11",
+      "height": 5383357,
+      "gasUsed": "151415",
+      "code": 0,
+      "events": [
+        {
+          "type": "transfer",
+          "attributes": [
+            "recipient=me1hgefcc0n0gfzv7nh8k8tw4s87j8vy3ggjgth9n",
+            "amount=3126umec"
+          ]
+        },
+        {
+          "type": "transfer",
+          "attributes": [
+            "recipient=me1ng46jx6ncrq8vc84enrcau8kke3520cg7qrkwv",
+            "amount=6253umec"
+          ]
+        },
+        {
+          "type": "transfer",
+          "attributes": [
+            "recipient=me1jrkxf9xjuzrudcywl0kwxp5q5qxy43yejrddke",
+            "amount=21888umec"
+          ]
+        },
+        {
+          "type": "delegate_transfer",
+          "attributes": [
+            "sender=me18dfyz2kh4w26hw74tg4yv0wydcq7kkzrqm95az",
+            "amount=1000000umec",
+            "recipient=me1fl48vsnmsdzcv85q5d2q4z5ajdha8yu3xgyxmq"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "(a) 委託人自己 MsgWithdrawDelegatorReward（實際驗證人）",
+      "ok": false,
+      "at": "2026-11-18T08:00:23.411Z",
+      "tx": null,
+      "height": null,
+      "gasUsed": null,
+      "code": -1,
+      "validator": "mevaloper1ng46jx6ncrq8vc84enrcau8kke3520cg05pjlf",
+      "delegatorBalanceBefore": "203297",
+      "note": "模擬或廣播即失敗（未上鏈則不收費）",
+      "rawLog": "Query failed with (6): rpc error: code = Unknown desc = failed to execute message; message index: 0: no delegation distribution info [cosmos/cosmos-sdk@v0.47.13/baseapp/baseapp.go:814] With gas wanted: '18446744073709551615' and gas used: '172432' : unknown request",
+      "delegatorBalanceAfter": "203297"
+    },
+    {
+      "name": "(b) 被授權方 MsgExec 代領獎勵（實際驗證人）",
+      "ok": false,
+      "at": "2026-11-18T08:00:23.796Z",
+      "tx": null,
+      "height": null,
+      "gasUsed": null,
+      "code": -1,
+      "validator": "mevaloper1ng46jx6ncrq8vc84enrcau8kke3520cg05pjlf",
+      "delegatorBalanceBefore": "203297",
+      "granteeBalanceBefore": "394592",
+      "note": "模擬或廣播即失敗（未上鏈則不收費）",
+      "rawLog": "Query failed with (6): rpc error: code = Unknown desc = failed to execute message; message index: 0: failed to execute message; message delegator_address:\"me18dfyz2kh4w26hw74tg4yv0wydcq7kkzrqm95az\" validator_address:\"mevaloper1ng46jx6ncrq8vc84enrcau8kke3520cg05pjlf\" : no delegation distribution info [cosmos/cosmos-sdk@v0.47.13/x/authz/keeper/keeper.go:150] With gas wanted: '18446744073709551615' a",
+      "delegatorBalanceAfter": "203297",
+      "granteeBalanceAfter": "394592"
+    },
+    {
+      "name": "(c1) 委託人自己 MsgWithdrawDelegatorReward（node3，填錯）",
+      "ok": false,
+      "at": "2026-11-18T08:00:24.106Z",
+      "tx": null,
+      "height": null,
+      "gasUsed": null,
+      "code": -1,
+      "validator": "mevaloper195tqpa956phnwm4475w53muhmpxamddjpcfmlh",
+      "note": "模擬或廣播即失敗（未上鏈則不收費）",
+      "rawLog": "Query failed with (6): rpc error: code = Unknown desc = failed to execute message; message index: 0: no delegation distribution info [cosmos/cosmos-sdk@v0.47.13/baseapp/baseapp.go:814] With gas wanted: '18446744073709551615' and gas used: '172963' : unknown request"
+    },
+    {
+      "name": "(c2) 被授權方 MsgExec 代領獎勵（node3，填錯）",
+      "ok": false,
+      "at": "2026-11-18T08:00:24.266Z",
+      "tx": null,
+      "height": null,
+      "gasUsed": null,
+      "code": -1,
+      "validator": "mevaloper195tqpa956phnwm4475w53muhmpxamddjpcfmlh",
+      "note": "模擬或廣播即失敗（未上鏈則不收費）",
+      "rawLog": "Query failed with (6): rpc error: code = Unknown desc = failed to execute message; message index: 0: failed to execute message; message delegator_address:\"me18dfyz2kh4w26hw74tg4yv0wydcq7kkzrqm95az\" validator_address:\"mevaloper195tqpa956phnwm4475w53muhmpxamddjpcfmlh\" : no delegation distribution info [cosmos/cosmos-sdk@v0.47.13/x/authz/keeper/keeper.go:150] With gas wanted: '18446744073709551615' a"
+    }
+  ],
+  "addresses": {
+    "funder": "me1hswc42v0cpf4p82t0wtptgq3rn9g7d4vk378pz",
+    "delegator": "me18dfyz2kh4w26hw74tg4yv0wydcq7kkzrqm95az",
+    "grantee": "me1f0mfq9uyn2w9qfx57wel82ht3r6dqgfyyn6ahr"
+  },
+  "before": {
+    "funder": "87997562",
+    "delegator": "934564",
+    "grantee": "394592"
+  },
+  "grantsOnChain": [
+    {
+      "msg": "/cosmos.distribution.v1beta1.MsgWithdrawDelegatorReward",
+      "expiration": "2026-12-18T07:33:12Z"
+    },
+    {
+      "msg": "/cosmos.staking.v1beta1.MsgUndelegate",
+      "expiration": "2026-12-18T07:33:12Z"
+    }
+  ],
+  "delegations": [
+    {
+      "delegation": {
+        "delegator_address": "me18dfyz2kh4w26hw74tg4yv0wydcq7kkzrqm95az",
+        "validator_address": "mevaloper1ng46jx6ncrq8vc84enrcau8kke3520cg05pjlf",
+        "shares": "0.000000000000000000",
+        "amount": "0",
+        "unmovable": "0",
+        "unMeidAmount": "0"
+      },
+      "balance": {
+        "denom": "umec",
+        "amount": "0"
+      }
+    }
+  ],
+  "actualValidator": "mevaloper1ng46jx6ncrq8vc84enrcau8kke3520cg05pjlf",
+  "rewardsQuery": {
+    "code": 13,
+    "message": "runtime error: invalid memory address or nil pointer dereference",
+    "details": []
+  },
+  "rewardsQueryActual": {
+    "code": 13,
+    "message": "runtime error: invalid memory address or nil pointer dereference",
+    "details": []
+  },
+  "after": {
+    "funder": "87672374",
+    "delegator": "203297",
+    "grantee": "394592",
+    "delegations": [
+      {
+        "delegation": {
+          "delegator_address": "me18dfyz2kh4w26hw74tg4yv0wydcq7kkzrqm95az",
+          "validator_address": "mevaloper1ng46jx6ncrq8vc84enrcau8kke3520cg05pjlf",
+          "shares": "0.000000000000000000",
+          "amount": "0",
+          "unmovable": "0",
+          "unMeidAmount": "0"
+        },
+        "balance": {
+          "denom": "umec",
+          "amount": "0"
+        }
+      }
+    ],
+    "at": "2026-11-18T08:00:24.563Z"
+  }
+}
