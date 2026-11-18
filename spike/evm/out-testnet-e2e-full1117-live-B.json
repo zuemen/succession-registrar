@@ -1,9 +1,9 @@
 {
   "base": "https://succession-registrar.pages.dev",
   "tag": "live",
-  "at": "2026-11-18T15:45:51+0800",
+  "at": "2026-11-18T20:54:56+0800",
   "note": "11/17 完整版端到端；Playwright 注入拋棄鑰錢包；交易打 ME 測試網 EVM（chain 400）。ME ID 用測試網既有測試帳號。",
-  "judgeAddress": "0xDe9De3592D5C65827c7807339d387C00fc9E0Cf1",
+  "judgeAddress": "0x999819F48206bFF0bdD56fE2062d7a02201a8182",
   "pages": {
     "demo@1440": {
       "overflowPx": 0,
@@ -52,8 +52,15 @@
     },
     "demo@390": {
       "overflowPx": 0,
-      "minFont": 15,
-      "small": []
+      "minFont": 11.76,
+      "small": [
+        "SPAN. 11.76px: ・",
+        "SPAN. 11.76px: 1",
+        "SPAN. 11.76px: 筆交易",
+        "SPAN. 11.76px: ・少",
+        "SPAN. 11.76px: 1",
+        "SPAN. 11.76px: 人簽"
+      ]
     },
     "estate@390": {
       "overflowPx": 0,
@@ -99,7 +106,7 @@
   "consoleErrors": [],
   "meWalletCard": {
     "1_無擴充": {
-      "text": "ME 錢包（Chrome 擴充，桌機）\nME 原生路線\n\nME 錢包擴充簽的是 ME 鏈原生（CosmWasm）交易：你在 heir-consent 合約上簽「同意」，三人到齊合約當場撥付。這是另一件迷你案件，和這頁的 EVM 主線分開。\n\n這個瀏覽器沒有偵測到 ME 錢包擴充（Chrome 商店）。ME Pass 手機 App 目前沒有提供網頁連線。\n\n沒有偵測到擴充",
+      "text": "ME 錢包（Chrome 擴充，桌機）：這個瀏覽器沒有偵測到；裝了擴充（Chrome 商店）可以走 ME 鏈原生合約另簽一件迷你案件。ME Pass 手機 App 目前沒有提供網頁連線。",
       "consoleErrors": []
     },
     "2_偵測到擴充": {
