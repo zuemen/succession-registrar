@@ -23,7 +23,7 @@ export function WalletChoice({ wallets, onConnect, burnerLabel }: { wallets: Det
   return (
     <>
       <div className="wallets" role="group" aria-label="選一種錢包">
-        <div className={meExt ? "wopt" : "wopt soon"}>
+        <div className={meExt ? "wopt" : "wopt soon"} id="me-wallet">
           <h4>ME 錢包（Chrome 擴充，桌機）<span className="badge-soon">ME 原生路線</span></h4>
           <p>ME 錢包擴充簽的是 ME 鏈原生（CosmWasm）交易：你在 heir-consent 合約上簽「同意」，三人到齊合約當場撥付。這是另一件迷你案件，和這頁的 EVM 主線分開。</p>
           <p className="hint">

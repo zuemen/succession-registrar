@@ -138,23 +138,15 @@ export function Try() {
         <li className="sure">3,000 股進你的錢包</li>
       </ol>
 
-      <div className="facts trystats" role="status">
-        <div>
-          <p className="k">你要做的</p>
-          <p className="v">只做<b style={{ fontSize: 17 }}>鏈下簽名</b><span className="gloss">（EIP-712：錢包裡簽一段結構化內容，不花錢、不送交易）</span></p>
-        </div>
-        <div>
-          <p className="k">外部錢包真簽（排除本站自測）</p>
-          {stats === null && <p className="v muted">正在從鏈上數…</p>}
-          {stats === "fail" && <p className="v warn">目前讀不到鏈，不顯示數字。</p>}
-          {stats && stats !== "fail" && (
-            <p className="v"><b data-testid="ext-signatures">{stats.signatures}</b> 次／<b>{stats.addresses}</b> 個位址</p>
-          )}
-        </div>
-        <div>
-          <p className="k">體驗名額</p>
-          <PoolLine info={info} />
-        </div>
+      <div className="tryline" role="status">
+        <p>
+          只做鏈下簽名（EIP-712），不花錢、不送交易。外部錢包真簽{" "}
+          {stats === null && "讀取中"}
+          {stats === "fail" && "目前讀不到"}
+          {stats && stats !== "fail" && <><b data-testid="ext-signatures">{stats.signatures}</b> 次／<b>{stats.addresses}</b> 個位址</>}
+          （已排除本站自測）。
+        </p>
+        <PoolLine info={info} />
       </div>
       <details className="fine">
         <summary>這次體驗的細節（誰付 gas、身分、計數方式）</summary>
@@ -252,9 +244,8 @@ export function PoolLine({ info }: { info: Info | null | "fail" }) {
   const out = left === 0 || info.usedToday >= info.dailyLimit;
   return (
     <p data-testid="pool-line" className={`v${out ? " warn" : ""}`}>
-      {left === null ? "體驗名額：剩餘件數讀不到" : out ? <b>體驗名額已用完</b> : <>還剩 <b data-testid="pool-left">{left}</b> 件</>}
-      <span className="hint" style={{ display: "block" }}>共 {info.poolSize} 件｜24 小時內已用 {info.usedToday}／{info.dailyLimit}</span>
-      <span className="hint" style={{ display: "block" }}>（{info.counter === "chain" ? "以鏈上事件數計，跨伺服器執行個體有效" : "鏈上讀不到，暫用伺服器記憶體計數"}{left !== null && left < 10 && left > 0 ? "；名額快用完，我們會再補案件" : ""}）</span>
+      {left === null ? "體驗名額：剩餘件數讀不到" : out ? <b>體驗名額已用完</b> : <>體驗名額還剩 <b data-testid="pool-left">{left}</b> 件</>}
+      <span className="hint">（共 {info.poolSize} 件，24 小時內已用 {info.usedToday}／{info.dailyLimit}；{info.counter === "chain" ? "以鏈上事件數計，跨伺服器執行個體有效" : "鏈上讀不到，暫用伺服器記憶體計數"}{left !== null && left < 10 && left > 0 ? "；名額快用完，我們會再補案件" : ""}）</span>
     </p>
   );
 }

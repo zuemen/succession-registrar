@@ -158,8 +158,7 @@ export function MeIdJoin() {
   const evmWallets = wallets.filter((x) => x.kind !== "burner");
 
   return (
-    <section className="try meid" data-testid="meid-join">
-      <p className="kicker">進階 · 有 ME ID 的人</p>
+    <section className="try meid" id="meid" data-testid="meid-join">
       <h2>用你的 ME ID 參加<small className="tagline">有 ME ID 的人才需要；沒有的話，上面的「自己簽一次」就是完整體驗</small></h2>
       <p>
         輸入你的 ME ID 號碼，伺服器直接讀 ME 鏈上公開的身分資料（DidInfo）與主帳戶公鑰型別（同一個區塊高度），

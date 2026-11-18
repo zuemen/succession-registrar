@@ -132,7 +132,6 @@ export function Estate() {
       </div>
 
       <div className="card" data-testid="estate-e" style={{ marginTop: 32 }}>
-        <p className="kicker">對照</p>
         <h3>案件 E：全體簽完之後（模組案號 {d.E.caseId}、金庫計畫 {d.E.planId}）</h3>
         <p>
           同樣的設定，三位繼承人都簽了：覆核分割股份（模組 1 筆）＋金庫<b>一筆</b>撥付 MEC、dUSD、NFT，份數同一份 [2,1,1]；

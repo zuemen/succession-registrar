@@ -1,7 +1,7 @@
 import { TxLink } from "./TxLink";
 import { useState } from "react";
 import {
-  CASES, MEMBER, R_DECEASED, R_HEIRS, R_LABEL, S_PEOPLE, STAGES, STAGE_NOTE, WALLET_SOURCE, balKey, isTestDid, mec, n, plainRevert, plainStep, rPaid, short, stageOf,
+  CASES, MEMBER, MEMBER_CLAIM, R_DECEASED, R_HEIRS, R_LABEL, S_PEOPLE, STAGES, STAGE_NOTE, WALLET_SOURCE, balKey, isTestDid, mec, n, plainRevert, plainStep, rPaid, short, stageOf,
   type CaseKey, type DemoCase, type Live, type Stage, type Step,
 } from "./data";
 
@@ -46,8 +46,8 @@ export function Registrar({ d, live }: { d: DemoCase; live: Live | null }) {
           {stage === "受理" && <Identity d={d} c={c} live={live} />}
           {cur.length === 0 && stage !== "託管" && (
             <p className="muted">
-              {c === "R" && stage === "推派代表" && "丙公司案的繼承人是測試網上別人的 ME ID 與隊員本人的 ME ID：別人的我們沒有私鑰，隊員的也不拿來簽任何東西，所以這一案沒有推派代表與錢包簽名，改走法院裁判書。推派與簽名請看丁公司案。"}
-              {c === "R" && stage === "領回" && "兩格還在託管：繼承人三（隊員）的主帳戶公鑰還沒上鏈，要等這個 ME ID 綁定的錢包確定後（子帳戶、主帳戶公鑰上鏈，或主帳戶自證），才能由那個錢包自己領回；繼承人四的 ME ID 驗證等級 1 級、沒有子帳戶錢包，要等他建好子帳戶、升到 2 級（這是測試網上別人的帳號，不由我們操作）。"}
+              {c === "R" && stage === "推派代表" && "丙公司案的繼承人是測試網上別人的 ME ID 與隊員本人的 ME ID：別人的我們沒有私鑰，隊員的也沒有參與分割簽名，所以這一案沒有推派代表與錢包簽名，改走法院裁判書。推派與簽名請看丁公司案。"}
+              {c === "R" && stage === "領回" && <MemberClaimNote />}
             </p>
           )}
           <ul className="steps">
@@ -169,13 +169,13 @@ function Escrow({ d, c, live }: { d: DemoCase; c: CaseKey; live: Live | null }) 
                 <td>{R_LABEL[x]}</td>
                 <td className="num">{n(h.escrowedShares)} 股</td>
                 <td className="num">{mec(h.escrowedDividendWei)} MEC</td>
-                <td>{x === MEMBER ? "主帳戶公鑰還沒上鏈，帳戶型別證明不了（無錢包．託管）" : "驗證等級 1 級、沒有子帳戶錢包（無錢包．託管）"}</td>
+                <td>{x === MEMBER ? <>主帳戶公鑰還沒上鏈，帳戶型別證明不了（無錢包．託管）。<b className="sure">{MEMBER_CLAIM.date} 已由本人自證並領回</b>（區塊 {MEMBER_CLAIM.block.toLocaleString()}，<TxLink h={MEMBER_CLAIM.tx} n={8} />）</> : "驗證等級 1 級、沒有子帳戶錢包（無錢包．託管）"}</td>
               </tr>
             );
           })}
         </tbody>
       </table>
-      <p className="hint">託管帳戶持有 {n(d.summary.moduleShares.R)} 股（實測快照）{lv !== undefined && <span className="sure">　鏈上讀回 {n(lv)} 股</span>}。10,000 股四人各 1 份，剛好每人 2,500 股；0.03 MEC 股利每人 0.0075 MEC。</p>
+      <p className="hint">託管帳戶持有 {n(d.summary.moduleShares.R)} 股（實測快照，隊員領回前）{lv !== undefined && <span className="sure">　鏈上讀回 {n(lv)} 股</span>}。10,000 股四人各 1 份，剛好每人 2,500 股；0.03 MEC 股利每人 0.0075 MEC。</p>
     </div>
   );
 }
@@ -189,7 +189,7 @@ function Register({ d, c, live }: { d: DemoCase; c: CaseKey; live: Live | null }
         ]
       : [
           ...rPaid(d).map((id) => ({ label: `${R_LABEL[id]}（${id}）`, addr: d.summary.R.holders[id].planWallet, snap: d.summary.R.holders[id].shares })),
-          { label: "託管帳戶（繼承人三（隊員）與繼承人四的份額）", addr: d.contracts.module, snap: d.summary.moduleShares.R },
+          { label: "託管帳戶（快照是隊員領回前：繼承人三（隊員）與繼承人四的份額）", addr: d.contracts.module, snap: d.summary.moduleShares.R },
         ];
   const tok = c === "S" ? d.contracts.tokenS : d.contracts.tokenR;
   return (
@@ -212,5 +212,14 @@ function Register({ d, c, live }: { d: DemoCase; c: CaseKey; live: Live | null }
       </table>
       <p className="hint">被繼承人的地址在受理時已凍結，分割後持股為 0。</p>
     </div>
+  );
+}
+
+// 丙公司案「領回」：第 5b 輪快照是領回前的狀態；隊員那格 11/12 已由本人自證並領回（實測），繼承人四仍在託管
+function MemberClaimNote() {
+  return (
+    <span data-testid="member-claim">
+      快照（第 5b 輪）是領回前的狀態：兩格都在託管。<b>繼承人三（隊員）那格已在 {MEMBER_CLAIM.date} 由本人自證並領回</b>——主帳戶先送一筆自證（區塊 {MEMBER_CLAIM.proveBlock.toLocaleString()}，<TxLink h={MEMBER_CLAIM.proveTx} n={8} />），再由同一個錢包自己送領回（區塊 {MEMBER_CLAIM.block.toLocaleString()}，<TxLink h={MEMBER_CLAIM.tx} n={8} />），2,500 股與 0.0075 MEC 回到本人錢包；股務代理沒有代領。繼承人四的 ME ID 驗證等級 1 級、沒有子帳戶錢包，仍在託管，要等他建好子帳戶、升到 2 級（這是測試網上別人的帳號，不由我們操作）。
+    </span>
   );
 }

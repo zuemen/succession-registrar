@@ -30,7 +30,7 @@ TEST_MEID = "1788228745704"  # ME 測試網既有的測試帳號（不是真人�
 OUT = ROOT / f"spike/evm/out-testnet-e2e-full1117-{TAG}.json"
 SHOTS = ROOT / f"docs/screenshots/{TAG}"
 SHOTS.mkdir(parents=True, exist_ok=True)
-TABS = ["demo", "estate", "plan", "registrar", "heir", "try", "tx"]
+TABS = ["demo", "estate", "plan", "registrar", "heir", "try", "tx", "cases", "how"]
 
 
 def rpc(method, params):
@@ -95,14 +95,37 @@ def flow(p, rec):
     # ---- 1. 首頁：題目句、常駐案件、鏈上即時動態 ----
     pg.goto(f"{BASE}/#demo")
     pg.get_by_test_id("problem").first.wait_for(timeout=30_000)
+    problem = pg.get_by_test_id("problem").first.inner_text()
+    shot(pg, "1_首頁_首屏")
+    # 頁首膠囊：讀鏈成功才寫「即時・區塊 N」；頁尾照實；首頁第三段下方一行 ME ID／ME 錢包連結
+    pg.wait_for_function("() => /區塊/.test(document.querySelector('[data-testid=chain-status]')?.textContent || '')", timeout=60_000)
+    rec["chrome"] = {
+        "chainStatus": pg.get_by_test_id("chain-status").inner_text(),
+        "footNote": pg.get_by_test_id("foot-note").inner_text(),
+        "meLinks": pg.get_by_test_id("me-links").inner_text(),
+    }
+    assert "即時" in rec["chrome"]["chainStatus"], rec["chrome"]
+    assert "只做唯讀查詢" in rec["chrome"]["footNote"], rec["chrome"]
+    pg.get_by_test_id("me-links").get_by_role("link", name="有 ME ID？用你的 ME ID 參加 →").click()
+    pg.get_by_test_id("meid-join").wait_for(timeout=30_000)
+    time.sleep(3)
+    rec["chrome"]["meidLink"] = {"hash": pg.evaluate("location.hash"), "top": pg.evaluate("Math.round(document.getElementById('meid').getBoundingClientRect().top)")}
+    assert rec["chrome"]["meidLink"]["hash"] == "#try/meid", rec["chrome"]
+    pg.goto(f"{BASE}/#demo")
+    pg.get_by_test_id("me-links").get_by_role("link", name="有 ME 錢包擴充：走 ME 鏈原生合約，三人簽齊當場撥 MEC →").click()
+    time.sleep(3)
+    rec["chrome"]["meWalletLink"] = {"hash": pg.evaluate("location.hash"), "top": pg.evaluate("Math.round(document.getElementById('me-wallet')?.getBoundingClientRect().top ?? -1)")}
+    assert rec["chrome"]["meWalletLink"]["hash"] == "#try/me-wallet" and rec["chrome"]["meWalletLink"]["top"] >= 0, rec["chrome"]
+    # 11/17 晚起：常駐案件與鏈上即時動態移到「案例」頁（#cases）
+    pg.goto(f"{BASE}/#cases")
     pg.get_by_test_id("feed-list").wait_for(timeout=60_000)
     rec["home"] = {
-        "problem": pg.get_by_test_id("problem").first.inner_text(),
+        "problem": problem,
         "feedRows": pg.locator("[data-testid=feed-list] li").count(),
         "feedFirst": pg.locator("[data-testid=feed-list] li").first.inner_text(),
         "standingStamp": pg.get_by_test_id("standing-stamp").inner_text(),
     }
-    shot(pg, "1_首頁_題目句_常駐案件_動態")
+    shot(pg, "1_案例_常駐案件_動態")
 
     # ---- 2. 自己簽一次 ----
     pg.goto(f"{BASE}/#try")
@@ -191,6 +214,28 @@ def flow(p, rec):
     rec["tx"] = {"hash": pg.evaluate("location.hash"), "result": pg.get_by_test_id("txresult").inner_text()[:700]}
     shot(pg, "8_交易查詢")
 
+    # ---- 6b. 案例／原理：隊員 11/12 自證並領回的說法（工作台「領回」、繼承人頁隊員格、原理頁）一致 ----
+    pg.goto(f"{BASE}/#registrar")
+    pg.get_by_role("tab").nth(1).click()
+    pg.get_by_role("button", name="領回").click()
+    rec["memberClaim"] = {"registrar": pg.get_by_test_id("member-claim").inner_text()}
+    shot(pg, "8b_工作台_丙公司_領回")
+    pg.goto(f"{BASE}/#heir")
+    sel = pg.locator("section.heir select")
+    idx = [i for i, o in enumerate(sel.locator("option").all_inner_texts()) if "隊員" in o][0]
+    sel.select_option(index=idx)
+    rec["memberClaim"]["heir"] = pg.get_by_test_id("member-claim").inner_text()
+    shot(pg, "8c_繼承人頁_隊員")
+    pg.goto(f"{BASE}/#how")
+    pg.get_by_test_id("how-measured").wait_for(timeout=30_000)
+    rec["memberClaim"]["how"] = pg.locator("section[aria-labelledby=meid-h]").inner_text()
+    rec["howMeasured"] = pg.get_by_test_id("how-measured").inner_text()
+    for k, v in rec["memberClaim"].items():
+        assert "11/12" in v and "5,283,343" in v, (k, v)
+    pg.goto(f"{BASE}/#cases")
+    pg.get_by_test_id("standing").wait_for(timeout=60_000)
+    shot(pg, "8d_案例")
+
     # ---- 7. 乾淨巡一遍各頁：console 錯誤、手機 390、字級 ----
     errs.clear()
     rec["pages"] = {}
@@ -225,14 +270,13 @@ def flow(p, rec):
         p2.screenshot(path=str(SHOTS / f"{PREFIX}_10_ME錢包卡_{state}.png"), full_page=False)
         if stub:
             p2.get_by_role("button", name="用 ME 錢包簽（測試網）").click()
-            p2.get_by_text("體驗服務").first.wait_for(timeout=30_000)
+            note = p2.locator("[role=status]").filter(has_text="體驗服務").first
+            note.wait_for(timeout=30_000)
             time.sleep(2)
             status = p2.evaluate("fetch('/api/try/me-consent?status=1').then(r => r.json())")
-            note = p2.locator("[role=status]").filter(has_text="體驗服務").first
             note.scroll_into_view_if_needed()
-            rec["meWalletCard"]["3_展開"] = {"status": status, "note": note.inner_text()[:300], "consoleErrors": list(e2)}
-            if not status.get("configured"):
-                assert "尚未開放" in rec["meWalletCard"]["3_展開"]["note"], rec["meWalletCard"]
+            rec["meWalletCard"]["3_展開"] = {"status": {k: status.get(k) for k in ("ok", "configured", "chainId")}, "note": note.inner_text()[:300], "consoleErrors": list(e2)}
+            assert ("已開放" if status.get("configured") else "尚未開放") in rec["meWalletCard"]["3_展開"]["note"], rec["meWalletCard"]
             p2.screenshot(path=str(SHOTS / f"{PREFIX}_10_ME錢包卡_3_展開.png"), full_page=False)
         c2.close()
     b.close()
@@ -273,6 +317,9 @@ if __name__ == "__main__":
     summ = {k: rec.get(k) for k in ("ok", "error", "consoleErrors")}
     summ["try"] = {k: rec.get("try", {}).get(k) for k in ("poolLine", "startSeconds", "signSeconds", "sharesOnChain", "infoAfter")}
     summ["plan"] = {k: rec.get("plan", {}).get(k) for k in ("planId", "afterDeposit", "afterWithdraw")}
+    summ["chrome"] = rec.get("chrome")
+    summ["memberClaim"] = {k: v[:80] for k, v in rec.get("memberClaim", {}).items()}
+    summ["meWallet3"] = rec.get("meWalletCard", {}).get("3_展開")
     summ["estate"] = {k: rec.get("estate", {}).get(k) for k in ("module-consents", "vault-consents")}
     summ["pages"] = {k: v for k, v in rec.get("pages", {}).items() if v["overflowPx"] > 0 or v["minFont"] < 15}
     print(json.dumps(summ, ensure_ascii=False, indent=1))

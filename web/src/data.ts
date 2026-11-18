@@ -69,6 +69,14 @@ export const CASES: Record<CaseKey, { title: string; company: string; shares: nu
 export const S_PEOPLE: Record<string, string> = { spouse: "配偶（母親）", child1: "長子", child2: "次子" };
 /** 丙公司案：測試網上的 ME ID；1788228745701 是被繼承人。MEMBER 是隊員那一格的代號（資料檔裡的鍵），不是號碼。 */
 export const MEMBER = "隊員 ME ID（真人，KYC 二級）";
+// 隊員本人 11/12 自證並領回丙公司案託管（實測；第 5b 輪快照是領回前的狀態）。出處：spike/evm/out-testnet-real-me-claim.json、docs/數字出處.md
+export const MEMBER_CLAIM = {
+  date: "11/12",
+  proveTx: "0x69017219a067bbd04222339e396a3485340876a405972f871425367290860152",
+  proveBlock: 5283342,
+  tx: "0xac5fb4543100aa8dae972449a5660b151a9f2c939aaaeba21bee980f01953d1f",
+  block: 5283343,
+};
 export const R_DECEASED = "1788228745701";
 export const R_HEIRS = ["1788228745702", "1788228745703", MEMBER, "2602273538161"];
 export const R_LABEL: Record<string, string> = {

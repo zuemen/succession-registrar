@@ -7,40 +7,47 @@ import { Estate } from "./Estate";
 import { Plan } from "./Plan";
 import { TxLookup } from "./TxLookup";
 import { MeIdJoin } from "./MeId";
+import { Home } from "./Home";
+import { How } from "./How";
 import { BrandMark } from "./Visuals";
-import { readLive, revertKinds, type DemoCase, type Live } from "./data";
+import { readLive, type DemoCase, type Live } from "./data";
+import { useStanding } from "./Standing";
 
 // 圍爐 Hearthround（舊名繼承過戶所）：Demo 主線、股務代理工作台、繼承人頁。
 // 資料：ME 測試網 EVM 第 5b 輪實測紀錄（/demo-case-v5b.json；第 4、5 輪的舊檔保留不刪）；按「即時讀鏈」從測試網讀回，讀不到就退回快照並標示。
 // Demo 頁最上方的常駐案件另讀 /standing.json，進頁面就自動讀鏈（見 Standing.tsx）。
 
-type Tab = "demo" | "estate" | "plan" | "registrar" | "heir" | "try" | "tx";
+type Tab = "demo" | "cases" | "how" | "estate" | "plan" | "registrar" | "heir" | "try" | "tx";
 const TABS: Array<[Tab, string]> = [
   ["demo", "首頁"],
   ["try", "自己簽一次"],
   ["plan", "生前設定"],
+  ["cases", "常駐案件與故事"],
   ["estate", "整份遺產"],
   ["registrar", "股務代理工作台"],
   ["heir", "繼承人頁"],
+  ["how", "原理"],
   ["tx", "交易查詢"],
 ];
-// 導覽分組：首頁｜親自試｜看案例｜工具（「自己簽一次」另外做成右邊的主按鈕）
-const GROUPS: Array<{ label?: string; tabs: Tab[] }> = [
-  { tabs: ["demo"] },
-  { label: "親自試", tabs: ["plan"] },
-  { label: "看案例", tabs: ["estate", "registrar", "heir"] },
-  { label: "工具", tabs: ["tx"] },
+// 頁首只留 4 個入口；其他頁收在入口底下，用頁內第二排連結切換（路由不變）
+const NAV: Array<{ label: string; tabs: Tab[] }> = [
+  { label: "親自試", tabs: ["try", "plan"] },
+  { label: "案例", tabs: ["cases", "estate", "registrar", "heir"] },
+  { label: "原理", tabs: ["how"] },
+  { label: "交易查詢", tabs: ["tx"] },
 ];
 const LABEL = Object.fromEntries(TABS) as Record<Tab, string>;
 
-// 各分頁的頁首：分組、標題、一句白話
-const HEAD: Partial<Record<Tab, { crumb: string; title: string; lead: string }>> = {
-  try: { crumb: "親自試 · 約 2 分鐘", title: "自己簽一次", lead: "你當第 3 位繼承人。前兩位已經簽了，你一簽，9,000 股就在 ME 測試網上真的分成三份，3,000 股進你的錢包。不用 MEC。" },
-  plan: { crumb: "親自試 · 生前", title: "生前設定", lead: "用你自己的錢包立一份遺產計畫：把示範資產放進金庫，在世時隨時撤回；過世後只能照全體繼承人簽的分割撥出。" },
-  estate: { crumb: "看案例 · 常駐在鏈上", title: "整份遺產", lead: "股份、MEC、穩定幣、NFT 鎖在同一件案子裡。三位繼承人只簽了兩位，所以四種資產一樣都沒動。" },
-  registrar: { crumb: "看案例 · 給股務代理", title: "股務代理工作台", lead: "股務代理（替公司管股東名簿的機構）從受理到撥付的每一步，和每一次被合約擋下的違規動作。" },
-  heir: { crumb: "看案例 · 給繼承人", title: "繼承人頁", lead: "選一位繼承人，看他分到多少、簽了什麼、股利去哪、為什麼有人要先託管。" },
-  tx: { crumb: "工具", title: "交易查詢", lead: "ME 測試網目前沒有公開的 EVM 區塊瀏覽器。貼上交易雜湊，直接從鏈上讀回收據與事件。" },
+// 各分頁的頁首：標題＋一句白話
+const HEAD: Partial<Record<Tab, { title: string; lead: string }>> = {
+  try: { title: "自己簽一次", lead: "你當第 3 位繼承人。前兩位已經簽了，你一簽，9,000 股在測試網上分成三份，3,000 股進你的錢包。不用 MEC。" },
+  plan: { title: "生前設定", lead: "用自己的錢包把示範資產放進金庫。在世時隨時撤回；過世後只能照全體繼承人簽的分割撥出。" },
+  cases: { title: "案例", lead: "一件一直開著的案子、一件從過世走到分割的案子，和鏈上最近發生的事。" },
+  estate: { title: "整份遺產", lead: "股份、MEC、穩定幣、NFT 鎖在同一件案子裡。三位繼承人只簽了兩位，四種資產都沒動。" },
+  registrar: { title: "股務代理工作台", lead: "股務代理（替公司管股東名簿的機構）從受理到撥付的每一步，和每一次被合約擋下的動作。" },
+  heir: { title: "繼承人頁", lead: "選一位繼承人，看他分到多少、簽了什麼、股利去哪、為什麼有人要先託管。" },
+  how: { title: "原理", lead: "為什麼要全體同意、一件案子怎麼走、怎麼接上 ME ID。" },
+  tx: { title: "交易查詢", lead: "ME 測試網目前沒有公開的 EVM 區塊瀏覽器。貼上交易雜湊，直接從鏈上讀回收據與事件。" },
 };
 
 // #tx/<雜湊> → 交易查詢頁並帶入雜湊
@@ -58,6 +65,11 @@ export default function App() {
   const [live, setLive] = useState<Live | null>(null);
   const [busy, setBusy] = useState(false);
   const navRef = useRef<HTMLElement>(null);
+  // 常駐案件讀鏈（進站讀一次，不輪詢）：首頁共用這份結果；頁首膠囊也看它
+  const standing = useStanding();
+  const sv = standing.v;
+  // 頁首膠囊照實：這次工作階段讀鏈成功（常駐案件或「即時讀鏈」）才寫「即時」，否則是快照
+  const chainBlock = live?.ok && live.block ? live.block : sv?.live ? sv.block : null;
 
   // 手機導覽列是單列左右滑：切頁時把目前這頁的膠囊捲到中間（只捲導覽列，不捲頁面）
   useEffect(() => {
@@ -74,13 +86,25 @@ export default function App() {
     const on = () => {
       const next = tabFromHash();
       setTab((cur) => {
-        if (cur !== next && !/^#(standing|try-sign|meid)/.test(location.hash)) scrollTo({ top: 0 });
+        if (cur !== next && !/^#(standing|try-sign|meid|cases\/recheck|try\/)/.test(location.hash)) scrollTo({ top: 0 });
         return next;
       });
       setTxq(txFromHash());
     };
-    addEventListener("hashchange", on);
-    return () => removeEventListener("hashchange", on);
+    // #try/meid、#try/me-wallet：首頁小字連結 → 親自試頁的 ME ID 區塊／ME 錢包卡（等元素出現再捲）
+    const jump = () => {
+      const m = location.hash.match(/^#try\/(meid|me-wallet)$/);
+      if (!m) return;
+      let k = 0;
+      const t = setInterval(() => {
+        const el = document.getElementById(m[1]);
+        if (el || ++k > 25) { clearInterval(t); el?.scrollIntoView({ block: "start" }); }
+      }, 200);
+    };
+    const onHash = () => { on(); jump(); };
+    jump();
+    addEventListener("hashchange", onHash);
+    return () => removeEventListener("hashchange", onHash);
   }, []);
 
   async function goLive() {
@@ -94,44 +118,55 @@ export default function App() {
   }
 
   const head = HEAD[tab];
+  const group = NAV.find((g) => g.tabs.includes(tab));
   return (
     <>
       <a className="skip" href="#main">跳到主要內容</a>
+      <p className="banner">ME 測試網示範・示範資產沒有價值・不是官方產品</p>
       <header className="top">
         <div className="wrap">
           <a className="brand" href="#demo" aria-label="圍爐 Hearthround 首頁">
-            <BrandMark size={40} />
+            <BrandMark size={32} />
             <span className="name">
               <span className="zh">圍爐</span>
               <span className="en">Hearthround</span>
             </span>
           </a>
           <nav className="main" aria-label="頁面" ref={navRef}>
-            {GROUPS.map((g, gi) => (
-              <span className="grp" key={gi}>
-                {g.label && <span className="gl">{g.label}</span>}
-                {g.tabs.map((k) => (
-                  <a key={k} href={`#${k}`} className={tab === k ? "on" : undefined} aria-current={tab === k ? "page" : undefined}>{LABEL[k]}</a>
-                ))}
-              </span>
-            ))}
+            {NAV.map((g) => {
+              const on = g.tabs.includes(tab);
+              return (
+                <a key={g.label} href={`#${g.tabs[0]}`} className={on ? "on" : undefined} aria-current={on ? "page" : undefined}>{g.label}</a>
+              );
+            })}
           </nav>
-          <a href="#try" className={`gobtn${tab === "try" ? " on" : ""}`} aria-current={tab === "try" ? "page" : undefined}>{LABEL.try}</a>
+          <span className={`status ${chainBlock ? "live" : "snap"}`} data-testid="chain-status" title={chainBlock ? "這次開頁已從 ME 測試網讀回" : "還沒讀到 ME 測試網，頁面數字是實測快照"}>
+            <i aria-hidden />
+            {chainBlock ? <>ME 測試網・即時<span className="blk">・區塊 {chainBlock.toLocaleString()}</span></> : "ME 測試網・快照"}
+          </span>
         </div>
       </header>
 
       <main className="wrap" id="main">
         {head && (
           <div className="page-head">
-            <p className="crumb">{head.crumb}</p>
-            <h2>{head.title}</h2>
+            {group && group.tabs.length > 1 && (
+              <nav className="subnav" aria-label={group.label}>
+                {group.tabs.map((k) => (
+                  <a key={k} href={`#${k}`} className={tab === k ? "on" : undefined} aria-current={tab === k ? "page" : undefined}>{LABEL[k]}</a>
+                ))}
+              </nav>
+            )}
+            <h1>{head.title}</h1>
             <p className="lead">{head.lead}</p>
           </div>
         )}
         {["registrar", "heir"].includes(tab) && <LiveBar d={d} live={live} busy={busy} onRead={goLive} />}
         {err && <p className="err" role="alert">讀不到示範資料：{err}。請重新整理；若持續發生，可能是網站正在更新。</p>}
-        {!d && !err && ["demo", "registrar", "heir"].includes(tab) && <div aria-busy="true"><span className="skel" /><span className="skel" style={{ width: "70%" }} /></div>}
-        {d && tab === "demo" && <Demo d={d} liveBar={<LiveBar d={d} live={live} busy={busy} onRead={goLive} />} />}
+        {!d && !err && ["cases", "registrar", "heir"].includes(tab) && <div aria-busy="true"><span className="skel" /><span className="skel" style={{ width: "70%" }} /></div>}
+        {tab === "demo" && <Home st={standing} />}
+        {d && tab === "cases" && <Demo d={d} liveBar={<LiveBar d={d} live={live} busy={busy} onRead={goLive} />} />}
+        {tab === "how" && <How d={d} />}
         {d && tab === "registrar" && <Registrar d={d} live={live} />}
         {d && tab === "heir" && <Heir d={d} live={live} />}
         {tab === "try" && <Try />}
@@ -143,21 +178,8 @@ export default function App() {
 
       <footer className="wrap">
         <div className="foot">
-          <div className="fbrand">
-            <BrandMark size={32} />
-            <p><b>圍爐 Hearthround</b>MetaEarth BEACON 台灣站參賽作品。舊名：繼承過戶所 Succession Registrar（網址沿用舊名）。</p>
-          </div>
-          <div>
-            <p>
-              這是 ME 測試網上的示範，不是正式申報或過戶。示範人物、戶政、國稅局、法院都是模擬；丙公司案的 ME ID 除了隊員那一格（真人，只做唯讀查詢、不顯示號碼）以外，都是測試網上既有的測試帳號，不是真人。
-              鏈上的股東名簿是同步用的副本，法定名簿仍是公司或股務代理的名簿；本作品不代表主管機關已認可，也不是 MetaEarth 官方產品。
-            </p>
-            {d && (
-              <p>
-                實測時間 {new Date(d.stats.finishedAt).toLocaleString("zh-TW", { hour12: false })}（台灣時間）｜ME 測試網 EVM（鏈編號 {d.chainId}）區塊 {d.stats.fromBlock.toLocaleString()}～{d.stats.toBlock.toLocaleString()}｜{d.stats.tx} 筆交易成功、{d.stats.simulated} 項違規動作（{revertKinds(d)} 種錯誤）被合約擋下
-              </p>
-            )}
-          </div>
+          <p data-testid="foot-note">ME 測試網上的示範，不是正式申報或過戶。示範人物、戶政、國稅局、法院是模擬；「用你的 ME ID 參加」與丙公司案讀的是 ME 鏈上真實的 ME ID（只做唯讀查詢）。不是 MetaEarth 官方產品。</p>
+          <p>圍爐 Hearthround・MetaEarth BEACON 台灣站參賽作品・舊名繼承過戶所</p>
         </div>
       </footer>
     </>

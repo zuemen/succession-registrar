@@ -1,7 +1,7 @@
 import { TxLink } from "./TxLink";
 import { KycGate } from "./MeId";
 import { useState } from "react";
-import { MEMBER, R_HEIRS, R_LABEL, S_PEOPLE, WALLET_SOURCE, balKey, isTestDid, mec, n, sDividend, short, type DemoCase, type Live, type Step } from "./data";
+import { MEMBER, MEMBER_CLAIM, R_HEIRS, R_LABEL, S_PEOPLE, WALLET_SOURCE, balKey, isTestDid, mec, n, sDividend, short, type DemoCase, type Live, type Step } from "./data";
 
 type Who = { c: "S" | "R"; k: string };
 const PEOPLE: Array<Who & { label: string }> = [
@@ -35,8 +35,8 @@ export function Heir({ d, live }: { d: DemoCase; live: Live | null }) {
     shares = escrowed ? h.escrowedShares : h.shares;
     wallet = escrowed ? "" : h.planWallet;
     div = mec(escrowed ? h.escrowedDividendWei : h.nativeDeltaAtPartitionWei ?? "0");
-    divState = escrowed ? "和股份一起託管中" : "分割時和股份同一筆撥到我的子帳戶錢包";
-    state = !escrowed ? "已撥到我的子帳戶錢包" : isMember ? "託管中（主帳戶公鑰還沒上鏈，自證後本人領回）" : "託管中（驗證等級 1 級、沒有子帳戶錢包）";
+    divState = !escrowed ? "分割時和股份同一筆撥到我的子帳戶錢包" : isMember ? `分割時先託管，${MEMBER_CLAIM.date} 和股份同一筆領回` : "和股份一起託管中";
+    state = !escrowed ? "已撥到我的子帳戶錢包" : isMember ? `快照時託管中（主帳戶公鑰還沒上鏈）；${MEMBER_CLAIM.date} 已由本人自證並領回` : "託管中（驗證等級 1 級、沒有子帳戶錢包）";
   }
   const source = who.c === "R" ? WALLET_SOURCE[d.summary.R.holders[who.k].walletSource] : "示範錢包（模擬身分）";
   const liveBal = wallet && (who.c === "S" || !escrowed) ? live?.balances[balKey(who.c === "S" ? d.contracts.tokenS : d.contracts.tokenR, wallet)] : undefined;
@@ -67,6 +67,7 @@ export function Heir({ d, live }: { d: DemoCase; live: Live | null }) {
             ))}
           </div>
           <p>應繼分 {who.c === "S" ? "1/3（全部份數 3 份中的 1 份）" : "1/4（全部份數 4 份中的 1 份）"}｜{state}</p>
+          {isMember && <p className="sure" data-testid="member-claim">已在 {MEMBER_CLAIM.date} 自證並領回（區塊 {MEMBER_CLAIM.block.toLocaleString()}，交易 <TxLink h={MEMBER_CLAIM.tx} n={8} />）：本人主帳戶先送自證（區塊 {MEMBER_CLAIM.proveBlock.toLocaleString()}），再自己送領回，2,500 股與 0.0075 MEC 回到本人錢包。上面的格子是第 5b 輪領回前的快照。</p>}
           <p className="hint">收股錢包：{source}{wallet && <>　<code>{short(wallet)}</code></>}{liveBal !== undefined && <span className="sure">　鏈上讀回持有 {n(liveBal)} 股</span>}</p>
         </div>
 
@@ -79,7 +80,7 @@ export function Heir({ d, live }: { d: DemoCase; live: Live | null }) {
               {sign?.tx && <p className="hint">交易 <TxLink h={sign.tx} n={10} />（區塊 {Number(sign.block).toLocaleString()}）</p>}
             </>
           ) : (
-            <p>{isMember ? "這一案用模擬法院裁判書代替全體簽名：隊員本人的 ME ID 只做唯讀查詢，沒有簽任何東西、沒有用它送交易。" : "這一案用模擬法院裁判書代替全體簽名：這些是測試網上別人的 ME ID，我們沒有私鑰，不能替他們簽。"}</p>
+            <p>{isMember ? `這一案用模擬法院裁判書代替全體簽名：隊員沒有簽分割同意。${MEMBER_CLAIM.date} 隊員本人用自己的主帳戶送了自證與領回兩筆交易（本站不經手、不代送）。` : "這一案用模擬法院裁判書代替全體簽名：這些是測試網上別人的 ME ID，我們沒有私鑰，不能替他們簽。"}</p>
           )}
         </div>
 
@@ -116,7 +117,7 @@ export function Heir({ d, live }: { d: DemoCase; live: Live | null }) {
               <p>收股錢包來源：<b>{source}</b></p>
               <p className="hint">
                 從 ME 鏈上讀回的資料（ME 高度 {d.relay[who.k].meHeight.toLocaleString()}）。
-                {isMember ? "隊員本人的 ME ID（真人）：只在實測時唯讀查詢一次，頁面不顯示號碼與位址、也不即時查詢。" : "測試網上既有的測試帳號，不是真人。"}
+                {isMember ? "隊員本人的 ME ID（真人）：本站只做唯讀查詢，頁面不顯示號碼與位址、也不即時查詢。" : "測試網上既有的測試帳號，不是真人。"}
               </p>
             </>
           ) : (

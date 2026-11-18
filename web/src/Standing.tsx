@@ -1,7 +1,7 @@
 import { TxLink } from "./TxLink";
 import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { RpcError, n, rpc, short } from "./data";
-import { RingLegend, SignatureRing } from "./Visuals";
+import { Gather } from "./Visuals";
 import {
   STATUS_TEXT, decodeBool, decodeCaseStatus, decodeRevert, decodeUint, encodeBalanceOf, encodeCaseStatus, encodeConsented, errorLabel,
   type DecodedError,
@@ -87,13 +87,12 @@ const PRESS: Array<{ key: PressKey; label: string; who: string }> = [
 ];
 type PressResult = { block: number; at: string; err?: DecodedError; passed?: boolean; fail?: string };
 
-export function Standing({ onView }: { onView?: (v: View) => void } = {}) {
+/** 常駐案件資料＋即時讀鏈（首頁與案例頁共用）：先顯示快照，再讀鏈覆蓋 */
+export function useStanding() {
   const [s, setS] = useState<StandingData | null>(null);
   const [v, setV] = useState<View | null>(null);
   const [busy, setBusy] = useState(false);
   const [loadErr, setLoadErr] = useState("");
-  const [press, setPress] = useState<Partial<Record<PressKey, PressResult>>>({});
-  const [pressing, setPressing] = useState<PressKey | null>(null);
 
   const refresh = useCallback(async (data: StandingData) => {
     setBusy(true);
@@ -107,10 +106,6 @@ export function Standing({ onView }: { onView?: (v: View) => void } = {}) {
   }, []);
 
   useEffect(() => {
-    if (v && onView) onView(v);
-  }, [v, onView]);
-
-  useEffect(() => {
     fetch("/standing.json")
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`讀不到常駐案件資料（${r.status}）`))))
       .then((data: StandingData) => {
@@ -120,6 +115,25 @@ export function Standing({ onView }: { onView?: (v: View) => void } = {}) {
       })
       .catch((e) => setLoadErr(String(e.message ?? e)));
   }, [refresh]);
+
+  return { s, v, busy, loadErr, refresh };
+}
+
+export function Standing({ onView }: { onView?: (v: View) => void } = {}) {
+  const { s, v, busy, loadErr, refresh } = useStanding();
+  const [press, setPress] = useState<Partial<Record<PressKey, PressResult>>>({});
+  const [pressing, setPressing] = useState<PressKey | null>(null);
+
+  useEffect(() => {
+    if (v && onView) onView(v);
+  }, [v, onView]);
+
+  // #cases/recheck：從首頁「自己重查」連過來，展開重查區塊並捲到那裡
+  useEffect(() => {
+    if (!s || !/recheck/.test(location.hash)) return;
+    const el = document.getElementById("recheck") as HTMLDetailsElement | null;
+    if (el) { el.open = true; el.scrollIntoView({ block: "start" }); }
+  }, [s]);
 
   async function doPress(k: PressKey) {
     if (!s) return;
@@ -150,18 +164,11 @@ export function Standing({ onView }: { onView?: (v: View) => void } = {}) {
   return (
     <div className="card standing" id="standing" data-testid="standing">
       <div className="ringcol">
-        <SignatureRing
-          seats={v.consented.map((ok, i) => ({ label: `繼承人 ${i + 1}`, signed: ok }))}
-          label={`常駐案件簽名 ${v.consentCount}/${v.heirs}，繼承人名下 ${heirShares} 股`}
-          center={
-            <>
-              <span className="big">{n(v.commonPool)}</span>
-              <span className="lbl">股在共有帳</span>
-              <span className={`lock ${heirShares > 0n ? "free" : ""}`}>{heirShares > 0n ? "已撥出" : "鎖住"}</span>
-            </>
-          }
+        <Gather
+          signed={v.consented}
+          caption={`${v.consentCount}/${v.heirs}・${n(heirShares.toString())} 股移動`}
+          sub={`共有帳 ${n(v.commonPool)} 股｜繼承人名下 ${v.heirBalances.map((x) => n(x)).join("／")} 股`}
         />
-        <RingLegend seats={v.consented.map((ok, i) => ({ label: `繼承人 ${i + 1}`, signed: ok, sub: `名下 ${n(v.heirBalances[i] ?? "0")} 股` }))} />
       </div>
 
       <div style={{ minWidth: 0 }}>
@@ -218,7 +225,7 @@ export function Standing({ onView }: { onView?: (v: View) => void } = {}) {
         })}
       </div>
 
-      <details className="fine recheck">
+      <details className="fine recheck" id="recheck">
         <summary>自己重查（不用我們的網站，也不用任何金鑰）</summary>
         <p className="hint">RPC：<code>{s.recheck.rpc}</code>（ME 測試網 EVM，鏈編號 {s.chainId}）</p>
         <p className="hint">用 cast（Foundry）：</p>

@@ -55,6 +55,11 @@ export function MeWallet({ apiBase = "", contract = ME_CONSENT.contract }: { api
       體驗服務尚未開放（本機與測試網已實測）：正式站還沒設定 ME 測試網的體驗金鑰，所以現在不能從這裡開案。合約與流程的測試網紀錄見 GitHub 的 docs/ME錢包簽署_CosmWasm.md。
     </p>
   );
+  const openNote = (
+    <p className="hint sure" role="status" data-testid="me-service-open">
+      體驗服務已開放（ME 測試網）：連上 Meta Earth Wallet 後可以開一件體驗案件，你簽完第三份同意，合約當場撥 MEC。
+    </p>
+  );
   const run = async (label: string, f: () => Promise<void>) => {
     setBusy(label);
     setErr("");
@@ -118,6 +123,7 @@ export function MeWallet({ apiBase = "", contract = ME_CONSENT.contract }: { api
           <li>回到這一頁重新整理。手續費不用自己準備：錢包餘額不夠時，體驗服務會先補一點測試幣。</li>
         </ol>
         {service === "closed" && closedNote}
+        {service === "open" && openNote}
         <p className="muted">說明：ME Pass App 與這個擴充不支援 MetaMask 那套（EIP-1193／EIP-712／WalletConnect），所以這條路線用 ME 原生的 CosmWasm 合約；你簽的是一筆 ME 鏈上交易，不是鏈下簽名。</p>
       </section>
     );
@@ -135,6 +141,7 @@ export function MeWallet({ apiBase = "", contract = ME_CONSENT.contract }: { api
       )}
 
       {service === "closed" && closedNote}
+      {service === "open" && !cs && openNote}
       {address && !cs && service !== "closed" && (
         <button onClick={openCase} disabled={!!busy || service !== "open"}>
           {service === "checking" ? "確認體驗服務中…" : "開一件體驗案件（你是第三位繼承人）"}

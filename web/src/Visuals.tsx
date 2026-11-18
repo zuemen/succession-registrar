@@ -2,20 +2,56 @@ import type { ReactNode } from "react";
 
 // 11/17 改版的共用視覺：品牌標誌（自己的，不用 ME 的標誌）、圍坐簽名環、案件生命週期（狀態機）。
 
-/** 圍爐標誌：一圈座位圍著爐火。純幾何，與任何官方標誌無關。 */
+/** 圍爐標誌：一圈五個座位圍著中間一格（遺產）。單色細線，與任何官方標誌無關。 */
 export function BrandMark({ size = 40 }: { size?: number }) {
   const seats = [0, 1, 2, 3, 4].map((i) => {
     const a = (-90 + i * 72) * (Math.PI / 180);
-    return [20 + 15 * Math.cos(a), 20 + 15 * Math.sin(a)];
+    return [20 + 14 * Math.cos(a), 20 + 14 * Math.sin(a)];
   });
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden focusable="false">
-      <circle cx="20" cy="20" r="15" fill="none" stroke="var(--ink)" strokeWidth="1.6" />
+      <circle cx="20" cy="20" r="14" fill="none" stroke="var(--line-strong)" strokeWidth="1.2" />
       {seats.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r="3.4" fill="var(--surface)" stroke="var(--ink)" strokeWidth="1.6" />
+        <circle key={i} cx={x} cy={y} r="3.2" fill="var(--surface)" stroke="var(--ink)" strokeWidth="1.5" />
       ))}
-      <path d="M20 11.5c2.6 3 4.6 5.4 4.6 8.4a4.6 4.6 0 0 1-9.2 0c0-1.7.7-3 1.8-4.2.2 1.4.9 2.3 1.8 2.6-.4-2.3.1-4.6 1-6.8z" fill="var(--ember)" />
+      <rect x="15.5" y="15.5" width="9" height="9" rx="1.5" fill="none" stroke="var(--ink)" strokeWidth="1.5" />
     </svg>
+  );
+}
+
+/**
+ * 首頁示意圖（黑白細線）：上排三位繼承人，連到下方的「遺產」方框（股份、MEC、NFT）。
+ * signed[i]＝鏈上讀回的簽名狀態；animate 時已簽的人依序「打勾、虛線變實線」循環播放，未簽的人一直是虛線。
+ */
+export function Gather({ signed, animate = false, caption, sub }: { signed: boolean[]; animate?: boolean; caption: ReactNode; sub: ReactNode }) {
+  const xs = [84, 260, 436];
+  const order = signed.map((ok, i) => (ok ? signed.slice(0, i).filter(Boolean).length : -1));
+  return (
+    <figure className={`gather${animate ? " anim" : ""}`} style={{ margin: 0 }}>
+      <svg viewBox="0 0 520 330" role="img" aria-label={`三位繼承人，${signed.filter(Boolean).length} 位已簽；遺產方框裡有股份、MEC、NFT`}>
+        {xs.map((x, i) => (
+          <g key={i} className={`heir${signed[i] ? " ok" : ""}`} style={{ ["--k" as string]: order[i] }}>
+            <path className="wire base" d={`M${x} 96 C ${x} 146, 260 136, 260 186`} />
+            {signed[i] && <path className="wire solid" pathLength={1} d={`M${x} 96 C ${x} 146, 260 136, 260 186`} />}
+            <rect className="node" x={x - 70} y={24} width={140} height={72} rx={8} />
+            <text className="nl" x={x} y={48}>繼承人 {i + 1}</text>
+            {signed[i] ? <path className="tick" pathLength={1} d={`M${x - 8} 74 l5 5 l10 -11`} /> : <text className="nl dim" x={x} y={74}>未簽</text>}
+          </g>
+        ))}
+        <rect className="box" x={140} y={186} width={240} height={104} rx={10} />
+        <text className="bl" x={260} y={214}>遺產</text>
+        {["股份", "MEC", "NFT"].map((t, i) => (
+          <g key={t}>
+            <rect className="cell" x={156 + i * 72} y={230} width={64} height={42} rx={6} />
+            <text className="cl" x={188 + i * 72} y={256}>{t}</text>
+          </g>
+        ))}
+      </svg>
+      <figcaption>
+        <b>{caption}</b>
+        <span>{sub}</span>
+      </figcaption>
+    </figure>
   );
 }
 

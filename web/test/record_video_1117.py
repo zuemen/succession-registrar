@@ -154,7 +154,7 @@ with sync_playwright() as p:
     if want("07"):
         t = Take(b, "take_standing")
         pg = t.pg
-        pg.goto(f"{BASE}/#demo")
+        pg.goto(f"{BASE}/#cases")  # 11/17 晚起常駐案件在「案例」頁
         pg.get_by_test_id("standing-block").wait_for(timeout=60_000)
         to(pg, "#standing", 150, 10)
         time.sleep(1.5)
@@ -209,20 +209,21 @@ with sync_playwright() as p:
         webm = t.close()
         cut(webm, "seg09_0305-0335_工作台丙公司_ME_ID即時讀鏈", t.marks["a"], t.marks["b"] - t.marks["a"])
 
-    # ---- 10（3:35–3:50）頁尾實測統計（README 證據表要本人另錄；這段是網站上同一組數字的替代畫面）----
+    # ---- 10（3:35–3:50）實測統計（README 證據表要本人另錄；這段是網站上同一組數字的替代畫面）----
+    # 11/18 起頁尾不再放實測統計，改拍「原理」頁（#how）最下面的實測那一行（data-testid=how-measured）
     if want("10"):
-        t = Take(b, "take_foot")
+        t = Take(b, "take_how_measured")
         pg = t.pg
-        pg.goto(f"{BASE}/#demo")
-        pg.get_by_test_id("standing-block").wait_for(timeout=60_000)
+        pg.goto(f"{BASE}/#how")
+        pg.get_by_test_id("how-measured").wait_for(timeout=60_000)
         time.sleep(2)
         t.mark("a")
-        for _ in range(3):  # 頁面長度會隨讀鏈內容長高，捲三次確定到底
-            smooth_scroll(pg, pg.evaluate("document.documentElement.scrollHeight - innerHeight"), 1500)
-        time.sleep(13)
+        y = pg.evaluate("(() => { const r = document.querySelector('[data-testid=how-measured]').getBoundingClientRect(); return Math.max(0, scrollY + r.top - innerHeight / 2); })()")
+        smooth_scroll(pg, y, 2500)
+        time.sleep(12)
         t.mark("b")
         webm = t.close()
-        cut(webm, "seg10_0335-0350_頁尾實測統計_替代README", t.marks["a"], t.marks["b"] - t.marks["a"])
+        cut(webm, "seg10_0335-0350_原理頁實測統計_替代README", t.marks["a"], t.marks["b"] - t.marks["a"])
 
     # ---- 11（3:50–4:00）收尾：首頁大按鈕（網址列不在畫面上，收尾卡上的網址要剪輯時加字）----
     if want("11"):

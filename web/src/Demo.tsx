@@ -1,10 +1,8 @@
 import { TxLink } from "./TxLink";
 import { useEffect, useState, type ReactNode } from "react";
 import { mec, n, sDividend, short, type DemoCase, type Step } from "./data";
-import { Standing, type View } from "./Standing";
-import { Hero } from "./Hero";
+import { Standing } from "./Standing";
 import { Feed } from "./Feed";
-import { Lifecycle } from "./Visuals";
 
 // Demo 主線：左邊是現有做法（凍結＋一步強制過戶），右邊是圍爐 Hearthround。
 // 最上方是鏈上常駐案件（Standing：即時讀鏈＋唯讀版「自己按」）；下面的故事數字全部來自丁公司案（測試網第 5b 輪實測，金額與第 5 輪相同）。
@@ -78,7 +76,6 @@ const FRAMES: Frame[] = [
 ];
 
 export function Demo({ d, liveBar }: { d: DemoCase; liveBar?: ReactNode }) {
-  const [sv, setSv] = useState<View | null>(null);
   const [i, setI] = useState(0);
   const [play, setPlay] = useState(false);
   const f = FRAMES[i];
@@ -102,42 +99,15 @@ export function Demo({ d, liveBar }: { d: DemoCase; liveBar?: ReactNode }) {
 
   return (
     <section className="demo">
-      <Hero standing={sv} />
-
-      <section className="sec" aria-labelledby="how">
-        <p className="kicker">怎麼解</p>
-        <h2 id="how">鏈上只認私鑰，圍爐補上「全體同意」這一步</h2>
-        <ol className="three">
-          <li>
-            <span className="n">01 問題</span>
-            <h3>私鑰還在，權利不在</h3>
-            <p>持有人過世，遺產在分割前屬全體繼承人<b>公同共有</b>（大家一起擁有、處分要全體同意）。但鏈上誰握私鑰誰就能轉走。</p>
-          </li>
-          <li>
-            <span className="n">02 解法</span>
-            <h3>每人用自己的錢包簽</h3>
-            <p>死亡證明上鏈後資產鎖住。全體繼承人各自簽同一份分割，合約才一筆撥出；少一人，一樣都不動。</p>
-          </li>
-          <li>
-            <span className="n">03 親自試</span>
-            <h3>你來當最後一位</h3>
-            <p>前兩位已簽好，你簽下第三個名字，3,000 股示範股會真的進你的錢包。<a href="#try">開始 →</a></p>
-          </li>
-        </ol>
-        <Lifecycle />
-      </section>
-
       <section className="sec" aria-labelledby="standing-h">
-        <p className="kicker">鏈上證據</p>
-        <h2 id="standing-h">一件一直開著的案子：少一人簽，一股都不動</h2>
-        <p className="sub">三位繼承人只簽了兩位，第三位的私鑰產生後就丟了，所以這件永遠湊不齊。你可以自己按按看：分割、硬轉、冒簽，全都會被合約擋下。</p>
-        <Standing onView={setSv} />
+        <h2 id="standing-h">一件一直開著的案子</h2>
+        <p className="sub">三位繼承人只簽了兩位，第三位的私鑰產生後就丟了，這件永遠湊不齊。自己按按看：分割、硬轉、冒簽都會被擋。</p>
+        <Standing />
       </section>
 
       <section className="sec" aria-labelledby="story-h">
-        <p className="kicker">一分鐘看懂</p>
-        <h2 id="story-h" className="story-h">一件遺產，從過世到分割</h2>
-        <p className="sub">父親過世，留下丁公司 9,000 股；繼承人是母親和兩個兒子，各 1/3。左邊是現在的做法，右邊是圍爐，每一步都對到 ME 測試網上的實測交易。</p>
+        <h2 id="story-h" className="story-h">一分鐘看一件遺產，從過世到分割</h2>
+        <p className="sub">父親留下丁公司 9,000 股，母親和兩個兒子各 1/3。左邊是現在的做法，右邊是圍爐；每一步都對到測試網上的實測交易。</p>
         {liveBar}
 
       <ol className="timeline" aria-label="時間軸">
