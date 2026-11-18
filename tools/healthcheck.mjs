@@ -2,7 +2,8 @@
 // 圍爐 Hearthround 正式站健康檢查（2026-11-18 穩定度檢查新增）。只讀：不送交易、不讀金鑰、不讀 .secrets。
 //
 // 檢查：首頁 200＋主程式檔可下載｜/api/try/info 開放中、體驗池剩幾件｜/api/try/stats、meid-stats 讀得到（花多久）｜
-//       me-consent 已設定｜經網站讀鏈：區塊有在前進、最新區塊時間不太舊｜各拋棄鑰（伺服器出資／經辦／覆核、ME 錢包體驗開案人）餘額高於門檻。
+//       me-consent 已設定｜經網站讀鏈：區塊有在前進、最新區塊時間不太舊｜各拋棄鑰（伺服器出資／經辦／覆核、ME 錢包體驗開案人）餘額高於門檻｜
+//       金庫「有死亡錨點但未鎖」的計畫（11/18 新增，tools/death-lock-gap.mjs）。
 // 用法：node tools/healthcheck.mjs                 印白話報告；結束碼 0＝正常、1＝有警告、2＝有故障
 //       node tools/healthcheck.mjs --notify        有警告或故障時推一則到手機（ntfy：環境變數 NTFY_TOPIC 或 ~/.ntfy_topic；沒設就不推）
 //                                                 同樣狀態 6 小時內不重複推；恢復正常推一次「已恢復」。狀態記在 ~/.hearthround-health.json
@@ -12,6 +13,7 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { findDeathLockGaps } from "./death-lock-gap.mjs";
 
 const SITE = (process.env.HC_SITE || "https://succession-registrar.pages.dev").replace(/\/$/, "");
 const RPC = process.env.HC_RPC || "http://118.175.0.249:8545";
@@ -141,6 +143,17 @@ async function checkBalances() {
   }
 }
 
+// 11/18 新增：死亡錨點已上鏈、金庫卻還沒鎖（握私鑰的人此刻還能撤回）→ 故障。直接問節點，不經網站。
+async function checkDeathLockGap() {
+  try {
+    const r = await findDeathLockGaps({ rpc: RPC });
+    if (r.gaps.length) add("fail", "金庫死亡鎖定空窗", `${r.gaps.length} 個計畫有有效死亡錨點但未鎖（計畫 ${r.gaps.map((g) => g.planId).join("、")}）——跑 cd spike/evm && node lock-gap.mjs --keeper`);
+    else add("ok", "金庫死亡鎖定空窗", `0（死亡錨點 ${r.deaths} 筆、金庫計畫 ${r.plans.length} 個）`);
+  } catch (e) {
+    add("warn", "金庫死亡鎖定空窗", `讀不到：${why(e)}`);
+  }
+}
+
 async function notify(level, text) {
   const topic = process.env.NTFY_TOPIC || (existsSync(join(homedir(), ".ntfy_topic")) ? readFileSync(join(homedir(), ".ntfy_topic"), "utf8").trim() : "");
   if (!topic) return false;
@@ -159,7 +172,7 @@ async function notify(level, text) {
 }
 
 const t0 = Date.now();
-await Promise.all([checkHome(), checkInfo(), checkStats("stats", "外部真簽計數（stats）"), checkStats("meid-stats", "ME ID 計數（meid-stats）"), checkMeConsent(), checkChain(), checkBalances()]);
+await Promise.all([checkHome(), checkInfo(), checkStats("stats", "外部真簽計數（stats）"), checkStats("meid-stats", "ME ID 計數（meid-stats）"), checkMeConsent(), checkChain(), checkBalances(), checkDeathLockGap()]);
 const worst = rows.some((r) => r.level === "fail") ? "fail" : rows.some((r) => r.level === "warn") ? "warn" : "ok";
 const order = { fail: 0, warn: 1, ok: 2 };
 rows.sort((a, b) => order[a.level] - order[b.level]);

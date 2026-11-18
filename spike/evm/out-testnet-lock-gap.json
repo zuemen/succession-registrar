@@ -1,0 +1,338 @@
+{
+  "round": "1118",
+  "kind": "lock-gap",
+  "local": false,
+  "chainId": 400,
+  "rpc": "http://118.175.0.249:8545",
+  "steps": [
+    {
+      "step": "fund deceasedG 2026-11-18T07:15:18.983Z",
+      "ok": true,
+      "at": "2026-11-18T07:15:18.997Z",
+      "tx": "0x9458c197d13f0cf0b9166cdd5f324a89fdff988b805ae987e670513ce0d8626d",
+      "from": "0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c",
+      "to": "0xe032100989F4cEbbebc5e172f37fdCCF26dF824D",
+      "value": "20010000000000",
+      "block": "5382814"
+    },
+    {
+      "step": "G 示範註冊表登記被繼承人（模擬身分）",
+      "ok": true,
+      "at": "2026-11-18T07:15:23.626Z",
+      "tx": "0x5db2032dd454338d5a7ec974b93fd7a99725f3ef74a28019625c754d0d2d98fc",
+      "from": "0xa3551066f1cEfe4Eb888f6289F2E63a4e396aDfe",
+      "to": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+      "fn": "registerIdentity",
+      "gasUsed": "71106",
+      "block": "5382815"
+    },
+    {
+      "step": "G 生前 setupPlan（本人錢包）",
+      "ok": true,
+      "at": "2026-11-18T07:15:28.257Z",
+      "tx": "0xfabc359cee08aa1d9d59698d2c2331ab6e37b451242a50f1b1a2b073b67e4a81",
+      "from": "0xe032100989F4cEbbebc5e172f37fdCCF26dF824D",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "setupPlan",
+      "gasUsed": "163453",
+      "block": "5382816"
+    },
+    {
+      "step": "G 存入 0.0002 MEC",
+      "ok": true,
+      "at": "2026-11-18T07:15:32.967Z",
+      "tx": "0xf28c1a7b5bfff84efdbfa96e1a0ffcb8fad31f0cf382aa8643bb962e833748a5",
+      "from": "0xe032100989F4cEbbebc5e172f37fdCCF26dF824D",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "depositMEC",
+      "gasUsed": "71174",
+      "block": "5382817",
+      "value": "2000000000000"
+    },
+    {
+      "step": "G 模擬戶政只錨定死亡（不送 lockOnDeath）",
+      "ok": true,
+      "at": "2026-11-18T07:15:37.605Z",
+      "tx": "0x62ad858231d8b8ab40dabf2163cd93d0ff639eb0fa34fecd353e06bc8f71d923",
+      "from": "0xDE2D45c825e0353F105aDB86b9E1d4Ab6c1106B3",
+      "to": "0x638187cb0a4e43447f646ab693425af7366be9d7",
+      "fn": "anchor",
+      "gasUsed": "97393",
+      "block": "5382818"
+    },
+    {
+      "step": "G 空窗：錨點已上鏈、尚未鎖 → 私鑰持有人撤回 0.0001 MEC（預期成功＝空窗存在）",
+      "ok": true,
+      "at": "2026-11-18T07:15:42.314Z",
+      "tx": "0xb246c240cd391e1d740c172b2f0a1650d42ac951b96e7757c06e5482c30ea0ed",
+      "from": "0xe032100989F4cEbbebc5e172f37fdCCF26dF824D",
+      "fn": "withdraw",
+      "amount": "1000000000000",
+      "receiptStatus": "success",
+      "block": "5382819",
+      "simulatedError": null,
+      "expected": "成功"
+    },
+    {
+      "step": "G 守門補鎖 計畫 8",
+      "ok": true,
+      "at": "2026-11-18T07:15:55.707Z",
+      "tx": "0x28922fd7496de3c88106436357ed92842e73a898189a1a5960a487effbc398db",
+      "from": "0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "lockOnDeath",
+      "gasUsed": "65370",
+      "block": "5382821"
+    },
+    {
+      "step": "G 守門補鎖後：私鑰持有人再撤回 0.0001 MEC（預期 revert）",
+      "ok": true,
+      "at": "2026-11-18T07:16:00.409Z",
+      "tx": "0x3efd80240860a09547ce918abe06e42b8efe9edc5726dc2835e6e60f206137f8",
+      "from": "0xe032100989F4cEbbebc5e172f37fdCCF26dF824D",
+      "fn": "withdraw",
+      "amount": "1000000000000",
+      "receiptStatus": "reverted",
+      "block": "5382822",
+      "simulatedError": "IsLocked",
+      "expected": "revert（IsLocked）"
+    },
+    {
+      "step": "fund deceasedH 2026-11-18T07:16:05.205Z",
+      "ok": true,
+      "at": "2026-11-18T07:16:05.205Z",
+      "tx": "0x2f4e95751d6e2eea4c0c63e28daa3f0dde48b4dbcbc36898e6f2ea43a3afb9b1",
+      "from": "0x7F1003bC1b74C5d6E43A75BD490B9708Bac3525c",
+      "to": "0xF3191b4422Cc3AE492a461b005915BeF477d4379",
+      "value": "20010000000000",
+      "block": "5382823"
+    },
+    {
+      "step": "H 示範註冊表登記被繼承人（模擬身分）",
+      "ok": true,
+      "at": "2026-11-18T07:16:09.833Z",
+      "tx": "0x42111eea3dc2e11311eecaa638663073af6c57ea4b73050c459b80ae011cc372",
+      "from": "0xa3551066f1cEfe4Eb888f6289F2E63a4e396aDfe",
+      "to": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+      "fn": "registerIdentity",
+      "gasUsed": "71106",
+      "block": "5382824"
+    },
+    {
+      "step": "H 生前 setupPlan（本人錢包）",
+      "ok": true,
+      "at": "2026-11-18T07:16:14.471Z",
+      "tx": "0xfe64ae5e814b698b96cbaa092b37a7f3d9bca92d95418848999cca4508a85fb9",
+      "from": "0xF3191b4422Cc3AE492a461b005915BeF477d4379",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "setupPlan",
+      "gasUsed": "163453",
+      "block": "5382825"
+    },
+    {
+      "step": "H 存入 0.0002 MEC",
+      "ok": true,
+      "at": "2026-11-18T07:16:19.174Z",
+      "tx": "0xd04873922dd0f13947fc3343cff7764382b51ccf9bc3b7ffbab018aecc97966e",
+      "from": "0xF3191b4422Cc3AE492a461b005915BeF477d4379",
+      "to": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+      "fn": "depositMEC",
+      "gasUsed": "71174",
+      "block": "5382826",
+      "value": "2000000000000"
+    },
+    {
+      "step": "H 模擬戶政同一流程：錨定死亡＋lockOnDeath（連續 nonce）",
+      "ok": true,
+      "at": "2026-11-18T07:16:24.171Z",
+      "anchorTx": "0xad508aef9b199fce424937a01714eca7381ce68ad9ecb47e88bdc7ec009b0e21",
+      "anchorBlock": "5382827",
+      "anchorStatus": "success",
+      "lockTx": "0x5b855a72cc7b9eb2353bbd33d47dff89241171b6b0b2a0b41ba620b1fe0a0e74",
+      "lockBlock": "5382827",
+      "lockStatus": "success",
+      "sameBlock": true
+    },
+    {
+      "step": "H 同一流程鎖定後：私鑰持有人撤回 0.0001 MEC（預期 revert）",
+      "ok": true,
+      "at": "2026-11-18T07:16:28.868Z",
+      "tx": "0x8d053e2751a4a5ab0260187175efa17a6b519744e43bff19c4fca1d376193a58",
+      "from": "0xF3191b4422Cc3AE492a461b005915BeF477d4379",
+      "fn": "withdraw",
+      "amount": "1000000000000",
+      "receiptStatus": "reverted",
+      "block": "5382828",
+      "simulatedError": "IsLocked",
+      "expected": "revert（IsLocked）"
+    }
+  ],
+  "contracts": {
+    "anchors": "0x638187cb0a4e43447f646ab693425af7366be9d7",
+    "regDemo": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+    "module": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+    "vault": "0x37cac322c2b83e0fc242413e9b54319420294ae4",
+    "tokenE": "0x96e9eaa042fb4d78e2cf3fbc460638f978966c99"
+  },
+  "contractTypes": {
+    "anchors": "CredentialAnchor",
+    "regDemo": "IdentityRegistry",
+    "module": "SuccessionModule",
+    "vault": "EstateVault",
+    "tokenE": "SecurityToken"
+  },
+  "base": "out-testnet-estate.json（W-C 金庫輪；合約不改）",
+  "cases": {
+    "G": {
+      "tag": "G",
+      "simulated": true,
+      "did": "did:me:demo-lockgap-g-1794986114249",
+      "deceased": "0xe032100989F4cEbbebc5e172f37fdCCF26dF824D",
+      "planId": "8",
+      "vc": {
+        "vcHash": "0x3f3c0c90305f0b384a59a5cc6a4caedca694e25b3cbb211437fd3c5f855a0ebf",
+        "kind": 1,
+        "subject": "0x72e64841cb49425351afa541ef1fd5f33832f92d472f43b753139c9afd46eb7c",
+        "claimHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "anchorBlock": "5382818",
+      "lockedAfterAnchorOnly": false,
+      "gapWithdraw": {
+        "tx": "0xb246c240cd391e1d740c172b2f0a1650d42ac951b96e7757c06e5482c30ea0ed",
+        "block": "5382819",
+        "status": "success",
+        "simulatedError": null
+      },
+      "keeper": {
+        "tag": "G",
+        "at": "2026-11-18T07:15:46.924Z",
+        "head": 5382819,
+        "deaths": 65,
+        "plans": 8,
+        "gaps": [
+          {
+            "planId": 8,
+            "vcHash": "0x3f3c0c90305f0b384a59a5cc6a4caedca694e25b3cbb211437fd3c5f855a0ebf",
+            "anchoredBlock": 5382818
+          }
+        ],
+        "locked": [
+          {
+            "planId": 8,
+            "tx": "0x28922fd7496de3c88106436357ed92842e73a898189a1a5960a487effbc398db",
+            "block": "5382821"
+          }
+        ]
+      },
+      "lockedAfterKeeper": true,
+      "afterWithdraw": {
+        "tx": "0x3efd80240860a09547ce918abe06e42b8efe9edc5726dc2835e6e60f206137f8",
+        "block": "5382822",
+        "status": "reverted",
+        "simulatedError": "IsLocked"
+      },
+      "planMecLeft": "1000000000000"
+    },
+    "H": {
+      "tag": "H",
+      "simulated": true,
+      "did": "did:me:demo-lockgap-h-1794986160489",
+      "deceased": "0xF3191b4422Cc3AE492a461b005915BeF477d4379",
+      "planId": "9",
+      "vc": {
+        "vcHash": "0x41798851ad05f1bc39615478eabd5dfad13fb3a4b00d2a314682131cc3095bdf",
+        "kind": 1,
+        "subject": "0x1a1a0a06b370b2ff0e3093bb2894f048c9a139fa8ff5fe29b91cf1fafb014af6",
+        "claimHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "sameFlow": {
+        "anchorTx": "0xad508aef9b199fce424937a01714eca7381ce68ad9ecb47e88bdc7ec009b0e21",
+        "anchorBlock": "5382827",
+        "anchorStatus": "success",
+        "lockTx": "0x5b855a72cc7b9eb2353bbd33d47dff89241171b6b0b2a0b41ba620b1fe0a0e74",
+        "lockBlock": "5382827",
+        "lockStatus": "success",
+        "sameBlock": true
+      },
+      "lockedAfterSameFlow": true,
+      "afterWithdraw": {
+        "tx": "0x8d053e2751a4a5ab0260187175efa17a6b519744e43bff19c4fca1d376193a58",
+        "block": "5382828",
+        "status": "reverted",
+        "simulatedError": "IsLocked"
+      },
+      "planMecLeft": "2000000000000"
+    }
+  },
+  "vc": {
+    "lockgap-G": {
+      "Death": {
+        "vcHash": "0x3f3c0c90305f0b384a59a5cc6a4caedca694e25b3cbb211437fd3c5f855a0ebf",
+        "kind": 1,
+        "subject": "0x72e64841cb49425351afa541ef1fd5f33832f92d472f43b753139c9afd46eb7c",
+        "claimHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "Heirship": {
+        "vcHash": "0xb788e222dc5c0f7379829e30431fbae18b6265315d173fde6b39b2a9799980a8",
+        "kind": 2,
+        "subject": "0x72e64841cb49425351afa541ef1fd5f33832f92d472f43b753139c9afd46eb7c",
+        "claimHash": "0x20525914228dc83968b90132cf35ab069036f0a9824d2eb32460eeea653a6dc3"
+      },
+      "TaxClearance": {
+        "vcHash": "0x8f95996a65ab05dc979de4beb4fc7fe44a49e899d61a85fcef1eb6741830763d",
+        "kind": 3,
+        "subject": "0x72e64841cb49425351afa541ef1fd5f33832f92d472f43b753139c9afd46eb7c",
+        "claimHash": "0x0a307c02617553192be63f5f893b5eb4d2c7c75031ad0e450952dcc3b418a916"
+      }
+    },
+    "lockgap-H": {
+      "Death": {
+        "vcHash": "0x41798851ad05f1bc39615478eabd5dfad13fb3a4b00d2a314682131cc3095bdf",
+        "kind": 1,
+        "subject": "0x1a1a0a06b370b2ff0e3093bb2894f048c9a139fa8ff5fe29b91cf1fafb014af6",
+        "claimHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "Heirship": {
+        "vcHash": "0x9dd57925ab32cd717a4be64e5f98e13260262bf8a6de5259ae9b5d58dead5fe3",
+        "kind": 2,
+        "subject": "0x1a1a0a06b370b2ff0e3093bb2894f048c9a139fa8ff5fe29b91cf1fafb014af6",
+        "claimHash": "0x4c936b7037737ffcfe072bf9c36d11fec2b1dc846984a02275287d5b9e1f5888"
+      },
+      "TaxClearance": {
+        "vcHash": "0x1ba3e5a23b5a8d821623d3379b62aaf68ab5f042f44f5c6886cb76bf61f89afa",
+        "kind": 3,
+        "subject": "0x1a1a0a06b370b2ff0e3093bb2894f048c9a139fa8ff5fe29b91cf1fafb014af6",
+        "claimHash": "0x0a307c02617553192be63f5f893b5eb4d2c7c75031ad0e450952dcc3b418a916"
+      }
+    }
+  },
+  "keeperRuns": [
+    {
+      "tag": "G",
+      "at": "2026-11-18T07:15:46.924Z",
+      "head": 5382819,
+      "deaths": 65,
+      "plans": 8,
+      "gaps": [
+        {
+          "planId": 8,
+          "vcHash": "0x3f3c0c90305f0b384a59a5cc6a4caedca694e25b3cbb211437fd3c5f855a0ebf",
+          "anchoredBlock": 5382818
+        }
+      ],
+      "locked": [
+        {
+          "planId": 8,
+          "tx": "0x28922fd7496de3c88106436357ed92842e73a898189a1a5960a487effbc398db",
+          "block": "5382821"
+        }
+      ]
+    }
+  ],
+  "finalScan": {
+    "head": 5382828,
+    "deaths": 66,
+    "plans": 9,
+    "gaps": 0
+  }
+}
