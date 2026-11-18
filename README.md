@@ -211,8 +211,8 @@
 - **合約大小接近上限**：鏈上 `eth_getCode` 實測 SuccessionModule 22,229 bytes、**EstateVault 24,061 bytes**（EIP-170 上限 24,576，金庫只剩 515 bytes）。為了壓進上限，NFT 只支援「存入」。再加功能（議案登錄、雙重門檻）就要拆合約或改用函式庫；11/30 功能凍結前不再加合約功能。
 - **股份與金庫是 2 筆交易**：股份由模組 `executePartition`（覆核，1 筆）分出，金庫由 `distribute`（任何人，1 筆）一次分出 MEC＋ERC-20＋全部 NFT；模組不改就沒辦法在同一筆交易裡回呼金庫。撥付不需要任何人裁量，任何人都能送。下一版打算讓模組在分割時回呼金庫（要改模組並重新部署，Demo Day 後）。
 - **有 NFT 要多簽一份**：模組的分割同意不含 NFT 欄位，有 NFT 時每位繼承人另簽一份 `EstateConsent`（不改模組的代價）；只有 MEC／ERC-20 時不用。
-- **質押中的 MEC 只研究**：讀 me-hub 原始碼與唯讀 REST，authz 沒有擋解押、領獎勵、提領定存（推論）；沒有送任何 Cosmos 交易。解押要等 21 天（實測讀到參數）；KYC 送的 1 枚永久質押 MEC 不處理。下一步（W-E）：測試網用拋棄式金鑰小額 `MsgDelegate`＋`MsgGrant`，再由另一把鑰 `MsgExec` 實測；不通就照實寫。
-- **死亡到鎖定之間的空窗**：死亡錨點上鏈後要有人送 `lockOnDeath`（或受理）才鎖；之前持有死者私鑰的人仍可撤回金庫資產。撤件後死亡錨點仍有效時，資產留在金庫等新案件；永遠不重新受理就一直鎖著。惡意 ERC-20／NFT 若耗盡 gas 可能拖垮撥付。
+- **質押中的 MEC（11/18 測試網實測）**：拋棄式金鑰小額 `MsgDelegate` → `MsgGrant`（只授權解押與領獎勵）→ 被授權方 `MsgExec` 代解押**成功**（兩筆，解押期實際 7 天，參數寫 21 天）；代領獎勵**不通**（`no delegation distribution info`，ME 質押獎勵隨解押發放）；未授權的 `MsgSend` 被鏈拒絕。解押後錢回到原地址，還要另一筆轉帳授權才能進金庫（未做）；KYC 送的 1 枚永久質押 MEC 沒測（拋棄式帳戶沒有 KYC）。見 `docs/質押MEC_authz實測_2026-11-18.md`。
+- **死亡到鎖定之間的空窗**：死亡錨點上鏈後要有人送 `lockOnDeath`（或受理）才鎖；之前持有死者私鑰的人仍可撤回金庫資產（11/18 測試網實測確認）。補法（不重新部署）：寫死亡錨點的流程用連續 nonce 緊接 `lockOnDeath`（實測兩筆同一區塊、之後撤回 revert）＋`tools/death-lock-gap.mjs` 掃描「有錨點未鎖」＋`spike/evm/lock-gap.mjs --keeper` 補鎖＋健康檢查列故障；同區塊搶先仍是本質限制。見 `docs/死亡錨點鎖定空窗_2026-11-18.md`。撤件後死亡錨點仍有效時，資產留在金庫等新案件；永遠不重新受理就一直鎖著。惡意 ERC-20／NFT 若耗盡 gas 可能拖垮撥付。
 - **生前設定頁（W-D）用示範資產**：體驗者用自己的錢包 setupPlan、存入、撤回都是真交易，但存的是本站鑄給你的示範 dUSD／dART 與 0.0005 MEC（每位址 1 次）；計畫綁的是體驗代幣 TRY-HEIR，沒有人會替你的計畫送死亡證明，所以頁面上看不到「鎖定」那一段（鎖定與分割看「整份遺產」頁的常駐案件 F）。
 - **體驗名額**：「自己簽一次」的案件要事先在鏈上備好（`spike/evm/make-try-pool.mjs`，要 deployer、模擬戶政、模擬國稅局的鑰，不放上雲），所以伺服器不會自動補；頁面顯示剩餘件數（逐件讀 `caseStatus`），剩 0 件就顯示「已用完」並停用開案鈕。剩不到 10 件時由我們在本機跑 `make-try-pool.mjs <新總數>` 補，並重新部署（11/17 補到 52 件；剩餘以 `GET /api/try/info` 的 poolLeft 為準，11/17 晚實測剩 36 件）。
 - **評審真簽的身分是模擬**：「自己簽一次」把評審位址登記在示範註冊表（模擬 ME ID、KYC 由 oracle 寫入），不是讀評審真的 ME ID（要用真 ME ID 請走「用你的 ME ID 參加」）；伺服器的拋棄式測試鑰代付手續費、代送前兩位的簽章。每個位址限 1 次、全站 24 小時上限 20 件（11/18 由 50 調降），中繼鑰餘額不足就停。
@@ -229,23 +229,24 @@
 - 鏈上公開繼承人人數、比例、錢包位址與過戶紀錄（隱私代價）；姓名、日期、證號、案號不上鏈。
 - 測試網沒有公開的 EVM 區塊瀏覽器：全站交易雜湊連到本站「交易查詢」頁（`#tx/<雜湊>`，經唯讀代理讀收據與事件解碼），也可用 RPC 或重查腳本查；日後有官方瀏覽器只要改 `web/src/TxLink.tsx` 的 `txUrl`。
 - AI 不觸發任何過戶或分配。
-- **下一步**（web3 強化計畫剩下的工作包）：W-E 質押中的 MEC 測試網實測；W-D／W-F／W-G 與 M1～M4 已上線（11/17）；11/30 功能凍結。
+- **下一步**（web3 強化計畫剩下的工作包）：W-E 質押中的 MEC 已於 11/18 測試網實測（見上）；W-D／W-F／W-G 與 M1～M4 已上線（11/17）；11/30 功能凍結。
 
 ## 啟動步驟
 ```bash
 # 需要 Node 23.6 以上（引擎直接跑 .ts）、Foundry（forge）；Rust 測試用 Docker
 git clone https://github.com/zuemen/succession-registrar.git succession-registrar && cd succession-registrar   # 私有倉庫；評審權限請洽主辦
-cd engine && node --test                                  # 50 項：憑證、憑證包檢查、拆分預覽、應繼分（份數）、特留分、ME DidInfo 中繼（含規則 2b 公鑰型別）
+cd engine && node --test                                  # 51 項（2026-11-18 實測）：憑證、憑證包檢查、拆分預覽、應繼分（份數）、特留分、ME DidInfo 中繼（含規則 2b 公鑰型別）
 
-cd ../contracts/succession-evm && forge test              # 113 項（7 個測試檔；單元 96＋模糊 5＋不變量 12，2026-11-13 實測；含 EstateVault.t.sol 26 項）
+cd ../contracts/succession-evm && forge test              # 113 項（7 個測試檔；單元 96＋模糊 5＋不變量 12，2026-11-13 實測、11/18 重跑 113 全過；含 EstateVault.t.sol 26 項）
 #   Docker 版：docker run --rm -e FOUNDRY_OFFLINE=false -v "$PWD":/w -w /w --entrypoint forge ghcr.io/foundry-rs/foundry:v1.0.0 test
 
-cd ../heir-vault && docker run --rm -v "$PWD":/code -w /code rust:1.81 cargo test   # v2 生前授權合約 14 項
+cd ../heir-vault && docker run --rm -v "$PWD":/code -w /code rust:1.81 cargo test   # v2 生前授權合約 14 項（11/18 WSL cargo 重跑 14 過）
+cd ../heir-consent && cargo test                         # ME 錢包同意合約 v0.2：11 項（11/18 WSL cargo 實測；含合約直接查 KYC 3 項）
 
 cd ../../web && npm install && npm run dev                # 前端 http://localhost:5173（開發代理接測試網，4 個入口、常駐案件、「自己按」與「即時讀鏈」都可用）
 #   本機示範模式：開發伺服器才有「按最後一個簽名（本機示範）」，真的在遊樂場案件 Q2／Q3 上送第 3 個簽名並分割（每件只能一次；常駐案件 P 一律拒絕）。
 #   要 .secrets 裡的拋棄式測試鑰；正式建置（npm run build）不含這一段。本機 anvil 演練：EVM_RPC=http://127.0.0.1:8646 HEARTH_LOCAL_OUT=out-local-v5-standing-p4.json npm run dev
-(cd ../proxy-vercel && npm ci) && npm test                # 53 項（2026-11-17 實測；測試會載入 proxy-vercel 的 API 程式，所以先在 proxy-vercel 裝依賴；含「自己簽一次」「用你的 ME ID 參加」「ME 錢包」API）：讀鏈代理（只放行唯讀方法）、錯誤選擇器與 caseStatus 解碼、呼叫編碼、standing.json 不含金鑰、本機示範端點只收遊樂場、體驗案件清單沒有私鑰欄位
+(cd ../proxy-vercel && npm ci) && npm test                # 60 項（2026-11-18 實測全過；測試會載入 proxy-vercel 的 API 程式，所以先在 proxy-vercel 裝依賴；含「自己簽一次」「用你的 ME ID 參加」「ME 錢包」API）：讀鏈代理（只放行唯讀方法）、錯誤選擇器與 caseStatus 解碼、呼叫編碼、standing.json 不含金鑰、本機示範端點只收遊樂場、體驗案件清單沒有私鑰欄位
 npm run build && npx wrangler@4 pages dev dist            # 和線上相同的環境（含讀鏈代理、安全標頭）http://127.0.0.1:8788
 #   「自己簽一次」的寫入 API 在 proxy-vercel/（Vercel），部署前要設 secret，見 docs/部署_Cloudflare_Pages.md
 
