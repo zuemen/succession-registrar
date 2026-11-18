@@ -79,7 +79,10 @@ export function MeWallet({ apiBase = "", contract = ME_CONSENT.contract }: { api
   });
 
   const openCase = () => run("建立體驗案件中（約 20–30 秒：開案、另兩位繼承人先簽）…", async () => {
-    const r = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ address }) });
+    const r = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ address }), signal: AbortSignal.timeout(90_000) }).catch((e) => {
+      // 11/18：加逾時，網路斷或伺服器卡住時不會一直轉圈
+      throw new Error(e?.name === "TimeoutError" ? "體驗服務 90 秒沒有回應，請稍後再按一次（會接續同一件）。" : "連不上體驗服務，請稍後再試。");
+    });
     const j = await r.json().catch(() => ({}));
     if (j.code === "NOT_CONFIGURED" || j.code === "NOT_FOUND" || r.status === 404) {
       setService("closed");
@@ -91,9 +94,9 @@ export function MeWallet({ apiBase = "", contract = ME_CONSENT.contract }: { api
   });
 
   const refresh = async (caseId: string) => {
-    const r = await fetch(`${endpoint}?case=${encodeURIComponent(caseId)}`);
-    const j = await r.json();
-    if (j.ok) setCs(j.case);
+    const r = await fetch(`${endpoint}?case=${encodeURIComponent(caseId)}`, { signal: AbortSignal.timeout(20_000) }).catch(() => null);
+    const j = r ? await r.json().catch(() => null) : null;
+    if (j?.ok) setCs(j.case);
   };
 
   const sign = () => run("等你在錢包視窗確認簽署…", async () => {

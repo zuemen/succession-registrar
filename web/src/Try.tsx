@@ -12,7 +12,7 @@ type Formal = { checked: boolean; found?: boolean; didHash?: string; kycLevel?: 
 type Started = { caseId: string; address: string; token: string; symbol: string; consentCount: number; heirs: number; typedData: any; txs: Tx[]; resumed: boolean; formal?: Formal };
 type Signed = { caseId: string; address: string; status: number; consentCount: number; heirs: number; shares: string; txs: Tx[]; already: boolean; formal?: Formal };
 type Stats = { signatures: number; addresses: number; toBlock: string; source: string; selfTest?: { signatures: number; addresses: number; listed: number } };
-export type Info = { dailyLimit: number; usedToday: number; open: boolean; counter: string; poolLeft: number | null; poolSize: number; poolLow: boolean | null };
+export type Info = { dailyLimit: number; usedToday: number; open: boolean; closed?: "pool" | "daily" | "balance" | null; counter: string; poolLeft: number | null; poolSize: number; poolLow: boolean | null };
 
 async function api<T>(path: string, body?: unknown, ms = 150_000): Promise<T> {
   const r = await fetch(`/api/try/${path}`, {
@@ -52,7 +52,8 @@ export function Try() {
     api<Stats & { ok: boolean }>("stats", undefined, 30_000).then(setStats, () => setStats("fail"));
     api<Info & { ok: boolean }>("info", undefined, 30_000).then(setInfo, () => setInfo("fail"));
   }, [sg, st]);
-  const soldOut = !!info && info !== "fail" && (info.poolLeft === 0 || info.usedToday >= info.dailyLimit);
+  // 11/18：伺服器說關閉（open:false，含出資餘額不足）也算額滿，開案鈕停用並說明原因
+  const soldOut = !!info && info !== "fail" && (info.open === false || info.poolLeft === 0 || info.usedToday >= info.dailyLimit);
 
   const busy = phase === "starting" || phase === "signing";
   useEffect(() => {
@@ -241,10 +242,11 @@ export function PoolLine({ info }: { info: Info | null | "fail" }) {
   if (info === null) return <p className="muted" data-testid="pool-line">正在讀體驗名額…</p>;
   if (info === "fail") return <p className="warn" data-testid="pool-line">體驗名額：目前讀不到，按「開案」時伺服器會再檢查。</p>;
   const left = info.poolLeft;
-  const out = left === 0 || info.usedToday >= info.dailyLimit;
+  const out = info.open === false || left === 0 || info.usedToday >= info.dailyLimit;
+  const why = info.closed === "balance" ? "（伺服器出資帳戶的測試幣不足，作者補充後會自動恢復）" : info.closed === "daily" ? "（24 小時額度已滿，明天自動恢復）" : info.closed === "pool" ? "（事先備好的體驗案件都用掉了，作者補充後會恢復）" : "";
   return (
     <p data-testid="pool-line" className={`v${out ? " warn" : ""}`}>
-      {left === null ? "體驗名額：剩餘件數讀不到" : out ? <b>體驗名額已用完</b> : <>體驗名額還剩 <b data-testid="pool-left">{left}</b> 件</>}
+      {left === null && !out ? "體驗名額：剩餘件數讀不到" : out ? <b>體驗名額暫時用完{why}</b> : <>體驗名額還剩 <b data-testid="pool-left">{left}</b> 件</>}
       <span className="hint">（共 {info.poolSize} 件，24 小時內已用 {info.usedToday}／{info.dailyLimit}；{info.counter === "chain" ? "以鏈上事件數計，跨伺服器執行個體有效" : "鏈上讀不到，暫用伺服器記憶體計數"}{left !== null && left < 10 && left > 0 ? "；名額快用完，我們會再補案件" : ""}）</span>
     </p>
   );

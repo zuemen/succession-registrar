@@ -14,7 +14,7 @@
 //   POST /api/try/meid、meid-case、meid-sign，GET /api/try/meid-stats → M1／M2「用你的 ME ID 參加」與 ME ID 參與計數（見 try-meid.js；正式身分註冊表）
 //   GET  /api/try/stats → 外部錢包真簽次數／不同位址數（從鏈上 ConsentGiven 事件數，排除伺服器自己的拋棄鑰與本站自測錢包 self-test-addresses.json；讀不到鏈就回錯誤，不給假數字）
 //
-// 防濫用：同一位址只能體驗 1 件（鏈上判斷：示範註冊表已登記＝用過）；全站 24 小時上限 TRY_DAILY_LIMIT（預設 50；用量＝鏈上 24 小時事件數，
+// 防濫用：同一位址只能體驗 1 件（鏈上判斷：示範註冊表已登記＝用過）；全站 24 小時上限 TRY_DAILY_LIMIT（預設 20，11/18 由 50 調降；用量＝鏈上 24 小時事件數，
 //   跨執行個體有效，見 try-quota.js；讀不到鏈才退回記憶體計數）；
 //   中繼（出資）鑰餘額低於 TRY_MIN_BALANCE_WEI 就拒絕並回「今日額度用完」；只接受 chain 400；每個請求有總時限；同一個執行個體一次只處理一件。
 // 金鑰：TRY_RELAY_KEY（中繼／出資，也是示範註冊表的登記員與 KYC 模擬發證者）、TRY_OP_KEY（經辦）、TRY_AP_KEY（覆核）、TRY_HEIR_SEED（推導前兩位繼承人）
@@ -24,7 +24,7 @@ import { privateKeyToAccount } from "viem/accounts";
 import { tryKey, planHashOf, CONSENT_TYPES, consentDomain, walletTypedData, TRY_CHAIN_ID, TRY_BPS } from "./try-derive.js";
 import { faucetTry } from "./try-estate.js";
 import { meidTry, meidCaseStart, meidCaseSign, meidStats } from "./try-meid.js";
-import { usedOf } from "./try-quota.js";
+import { usedOf, scanLogs } from "./try-quota.js";
 
 const ZERO32 = "0x" + "0".repeat(64);
 const MEC = 10n ** 16n; // ME EVM：1 MEC = 1e16 wei（實測）
@@ -82,9 +82,10 @@ export function loadConfig(env, pool) {
   const headers = env.TRY_RPC_TOKEN ? { "x-relay-token": env.TRY_RPC_TOKEN } : undefined;
   return {
     relay, op, ap, seed: env.TRY_HEIR_SEED, rpc, headers,
-    dailyLimit: Number(env.TRY_DAILY_LIMIT || 50),
-    faucetDaily: Number(env.TRY_FAUCET_DAILY || 100),
+    dailyLimit: Number(env.TRY_DAILY_LIMIT || 20), // 11/18：50→20，用新位址連刷時池子至少撐 2 天以上，留時間補池
+    faucetDaily: Number(env.TRY_FAUCET_DAILY || 40), // 11/18：100→40（每份真的轉出 0.0005 MEC；評審用不到這麼多）
     minRelay: BigInt(env.TRY_MIN_BALANCE_WEI || MEC / 100n),
+    faucetFloor: BigInt(env.TRY_FAUCET_FLOOR_WEI || MEC / 10n), // 出資鑰低於 0.1 MEC 就停 faucet，保留給開案（開案幾乎不花 MEC）
     deadlineMs: Number(env.TRY_DEADLINE_MS || 45_000),
     meRest: env.ME_REST || "http://118.175.0.249:1317",
     meidDaily: Number(env.TRY_MEID_DAILY || 100),
@@ -111,13 +112,41 @@ const revertName = (e) => {
  */
 async function broadcast(ctx, account, calls) {
   const { pub, wal } = ctx;
-  let nonce = await pub.getTransactionCount({ address: account.address, blockTag: "pending" });
   const gasPrice = await ctx.gasPrice();
+  return sendSeq(
+    () => pub.getTransactionCount({ address: account.address, blockTag: "pending" }),
+    calls,
+    (c, nonce) => wal(account).writeContract({ address: c.address, abi: c.abiItems ?? ctx.abi[c.abi], functionName: c.fn, args: c.args, type: "legacy", gas: c.gas ?? GAS[c.fn], gasPrice, nonce, ...(c.value ? { value: c.value } : {}) }),
+    account.address,
+  );
+}
+
+// ---------------- nonce 撞號重試（11/18 穩定度檢查） ----------------
+// Vercel 同時有多個執行個體時，serial() 只擋得住同一個執行個體；兩個執行個體用同一把鑰（tryRelay／tryOp）同時送，
+// 會拿到同一個 pending nonce，後到的那筆被節點拒收（invalid nonce／already known…）。
+// 做法：被拒收（交易根本沒進 mempool）就重讀 pending nonce、隨機等一下再送同一筆；最多 NONCE_RETRIES 次。
+export const NONCE_RETRIES = 4;
+export const isNonceError = (e) => /nonce|already known|replacement transaction|tx already in mempool|account sequence|sequence mismatch/i.test(String(e?.details ?? "") + " " + String(e?.shortMessage ?? "") + " " + String(e?.message ?? e));
+/**
+ * 依序送一串交易（nonce 連號）；遇到 nonce 撞號就重讀 nonce 重送同一筆。
+ * getNonce()→number、send(call, nonce)→hash；回傳 [{step, hash, from}]。sleep 可注入（測試用）。
+ */
+export async function sendSeq(getNonce, calls, send, from, { retries = NONCE_RETRIES, sleep = (ms) => new Promise((ok) => setTimeout(ok, ms)) } = {}) {
+  let nonce = await getNonce();
   const out = [];
   for (const c of calls) {
-    const hash = await wal(account).writeContract({ address: c.address, abi: c.abiItems ?? ctx.abi[c.abi], functionName: c.fn, args: c.args, type: "legacy", gas: c.gas ?? GAS[c.fn], gasPrice, nonce, ...(c.value ? { value: c.value } : {}) });
-    out.push({ step: c.step, hash, from: account.address });
-    nonce++;
+    for (let k = 0; ; k++) {
+      try {
+        const hash = await send(c, nonce);
+        out.push({ step: c.step, hash, from });
+        nonce++;
+        break;
+      } catch (e) {
+        if (!isNonceError(e) || k >= retries) throw e;
+        await sleep(300 + Math.floor(Math.random() * 900));
+        nonce = await getNonce();
+      }
+    }
   }
   return out;
 }
@@ -230,11 +259,8 @@ export async function statsTry(ctx, now = Date.now()) {
   if (!pool.fromBlock) throw new TryError(503, "NO_POOL", "體驗案件清單沒有起始區塊，讀不到計數。");
   const from = BigInt(pool.fromBlock);
   const step = BigInt(pool.logRange ?? 10_000);
-  const logs = [];
-  for (let a = from; a <= latest; a += step) {
-    const b = a + step - 1n < latest ? a + step - 1n : latest;
-    logs.push(...(await pub.getLogs({ address: pool.module, event: ev, fromBlock: a, toBlock: b })));
-  }
+  // 並行＋封存段快取（見 try-quota.js scanLogs；11/18 穩定度檢查：依序掃描 12 月中旬會超過 30 秒）
+  const logs = await scanLogs(pub, { address: pool.module, event: ev }, from, latest, step);
   // 本站自測錢包（Playwright 注入的評審錢包、一次性錢包…，清單 web/public/self-test-addresses.json）不是外部使用者，另計不算進外部
   const self = ctx.selfTest ?? new Set();
   const signed = logs.filter((l) => ids.has(String(l.args.caseId)) && !ours.has(String(l.args.signer).toLowerCase()));
@@ -286,21 +312,35 @@ export async function startTry(ctx, store, body) {
   const bal = await ctx.pub.getBalance({ address: cfg.relay.address });
   if (bal < cfg.minRelay) throw new TryError(503, "DAILY_LIMIT", "今日額度用完（出資帳戶餘額不足），請稍後再試。");
 
-  // 找下一件還停在「已受理」的體驗案件。中途失敗而停在其他狀態的案件（錢包是別人的）自然跳過，不會卡住池子。
+  // 找一件還停在「已受理」的體驗案件並「認領」（11/18 穩定度檢查：兩個請求同時開案曾撞同一件，一個失敗）。
+  //   ①從隨機位置開始找（不同執行個體不會都從第一件開始）；
+  //   ②先單獨送 submitPlan 並等收據——合約只讓狀態「已受理」的案件送件一次，鏈上只有一筆會成功，這就是原子認領；
+  //   ③認領成功才登記評審錢包、送其他步驟；別人先認領了（收據 revert）就換下一件，最多 CLAIM_TRIES 件。
+  // 中途失敗而停在其他狀態的案件（錢包是別人的）自然跳過，不會卡住池子。
+  await topUp(ctx);
   let pc = null;
-  let cs = null;
-  const hint = Number((await store.get("hint")) ?? 0);
-  for (let k = 0; k < pool.cases.length; k++) {
-    const c = pool.cases[(hint + k) % pool.cases.length];
+  let tries = 0;
+  const claimTxs = [];
+  for (const k of pickOrder(pool.cases.length)) {
+    const c = pool.cases[k];
     const st = await ctx.read("module", pool.module, "caseStatus", [BigInt(c.caseId)]);
     if (Number(st[0]) !== 1) continue;
-    pc = c;
-    await store.put("hint", (pool.cases.indexOf(c) + 1) % pool.cases.length);
-    break;
+    if (tries++ >= CLAIM_TRIES) break;
+    const wallets = [c.heirs[0], c.heirs[1], addr].map((x) => getAddress(x));
+    try {
+      const sent = await broadcast(ctx, cfg.op, [{ abi: "module", address: pool.module, fn: "submitPlan", args: [BigInt(c.caseId), c.heirshipVc, c.heirRefs, wallets], step: "經辦送件（繼承人 3 位，第 3 位的錢包是你）" }]);
+      claimTxs.push(...(await waitAll(ctx, sent)));
+      pc = c;
+      break;
+    } catch (e) {
+      if (e instanceof TryError && e.code === "TX_FAILED") continue; // 被別的請求搶先認領：換下一件
+      throw e;
+    }
   }
-  if (!pc) throw new TryError(503, "DAILY_LIMIT", "今日額度用完（事先備好的體驗案件都用掉了），請稍後再試。");
-  cs = await caseOf(ctx, pc.caseId);
-  const out = await advance(ctx, pc, addr, cs, false);
+  if (!pc && tries === 0) throw new TryError(503, "DAILY_LIMIT", "今日額度用完（事先備好的體驗案件都用掉了），請稍後再試。");
+  if (!pc) throw new TryError(503, "BUSY", "同時有好幾位在開案，這次沒搶到案件；請再按一次「開案」。");
+  const cs = await caseOf(ctx, pc.caseId);
+  const out = await advance(ctx, pc, addr, cs, false, claimTxs);
   await store.put(today, mem + 1); // 只有走到「等你簽」才扣額度（鏈上 PlanSubmitted 事件同時成為跨執行個體的計數）
   poolCache = null;
   return { resumed: false, caseId: pc.caseId, ...out };
@@ -310,7 +350,14 @@ export async function startTry(ctx, store, body) {
  * 依鏈上現況把案件推進到「已登記公同共有、2/3、等第 3 位簽」：每一步先看鏈上做過沒有，做過就跳過。
  * 所以上次中途失敗（交易其實已上鏈、只是沒等到收據）再按一次，只補沒做完的步驟。
  */
-async function advance(ctx, pc, addr, cs, resumed) {
+export const CLAIM_TRIES = 3;
+/** 從隨機位置開始的輪轉順序 [s, s+1, …, n-1, 0, …, s-1]（rand 可注入，測試用） */
+export function pickOrder(n, rand = Math.random) {
+  const s = n > 0 ? Math.min(n - 1, Math.floor(rand() * n)) : 0;
+  return Array.from({ length: n }, (_, k) => (s + k) % n);
+}
+
+async function advance(ctx, pc, addr, cs, resumed, pre = []) {
   const { pool, cfg } = ctx;
   await topUp(ctx);
   const caseId = BigInt(pc.caseId);
@@ -343,7 +390,7 @@ async function advance(ctx, pc, addr, cs, resumed) {
     opCalls.push(M("submitConsent", [caseId, BigInt(j), sig], `代送繼承人 ${j + 1} 的 EIP-712 簽章（${j + 1}/3）`));
   }
 
-  const txs = [];
+  const txs = [...pre]; // 認領時已送的 submitPlan（新案）
   const batch = await Promise.all([relayCalls.length ? broadcast(ctx, cfg.relay, relayCalls) : [], opCalls.length ? broadcast(ctx, cfg.op, opCalls) : []]);
   if (batch.flat().length) txs.push(...(await waitAll(ctx, batch.flat())));
   // 覆核登記公同共有（要等完稅證明上鏈）
@@ -449,6 +496,8 @@ export async function infoTry(ctx, store) {
     dailyLimit: ctx.cfg.dailyLimit,
     usedToday: used,
     open: used < ctx.cfg.dailyLimit && bal >= ctx.cfg.minRelay && (!pl || pl.left > 0),
+    // 11/18：關閉時說明原因（前端顯示用）：pool＝案件用完、daily＝24 小時額度、balance＝出資餘額不足
+    closed: pl && pl.left === 0 ? "pool" : used >= ctx.cfg.dailyLimit ? "daily" : bal < ctx.cfg.minRelay ? "balance" : null,
     counter: q.source === "chain" ? "chain" : store.kind,
     window: "24h",
     poolLeft: pl ? pl.left : null,
@@ -462,24 +511,24 @@ export async function faucet(ctx, store, body) {
   const { pool, cfg } = ctx;
   await checkChain(ctx);
   const send = async (calls) => {
-    let nonce = await ctx.pub.getTransactionCount({ address: cfg.relay.address, blockTag: "pending" });
     const gasPrice = await ctx.gasPrice();
-    const out = [];
-    for (const c of calls) {
-      const base = { type: "legacy", gas: c.gas, gasPrice, nonce };
-      const hash =
-        c.kind === "value"
-          ? await ctx.wal(cfg.relay).sendTransaction({ ...base, to: c.to, value: c.value })
-          : await ctx.wal(cfg.relay).writeContract({ ...base, address: c.address, abi: c.abi, functionName: c.fn, args: c.args });
-      out.push({ step: c.step, hash, from: cfg.relay.address });
-      nonce++;
-    }
-    return out;
+    return sendSeq(
+      () => ctx.pub.getTransactionCount({ address: cfg.relay.address, blockTag: "pending" }),
+      calls,
+      (c, nonce) => {
+        const base = { type: "legacy", gas: c.gas, gasPrice, nonce };
+        return c.kind === "value"
+          ? ctx.wal(cfg.relay).sendTransaction({ ...base, to: c.to, value: c.value })
+          : ctx.wal(cfg.relay).writeContract({ ...base, address: c.address, abi: c.abi, functionName: c.fn, args: c.args });
+      },
+      cfg.relay.address,
+    );
   };
   return faucetTry(
     {
       pub: ctx.pub, relay: cfg.relay, send, wait: (sent) => waitAll(ctx, sent), store, dayKey, TryError, getAddress, isAddress,
-      ours: [pool.relay, pool.operator, pool.approver, pool.issuer], dailyLimit: cfg.faucetDaily, minRelay: cfg.minRelay,
+      // 11/18：faucet 每次真的轉出 0.0005 MEC，給它較高的停止線（faucetFloor），刷 faucet 也不會把「自己簽一次」要用的出資餘額吃光
+      ours: [pool.relay, pool.operator, pool.approver, pool.issuer], dailyLimit: cfg.faucetDaily, minRelay: cfg.faucetFloor,
     },
     body,
   );

@@ -13,7 +13,7 @@
 import { SigningCosmWasmClient, CosmWasmClient } from "@cosmjs/cosmwasm-stargate";
 import { DirectSecp256k1HdWallet, makeCosmoshubPath } from "@cosmjs/proto-signing";
 import { GasPrice } from "@cosmjs/stargate";
-import { ME_CONSENT, TRY_ME, isMeAddress, tryCaseId, tryPlan, consentMsg, contractExecutionParams, pickResumable, summarize } from "./try-meconsent-core.js";
+import { ME_CONSENT, TRY_ME, isMeAddress, tryCaseId, tryPlan, consentMsg, contractExecutionParams, pickResumable, summarize, countRecent } from "./try-meconsent-core.js";
 
 const json = (status, body) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -25,6 +25,8 @@ function cfg(env) {
     contract: env.TRY_ME_CONTRACT || ME_CONSENT.contract,
     minBalance: BigInt(env.TRY_ME_MIN_BALANCE || "2000000"),
     gasPrice: GasPrice.fromString(env.TRY_ME_GAS_PRICE || "0.1umec"),
+    rest: env.TRY_ME_REST || ME_CONSENT.rest,
+    dailyOpens: Number(env.TRY_ME_DAILY || TRY_ME.dailyOpens),
   };
 }
 
@@ -79,6 +81,14 @@ export async function handleMeConsent(request, env, now = Date.now) {
   if ([simA, simB, opener].includes(address)) return fail(400, "BAD_ADDRESS", "這是體驗服務自己的位址。");
   const bal = async (a) => BigInt((await q.getBalance(a, ME_CONSENT.denom)).amount);
   if ((await bal(opener)) < c.minBalance) return fail(503, "EMPTY", "體驗服務的測試幣用完了，請通知作者補充。");
+  // 11/18 穩定度檢查：原本只有「每個位址 2 件」，換新位址就能一直開、每件吃掉開案人約 0.013 MEC（約 16 次刷光）。
+  // 加全站 24 小時上限：數開案人最近送出的交易（每次開案＝開案人 1 筆交易），讀不到就照舊放行（不因查詢失敗關掉功能）。
+  try {
+    const used = await openerRecentTxs(c, opener, now());
+    if (used >= c.dailyOpens) return fail(429, "DAILY_LIMIT", `今日 ME 錢包體驗額度用完（24 小時內 ${c.dailyOpens} 件），請明天再來。`);
+  } catch {
+    /* 查不到就不擋 */
+  }
 
   const signer = await SigningCosmWasmClient.connectWithSigner(c.rpc, wallet, { gasPrice: c.gasPrice });
   const caseId = tryCaseId(address, now());
@@ -130,4 +140,11 @@ function reply(c, address, v, extra) {
     }),
     ...extra,
   };
+}
+
+async function openerRecentTxs(c, opener, now) {
+  const q = `events=${encodeURIComponent(`message.sender='${opener}'`)}&order_by=ORDER_BY_DESC&pagination.limit=${c.dailyOpens + 5}`;
+  const r = await fetch(`${c.rest}/cosmos/tx/v1beta1/txs?${q}`, { signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error(`REST ${r.status}`);
+  return countRecent((await r.json()).tx_responses, now);
 }

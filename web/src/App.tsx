@@ -12,6 +12,7 @@ import { How } from "./How";
 import { BrandMark } from "./Visuals";
 import { readLive, type DemoCase, type Live } from "./data";
 import { useStanding } from "./Standing";
+import { ErrorBoundary } from "./ErrorBoundary";
 
 // 圍爐 Hearthround（舊名繼承過戶所）：Demo 主線、股務代理工作台、繼承人頁。
 // 資料：ME 測試網 EVM 第 5b 輪實測紀錄（/demo-case-v5b.json；第 4、5 輪的舊檔保留不刪）；按「即時讀鏈」從測試網讀回，讀不到就退回快照並標示。
@@ -161,6 +162,7 @@ export default function App() {
             <p className="lead">{head.lead}</p>
           </div>
         )}
+        <ErrorBoundary key={tab} where={tab}>
         {["registrar", "heir"].includes(tab) && <LiveBar d={d} live={live} busy={busy} onRead={goLive} />}
         {err && <p className="err" role="alert">讀不到示範資料：{err}。請重新整理；若持續發生，可能是網站正在更新。</p>}
         {!d && !err && ["cases", "registrar", "heir"].includes(tab) && <div aria-busy="true"><span className="skel" /><span className="skel" style={{ width: "70%" }} /></div>}
@@ -174,6 +176,7 @@ export default function App() {
         {tab === "estate" && <Estate />}
         {tab === "plan" && <Plan />}
         {tab === "tx" && <TxLookup hash={txq} />}
+        </ErrorBoundary>
       </main>
 
       <footer className="wrap">

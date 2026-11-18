@@ -36,3 +36,4 @@ spike/evm/out-local-*.json
 # 「自己簽一次」本機 wrangler pages dev 的金鑰（2026-11-12）
 .dev.vars
 *.dev.vars
+tools/_healthcheck.log

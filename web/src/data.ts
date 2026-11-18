@@ -217,6 +217,9 @@ export async function rpc(method: string, params: unknown[]) {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
     signal: AbortSignal.timeout(10000),
+  }).catch((e) => {
+    // 11/18：逾時／斷線改成白話（原本畫面會出現英文 "signal timed out"）
+    throw new RpcError(e?.name === "TimeoutError" || e?.name === "AbortError" ? "測試網 10 秒沒有回應（逾時）" : "連不上讀鏈代理（網路中斷？）");
   });
   // 節點對 eth_call 失敗回 HTTP 200＋error；代理掛掉回 502 也帶 JSON。先試著讀 JSON 裡的 error。
   const j = await r.json().catch(() => null);
@@ -231,7 +234,9 @@ export async function balanceOf(token: string, holder: string): Promise<string> 
 }
 
 async function didInfo(did: string) {
-  const r = await fetch(`/api/me/metaearth/did/didInfo?did=${did}`, { signal: AbortSignal.timeout(10000) });
+  const r = await fetch(`/api/me/metaearth/did/didInfo?did=${did}`, { signal: AbortSignal.timeout(10000) }).catch((e) => {
+    throw new Error(e?.name === "TimeoutError" || e?.name === "AbortError" ? "ME 測試網 10 秒沒有回應（逾時）" : "連不上 ME 測試網代理");
+  });
   if (!r.ok) throw new Error(`ME REST 回 ${r.status}`);
   const j = await r.json();
   const h = r.headers.get("grpc-metadata-x-cosmos-block-height");

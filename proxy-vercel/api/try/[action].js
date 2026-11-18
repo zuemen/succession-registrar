@@ -4,7 +4,7 @@
 import { handle as handleTryEntry, preflight } from "../../lib/try-entry.js";
 import { withCors } from "../../lib/cors.js";
 
-const ME_NAMES = ["TRY_ME_MNEMONIC", "TRY_ME_RPC", "TRY_ME_CONTRACT", "TRY_ME_MIN_BALANCE", "TRY_ME_GAS_PRICE"];
+const ME_NAMES = ["TRY_ME_MNEMONIC", "TRY_ME_RPC", "TRY_ME_CONTRACT", "TRY_ME_MIN_BALANCE", "TRY_ME_GAS_PRICE", "TRY_ME_REST", "TRY_ME_DAILY"];
 const meEnv = () => Object.fromEntries(ME_NAMES.filter((k) => process.env[k]).map((k) => [k, process.env[k]]));
 
 const handle = async (request) => {

@@ -1,0 +1,52 @@
+{
+ "base": "https://succession-registrar.pages.dev",
+ "tag": "1118-before",
+ "at": "2026-11-18T10:13:06",
+ "n": 2,
+ "start": [
+  {
+   "address": "0x6be38d883cfb274df4e1fffd4c97ca4b212db42e",
+   "status": 502,
+   "ok": false,
+   "code": "UPSTREAM",
+   "error": "體驗服務沒有回應（HTTP 502），請稍後再試。",
+   "caseId": null,
+   "resumed": null,
+   "sec": 13.2,
+   "txs": []
+  },
+  {
+   "address": "0x4288d772fc5fbca0b38de7a555ecfb1a9f29d4db",
+   "status": 200,
+   "ok": true,
+   "code": null,
+   "error": null,
+   "caseId": "26",
+   "resumed": false,
+   "sec": 22.0,
+   "txs": [
+    "0xe602800f18f96d3f3baea0eaa8d51d050f454335c9d14cc4ac15c423e3e0cbba",
+    "0xc87b139cb808ef80d7bce4deb2910e673bb307a2dac1a4aac8f0c1e83a34489b",
+    "0x997d58065e9318f7d460a7f8c273cc57bc0959240cba1f511405b8e0dd7bea7b",
+    "0x622cb9febef99f7707ee302fa60577503fe04a4dde80f5a20431f773fa63a2fa",
+    "0xec62ea37fc3afb3d9cc03c6cc9efbe54ce479136fab2af974a292bf2aeba09a6",
+    "0x22497a64d51e28d2712a43de69d8e666295e16682ab6433b079729ff9eac5eec",
+    "0xed82bb57d21b39b4b32ba2adc1660e6dfb58b58d2f3c3218e8478a6762158785",
+    "0x99d277db39034a619cd9053e28ffa92a59df5472dc7b8927694d415fdb86d982"
+   ]
+  }
+ ],
+ "sign": [
+  {
+   "address": "0x4288d772fc5fbca0b38de7a555ecfb1a9f29d4db",
+   "caseId": "26",
+   "status": 200,
+   "ok": true,
+   "code": null,
+   "error": null,
+   "sec": 15.1,
+   "shares": "3000"
+  }
+ ],
+ "sameCase": false
+}

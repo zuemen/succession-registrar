@@ -19,7 +19,7 @@
 // 不用 node:crypto（Cloudflare Functions 沒開 nodejs_compat 也要能打包）：雜湊用 viem，secp256k1 公鑰解壓縮用 BigInt。
 import { getAddress, isAddress, keccak256, sha256, ripemd160, encodeAbiParameters, toBytes, bytesToHex, hashTypedData, recoverTypedDataAddress } from "viem";
 import { CONSENT_TYPES, consentDomain, walletTypedData, planHashOf, TRY_CHAIN_ID } from "./try-derive.js";
-import { usedOf } from "./try-quota.js";
+import { usedOf, scanLogs } from "./try-quota.js";
 
 export const ME_REST_DEFAULT = "http://118.175.0.249:1317";
 export const DID_RE = /^[1-9][0-9]{9,15}$/;
@@ -424,11 +424,8 @@ export async function meidStats(h, now = Date.now()) {
   const latest = await h.ctx.pub.getBlockNumber();
   const from = BigInt(meid.regMeFromBlock);
   const step = BigInt(meid.logRange ?? 10_000);
-  const logs = [];
-  for (let a = from; a <= latest; a += step) {
-    const b = a + step - 1n < latest ? a + step - 1n : latest;
-    logs.push(...(await h.ctx.pub.getLogs({ address: meid.regMe, event: ev, fromBlock: a, toBlock: b })));
-  }
+  // 並行＋封存段快取（見 try-quota.js scanLogs；11/18 穩定度檢查）
+  const logs = await scanLogs(h.ctx.pub, { address: meid.regMe, event: ev }, from, latest, step);
   const st = await Promise.all(meid.cases.map((c) => rd(h, "module", meid.module, "caseStatus", [BigInt(c.caseId)])));
   const body = {
     ...countMeIds(logs, h.cfg.relay.address),

@@ -1,50 +1,50 @@
 {
   "base": "https://succession-registrar.pages.dev",
   "tag": "live",
-  "at": "2026-11-18T09:33:24+0800",
+  "at": "2026-11-18T10:29:29+0800",
   "note": "11/17 完整版端到端；Playwright 注入拋棄鑰錢包；交易打 ME 測試網 EVM（chain 400）。ME ID 用測試網既有測試帳號。",
-  "judgeAddress": "0x633cCb2d8593A19119F3b6BdDC10A3ff37C79811",
+  "judgeAddress": "0xb5Cbbcf414F29147a49D51Ab9d6Bf0c380403020",
   "chrome": {
-    "chainStatus": "ME 測試網・即時\n・區塊 5,378,648",
+    "chainStatus": "ME 測試網・即時\n・區塊 5,379,335",
     "footNote": "ME 測試網上的示範，不是正式申報或過戶。示範人物、戶政、國稅局、法院是模擬；「用你的 ME ID 參加」與丙公司案讀的是 ME 鏈上真實的 ME ID（只做唯讀查詢）。不是 MetaEarth 官方產品。",
     "meLinks": "有 ME ID？用你的 ME ID 參加 →　有 ME 錢包擴充：走 ME 鏈原生合約，三人簽齊當場撥 MEC →",
     "meidLink": {
       "hash": "#try/meid",
-      "top": 289
+      "top": 238
     },
     "meWalletLink": {
       "hash": "#try/me-wallet",
-      "top": 0
+      "top": -0.0
     }
   },
   "home": {
     "problem": "持有人走了，私鑰還在。\n但誰都不該一個人動它。",
     "feedRows": 10,
-    "feedFirst": "區塊 5,367,859\n2026/11/17 18:48:34\n在世時撤回：0.0001 MEC（計畫 5）本站測試 0x46a01d…f1b793\n0x1b9791d2…587621",
-    "standingStamp": "即時　ME 測試網 EVM 區塊 5,378,650｜讀取時間 2026/11/18 09:33:43\n重讀"
+    "feedFirst": "區塊 5,379,328\n2026/11/18 10:29:14\n覆核分割：股份依份數撥出（案號 38）\n0x3ad17944…98eb1a",
+    "standingStamp": "即時　ME 測試網 EVM 區塊 5,379,337｜讀取時間 2026/11/18 10:30:06\n重讀"
   },
   "try": {
-    "poolLine": "體驗名額還剩 35 件（共 52 件，24 小時內已用 6／50；以鏈上事件數計，跨伺服器執行個體有效）",
-    "startSeconds": 21.0,
+    "poolLine": "體驗名額還剩 32 件（共 52 件，24 小時內已用 9／20；以鏈上事件數計，跨伺服器執行個體有效）",
+    "startSeconds": 28.0,
     "signSeconds": 13.8,
     "txs": [
-      "0x2327228cc4059562f766e8e9c658b7fdc368c74c49f278ca2f1e0ec9598848b2",
-      "0xb7ddab67c9f1ce29391995b9cf5f99c7c92b5c47465ff9e2a878333fc959de8f",
-      "0xf4c10d5971f4669e5d8aa66d1fd9410e514d2c4f46ac8dbf6ec46a6b53aa1c8c",
-      "0x91acb24d8d3339b18672d046d0eeecc6aed7053fb963af36ed84e8a883d3cbaa",
-      "0xde3851aa24d9b402926008006fe3a90bcb6d551bb545e39b44657e534a939877",
-      "0x13b3456d7b8a52412021b130b26fb4b35d5e734a4487c52933de237729a6d41a",
-      "0xc899f9e2d65f5d5308d8a76627e07df7ac8fc812ed232b17a8df54bb2840a6e4",
-      "0x99fcc888e7c7234c0cd33a6a7f919cb5b209b2517c9828d5e7bd4b6d727f6d16",
-      "0xdf7808e077c1e7514a39ecd3eb343f6dbc3036180837f0962500289ff817feed",
-      "0x13977aa7fc1ad6b13fa623d5bf223eda4d600ad83bec493c46e5a103b5ae7bd7"
+      "0x8306e8b869084bcbc911be9e06afedd9682032c850d9bd18a5aa0e321088da3a",
+      "0x54276efef81e6596b88b6023c0e73a5bb9a8e303c4e007571aff2f7c40971f3e",
+      "0x59b9414db5db85455a1e6a874a4e92cd74d4332a64df4a6218ac8dbd56eab4c8",
+      "0x736585e475645efada227d73302b67a13914c0e37cdead0e8010bb7586ac851b",
+      "0xa52c072d89d457b628e0c5be5f659131e50488dc417d638ed09bc979e5f0561b",
+      "0xfa83ff62d157ed9b5f566140ba71f3a381ec46fa6550caeb8bfe9b78e042fe55",
+      "0xa924b051aca9671af7b7f14e5a97e58e40898922150c50870f2ff48d7e996f8d",
+      "0x0f629b60c7436cb54454347f9bdf7bd1ad4396488a799bd0736192c0076533ea",
+      "0x8cacf0f4d38ef3f92a7f9f2c982dc73a02be9248ebdad03319a97f927e0c428e",
+      "0x1711c80d8c2de827e1555445a614f9ebff8ff92b6fedc249ae6da3b4361e0a0a"
     ],
     "sharesOnChain": 3000,
     "infoAfter": {
-      "poolLeft": 34,
+      "poolLeft": 31,
       "poolSize": 52,
-      "usedToday": 7,
-      "dailyLimit": 50,
+      "usedToday": 10,
+      "dailyLimit": 20,
       "counter": "chain",
       "open": true
     }
@@ -66,76 +66,76 @@
       "realCasesTotal": 6,
       "realCasesLeft": 5
     },
-    "card": "用你的 ME ID 參加\n有 ME ID 的人才需要；沒有的話，上面的「自己簽一次」就是完整體驗\n\n輸入你的 ME ID 號碼，伺服器直接讀 ME 鏈上公開的身分資料（DidInfo）與主帳戶公鑰型別（同一個區塊高度）， 寫進圍爐的正式身分註冊表合約，並告訴你：你的 KYC 等級、分到股份時會撥到哪個錢包。\n\n已有 7 個 ME 鏈上的真 ME ID 寫進正式身分註冊表（其中 2 個是透過本站「用你的 ME ID 參加」寫入）， 真 ME ID 案件完成 0 件，可參加的名額還剩 5／6 件（鏈上讀回：正式身分註冊表 MeDidInfoRelayed 事件（不同 ME ID 雜湊，排除 meHeight＝1 的模擬資料），到區塊 5,378,661；含 ME 測試網既有的測試帳號，不是模擬身分）\n\nME ID 號碼  讀取並寫進合約\n\n只讀 ME 鏈上任何人都查得到的欄位（等級、狀態、子帳戶、主帳戶），不讀姓名證件。號碼本身不上鏈，合約只存雜湊。防濫用：同一個 ME ID 24 小時內最多寫 1 次，全站 24 小時有上限（都以鏈上紀錄計）。\n\n你的 ME ID 已在合約裡、和 ME 鏈一致：等級 2、收股錢包來源 子帳戶（sub_account）（上次寫入時的 ME 高度 5,293,618）。\n\nKYC 等級（ME 鏈上）\tKYC_LEVEL_TWO → 合約寫 2\n狀態\tDID_STATUS_ACTIVE\n子帳戶\tme17hyysjwl8mgtaqpwumpksezc4wjgfvvz8da9xa＝EVM 0xf5c84849df3ed0be802ee6c3686458aba484b182\n主帳戶\tme18yfque5f77pauhdgaeuy2tp5zl0hr7gv4h3vwp（Cosmos 型 secp256k1）\n收股錢包（合約依規則算）\t0xf5c84849Df3eD0bE802ee6c3686458Aba484b182，可直接收股\n讀取高度\tME 區塊 5,378,661（DidInfo 與主帳戶同一高度）\n\n任何人都可以照上面的高度，到 ME 測試網 R"
+    "card": "用你的 ME ID 參加\n有 ME ID 的人才需要；沒有的話，上面的「自己簽一次」就是完整體驗\n\n輸入你的 ME ID 號碼，伺服器直接讀 ME 鏈上公開的身分資料（DidInfo）與主帳戶公鑰型別（同一個區塊高度）， 寫進圍爐的正式身分註冊表合約，並告訴你：你的 KYC 等級、分到股份時會撥到哪個錢包。\n\n已有 7 個 ME 鏈上的真 ME ID 寫進正式身分註冊表（其中 2 個是透過本站「用你的 ME ID 參加」寫入）， 真 ME ID 案件完成 0 件，可參加的名額還剩 5／6 件（鏈上讀回：正式身分註冊表 MeDidInfoRelayed 事件（不同 ME ID 雜湊，排除 meHeight＝1 的模擬資料），到區塊 5,379,351；含 ME 測試網既有的測試帳號，不是模擬身分）\n\nME ID 號碼  讀取並寫進合約\n\n只讀 ME 鏈上任何人都查得到的欄位（等級、狀態、子帳戶、主帳戶），不讀姓名證件。號碼本身不上鏈，合約只存雜湊。防濫用：同一個 ME ID 24 小時內最多寫 1 次，全站 24 小時有上限（都以鏈上紀錄計）。\n\n你的 ME ID 已在合約裡、和 ME 鏈一致：等級 2、收股錢包來源 子帳戶（sub_account）（上次寫入時的 ME 高度 5,293,618）。\n\nKYC 等級（ME 鏈上）\tKYC_LEVEL_TWO → 合約寫 2\n狀態\tDID_STATUS_ACTIVE\n子帳戶\tme17hyysjwl8mgtaqpwumpksezc4wjgfvvz8da9xa＝EVM 0xf5c84849df3ed0be802ee6c3686458aba484b182\n主帳戶\tme18yfque5f77pauhdgaeuy2tp5zl0hr7gv4h3vwp（Cosmos 型 secp256k1）\n收股錢包（合約依規則算）\t0xf5c84849Df3eD0bE802ee6c3686458Aba484b182，可直接收股\n讀取高度\tME 區塊 5,379,351（DidInfo 與主帳戶同一高度）\n\n任何人都可以照上面的高度，到 ME 測試網 R"
   },
   "plan": {
-    "address": "0x49d33A799df54Fd6c8716A4DEf802c4234FCAe96",
-    "planId": "6",
+    "address": "0x4237A961F1f909CA2A236e4D6853Cf58809A1a69",
+    "planId": "7",
     "afterDeposit": {
       "plan-mec": "0.0001 MEC",
       "plan-dusd": "50 dUSD",
-      "plan-nft": "dART #4214…0614"
+      "plan-nft": "dART #3780…9897"
     },
     "afterWithdraw": {
       "plan-mec": "0 MEC",
       "plan-dusd": "0 dUSD",
       "plan-nft": "無"
     },
-    "wallet": "你的錢包（鏈上讀回，區塊 5,378,683）：0.000491 MEC、100 dUSD、 dART #4214…0614 在你的錢包",
+    "wallet": "你的錢包（鏈上讀回，區塊 5,379,373）：0.000491 MEC、100 dUSD、 dART #3780…9897 在你的錢包",
     "txs": [
       [
         "✓ 撤回 0.0001 MEC",
-        "0x0faf7c8257d1de852cf47d25e65526850cdb226215a7087a62d172c909cad241"
+        "0xe31caa7fab07fe51570f783c2cdc298600f2dbbee675545818b4655ae2af5c4d"
       ],
       [
-        "✓ 撤回 dART #4214…0614",
-        "0x5a2f361e91d1900acbb2bdb50cc538e08858362e8b1e43b240b408d3d3e6e250"
+        "✓ 撤回 dART #3780…9897",
+        "0x4993594a2fa7dff0d336d8dec0cc0c4106a7969dd3b1bc490e472976f62b13b9"
       ],
       [
         "✓ 撤回 50 dUSD",
-        "0x015ea471e9d36109414a63d094ef9c7eae7a736f1c947ec38369c47025a043d4"
+        "0x6a54c4de8f1de17736d66921dcdddf77f4f505adbf4813b627c0560d66adc259"
       ],
       [
         "✓ 存入 0.0001 MEC（depositMEC）",
-        "0x6c56f9253d3c369ebe72b49c7063fa2aa5397fa54a8a006cd1407607a0f5751f"
+        "0x762e0c70d9634638aa8ad0f97689c8412cd16858f677b41178ce37b8807a35c2"
       ],
       [
-        "✓ 存入 dART #4214…0614（depositNFT）",
-        "0x6f6ae9d65baad4e8257ab78f698bfab7d38d29bead0227800c1635a03750646b"
+        "✓ 存入 dART #3780…9897（depositNFT）",
+        "0xb4c7e06328d4325da2384014e85b0cf6d6b68d49564fde136636ce4ea792b9fc"
       ],
       [
-        "✓ 授權金庫拉 dART #4214…0614（approve）",
-        "0x1512d30e044b9a033b73951453d6ec1b23be64d51ec443272be15f0b52e35707"
+        "✓ 授權金庫拉 dART #3780…9897（approve）",
+        "0x0d7e1dc9ceef451f58636b8f01aad01b83fedad62b60d5200d2f27bafa0335d1"
       ],
       [
         "✓ 存入 50 dUSD（depositERC20）",
-        "0x8ff3cd6d221769d831cc4675ebe866497013dc10a570008585539089fd705a78"
+        "0x1c3853994c3703c6ee7f172a8b90b815a9de46dfe0a552bb3252df24ebe7fb38"
       ],
       [
         "✓ 授權金庫拉 50 dUSD（approve）",
-        "0x7d071a6bb3a1c6898585f46941b64c6c7b358d35f066f6ea185c1117b6470ada"
+        "0x506c85e042b827b729a8ad35fb43e43e40910187eb873f716e10f37e11b1b05c"
       ],
       [
         "✓ 建立遺產計畫 setupPlan",
-        "0x0432c8abc2176c947955598e1a1e2c4e87b734fb140b09b1914630ae197d9c9a"
+        "0x49f322be76219db0c1abbc6c59c3ab1948eda74af1bb21f227ee1626db7a7008"
       ],
       [
         "✓ 鑄 100 dUSD（示範）給你",
-        "0xe0b11dd35463fea51ff393913551530afaf2abd3a3726e79e025a948aac7e65a"
+        "0x2063cd867849a745db22956b87bac3f9956aa32261691c5bdfe7f3babc31ccbf"
       ],
       [
         "✓ 鑄 1 枚 dART（示範 NFT）給你",
-        "0xc213f00a4118302c08fd34fdad412c4c02cc43da9cc841a5aa4ae973f438be29"
+        "0x438fb960d711a255b964e04dcf5959b6a131f54a57d0f9c4c3293da859f4cedb"
       ],
       [
         "✓ 代付 0.0005 MEC 當 gas",
-        "0x1c6e0dec0786a9463a735970124eea3aa2172c9baee28762b863537704efb417"
+        "0xacd5b2afb7e6f957cb1ce10a48f4627b8ba94169acfef5419e2ff3cf169fb8ad"
       ]
     ],
     "errors": []
   },
   "estate": {
-    "estate-stamp": "即時　ME 測試網 EVM 區塊 5,378,685｜讀取時間 2026/11/18 09:36:39\n重讀",
+    "estate-stamp": "即時　ME 測試網 EVM 區塊 5,379,375｜讀取時間 2026/11/18 10:33:14\n重讀",
     "module-consents": " 2/3",
     "vault-consents": " 2/3",
     "row-mec": "原生幣 MEC\n\n0.01\n\nMEC 在金庫｜繼承人名下：還沒撥",

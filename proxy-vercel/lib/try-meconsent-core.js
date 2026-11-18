@@ -13,11 +13,12 @@ export const ME_CONSENT = Object.freeze({
 // 體驗案件參數（umec；1 MEC＝1e8 umec）
 export const TRY_ME = Object.freeze({
   escrow: "300000", // 開案存入 0.003 MEC，齊了照比例撥給三位繼承人
-  gasGrant: "1000000", // 評審錢包餘額不足時補 0.01 MEC 手續費（一次同意約 0.00003 MEC）
-  gasGrantBelow: 300000n,
+  gasGrant: "200000", // 評審錢包餘額不足時補 0.002 MEC 手續費（一次同意約 0.00003 MEC，夠 60 次以上；11/18 由 0.01 調降，避免換位址刷光開案人）
+  gasGrantBelow: 100000n,
   simTopUp: "2000000",
   simTopUpBelow: 500000n,
   perAddress: 2, // 同一個 me1 位址最多開 2 件
+  dailyOpens: 12, // 11/18：全站 24 小時最多開 12 件（以開案人在鏈上送出的交易數計，跨執行個體有效）
   shares: [3333, 3333, 3334], // [模擬繼承人甲, 模擬繼承人乙, 你]
 });
 
@@ -82,4 +83,12 @@ export function summarize(v) {
     escrow: v.escrow,
     releasedHeight: v.released_height ?? null,
   };
+}
+
+/** 11/18：開案人最近 24 小時送出幾筆交易（REST tx 搜尋的結果 → 數量）。txs＝tx_responses（新到舊）。 */
+export function countRecent(txResponses, now = Date.now(), windowMs = 86_400_000) {
+  return (txResponses ?? []).filter((t) => {
+    const at = Date.parse(t?.timestamp ?? "");
+    return Number.isFinite(at) && now - at < windowMs;
+  }).length;
 }

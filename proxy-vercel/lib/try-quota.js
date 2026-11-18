@@ -55,6 +55,49 @@ export async function logsIn(pub, { address, event, args }, from, to) {
   return out;
 }
 
+// ---------------- 從固定起點掃到最新區塊（stats／meid-stats 用） ----------------
+// 11/18 穩定度檢查：原本逐段「依序」eth_getLogs，掃描範圍每天約多 17,600 塊（4.9 秒一塊），
+// 推估 12 月中旬單次要 50 段以上、超過前端 30 秒與 Vercel 60 秒上限，計數會讀不到。
+// 改成：①同時最多 SCAN_CONCURRENCY 段並行；②已經「封存」的段（終點比最新區塊早 SEAL_LAG 塊以上，內容不會再變）
+//   在同一個執行個體內記住結果，下次只補新的段。回傳順序與依序掃描相同。
+export const SCAN_CONCURRENCY = 6;
+const SEAL_LAG = 64n;
+const sealed = new Map();
+export const clearScanCache = () => sealed.clear();
+/**
+ * @param pub   viem public client（只用 getLogs）
+ * @param q     { address, event, key? }  key：快取命名空間（預設 address＋event 名）
+ * @param from  起始區塊（bigint）
+ * @param latest 最新區塊（bigint）
+ * @param step  每段塊數（≤ 10,000）
+ */
+export async function scanLogs(pub, q, from, latest, step = 10_000n, concurrency = SCAN_CONCURRENCY) {
+  const segs = [];
+  for (let a = from; a <= latest; a += step) segs.push([a, a + step - 1n < latest ? a + step - 1n : latest]);
+  const ns = q.key ?? `${String(q.address).toLowerCase()}:${q.event?.name}`;
+  const out = new Array(segs.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < segs.length) {
+      const k = next++;
+      const [a, b] = segs[k];
+      const ck = `${ns}:${a}:${b}`;
+      if (sealed.has(ck)) {
+        out[k] = sealed.get(ck);
+        continue;
+      }
+      const logs = await pub.getLogs({ address: q.address, event: q.event, fromBlock: a, toBlock: b });
+      if (b - a + 1n === step && b + SEAL_LAG < latest) {
+        if (sealed.size > 5_000) sealed.clear();
+        sealed.set(ck, logs);
+      }
+      out[k] = logs;
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(concurrency, segs.length) }, worker));
+  return out.flat();
+}
+
 // 快取鍵含「最新區塊」：同一塊內重複查才用快取；有新區塊（含我們自己剛送的交易）就重讀，不會讀到舊數字
 const cache = new Map();
 async function cached(key, fn) {
