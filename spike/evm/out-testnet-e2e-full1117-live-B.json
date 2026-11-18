@@ -1,51 +1,51 @@
 {
   "base": "https://succession-registrar.pages.dev",
   "tag": "live",
-  "at": "2026-11-18T10:33:47+0800",
+  "at": "2026-11-18T15:45:51+0800",
   "note": "11/17 完整版端到端；Playwright 注入拋棄鑰錢包；交易打 ME 測試網 EVM（chain 400）。ME ID 用測試網既有測試帳號。",
-  "judgeAddress": "0xBB145AEd3b0B20E06155B4aD7Be2561Fa9f8C40a",
+  "judgeAddress": "0xDe9De3592D5C65827c7807339d387C00fc9E0Cf1",
   "pages": {
-    "demo@1280": {
+    "demo@1440": {
       "overflowPx": 0,
       "minFont": 15,
       "small": []
     },
-    "estate@1280": {
+    "estate@1440": {
       "overflowPx": 0,
       "minFont": 15,
       "small": []
     },
-    "plan@1280": {
+    "plan@1440": {
       "overflowPx": 0,
       "minFont": 15,
       "small": []
     },
-    "registrar@1280": {
+    "registrar@1440": {
       "overflowPx": 0,
       "minFont": 15,
       "small": []
     },
-    "heir@1280": {
+    "heir@1440": {
       "overflowPx": 0,
       "minFont": 15,
       "small": []
     },
-    "try@1280": {
+    "try@1440": {
       "overflowPx": 0,
       "minFont": 15,
       "small": []
     },
-    "tx@1280": {
+    "tx@1440": {
       "overflowPx": 0,
       "minFont": 15,
       "small": []
     },
-    "cases@1280": {
+    "cases@1440": {
       "overflowPx": 0,
       "minFont": 15,
       "small": []
     },
-    "how@1280": {
+    "how@1440": {
       "overflowPx": 0,
       "minFont": 15,
       "small": []
