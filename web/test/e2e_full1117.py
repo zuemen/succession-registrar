@@ -266,7 +266,8 @@ def flow(p, rec):
             p2.on("console", lambda m, e2=e2: m.type == "error" and e2.append(m.text))
             p2.on("pageerror", lambda e, e2=e2: e2.append(str(e)))
             p2.goto(f"{BASE}/#try")
-            card = p2.locator(".wopt").filter(has_text="ME 錢包（Chrome 擴充")
+            # 11/18（R1118-05）：沒偵測到擴充時 ME 錢包收成一行附註、偵測到才是卡片；兩種都保留 id="me-wallet"
+            card = p2.locator("#me-wallet").filter(has_text="ME 錢包（Chrome 擴充")
             card.first.wait_for(timeout=60_000)
             time.sleep(2)
             card.first.scroll_into_view_if_needed()

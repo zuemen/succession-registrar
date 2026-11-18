@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { useStanding } from "./Standing";
 import { Gather } from "./Visuals";
 import { TxLink } from "./TxLink";
-import { n } from "./data";
+import { LOCK_GAP, n } from "./data";
 
 // 首頁（11/17 第二次改版：一屏一件事）：首屏一句話＋線條示意圖 → 唯一的證據 → 親自試。
 // 數字照實：常駐案件＝讀鏈（useStanding）；外部真簽＝/api/try/stats（已排除本站自測錢包）；名額＝/api/try/info。
@@ -41,7 +41,7 @@ export function Home({ st }: { st: ReturnType<typeof useStanding> }) {
             <span>持有人走了，私鑰還在。</span>
             <span className="soft">但誰都不該一個人動它。</span>
           </h1>
-          <p className="say">圍爐把 ME ID 用戶的鏈上遺產鎖在一起：繼承人全部用自己的錢包簽完才分出去，少一人簽，一樣都不動。</p>
+          <p className="say">ME ID 持有人生前放進圍爐金庫的遺產（MEC、NFT，延伸到股份），死亡證明上鏈後就鎖住：繼承人全部用自己的錢包簽完才分出去，少一人簽，一樣都不動。</p>
           <div className="acts">
             <a className="btn" href="#try" data-testid="hero-cta">
               親自簽一次
@@ -62,11 +62,27 @@ export function Home({ st }: { st: ReturnType<typeof useStanding> }) {
 
       <section className="proof" aria-labelledby="proof-h">
         <h2 id="proof-h">
-          一般證券型代幣，1 筆交易就轉走 9,000 股；
+          握著死者的私鑰，1 筆就能撤走金庫裡的遺產；
           <br className="wide" />
-          圍爐少 1 人簽，0 股移動。
+          圍爐鎖定之後，握著私鑰也撤不回。
         </h2>
-        <div className="duel">
+        <p className="row-tag">過世持有人放進金庫的 MEC、代幣、NFT</p>
+        <div className="duel duel-main" data-testid="vault-duel">
+          <div>
+            <p className="num bad">撤走<span>・1 筆交易</span></p>
+            <p className="what">沒有鎖：死亡錨點已上鏈、還沒鎖定時，握著死者私鑰送出撤回，金庫裡的 0.0001 MEC 被領走（案件 G）。</p>
+            <p className="src">交易 <TxLink h={LOCK_GAP.g.tx} n={8} />・區塊 {LOCK_GAP.g.block.toLocaleString()}・成功</p>
+          </div>
+          <div>
+            <p className="num good">撤不回<span>・IsLocked</span></p>
+            <p className="what">圍爐：死亡錨點上鏈並鎖定後，握著死者私鑰送出同樣的撤回，被合約擋下、鏈上回滾（案件 H）。</p>
+            <p className="src">交易 <TxLink h={LOCK_GAP.h.tx} n={8} />・區塊 {LOCK_GAP.h.block.toLocaleString()}・reverted</p>
+          </div>
+        </div>
+        <p className="fine-note">案件 G、H 的人物與身分是模擬；ME 測試網實測（11/18）。圍爐只鎖得住生前放進金庫的資產。</p>
+
+        <p className="row-tag row-ext">延伸：證券型代幣股份</p>
+        <div className="duel duel-ext" data-testid="shares-duel">
           <div>
             <p className="num bad">{C ? `${n(C.measures.sharesMoved)} 股` : "9,000 股"}<span>・{C ? C.measures.transactions : 1} 筆交易</span></p>
             <p className="what">一般證券型代幣（對照組）：發行方一筆強制轉移就搬走。</p>
@@ -85,7 +101,7 @@ export function Home({ st }: { st: ReturnType<typeof useStanding> }) {
 
       <section className="tryit" aria-labelledby="try-h">
         <h2 id="try-h">你來簽最後一個名。</h2>
-        <p className="say">前兩位繼承人已經簽好。你一簽，9,000 股在測試網上分成三份，3,000 股進你的錢包。</p>
+        <p className="say">你當一件遺產案的第 3 位繼承人，簽最後一個名。前兩位已經簽好；你一簽，案件在測試網上分割，示範股份 3,000 股進你的錢包。</p>
         <ol className="stepline">
           <li><b>連錢包</b><span>MetaMask 或一次性測試錢包</span></li>
           <li><b>開案</b><span>伺服器代付手續費，停在 2/3</span></li>

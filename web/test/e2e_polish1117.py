@@ -11,7 +11,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import selftest_addrs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-BASE = sys.argv[1] if len(sys.argv) > 1 else "https://succession-registrar.pages.dev"
+# 11/18：預設改本機（會開案、送交易），要打正式站須明確傳網址
+BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8788"
 RPC = "http://118.175.0.249:8545"
 OUT = ROOT / "spike/evm/out-testnet-e2e-polish1117-live.json"
 SHOTS = ROOT / "docs/screenshots/live"

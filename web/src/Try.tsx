@@ -141,7 +141,7 @@ export function Try() {
 
       <div className="tryline" role="status">
         <p>
-          只做鏈下簽名（EIP-712），不花錢、不送交易。外部錢包真簽{" "}
+          不花錢、只簽一個名，簽完拿到 3,000 股示範股份。外部錢包真簽{" "}
           {stats === null && "讀取中"}
           {stats === "fail" && "目前讀不到"}
           {stats && stats !== "fail" && <><b data-testid="ext-signatures">{stats.signatures}</b> 次／<b>{stats.addresses}</b> 個位址</>}
@@ -150,7 +150,8 @@ export function Try() {
         <PoolLine info={info} />
       </div>
       <details className="fine">
-        <summary>這次體驗的細節（誰付 gas、身分、計數方式）</summary>
+        <summary>這次體驗的細節（誰付 gas、身分、計數方式、技術）</summary>
+        <p>你簽的是 EIP-712 結構化資料（鏈下簽名），錢包不會送交易；網路是 ME 測試網 EVM（鏈編號 400）。ME 錢包擴充走另一條路：ME 鏈原生 CosmWasm 的 heir-consent 合約，是另一件迷你案件。</p>
         <p>交易由伺服器的拋棄式測試帳號代送，所以你不需要有 MEC。你的身分是示範身分註冊表裡的模擬 ME ID（KYC 2，模擬），股票是測試網上的示範股，沒有價值。每個位址限體驗 1 次。</p>
         {stats && stats !== "fail" && (
           <p>
@@ -219,6 +220,9 @@ export function Try() {
               </p>
               <Identity f={sg.formal ?? st?.formal} />
               <TxList txs={sg.txs} />
+              <p className="next-meid" data-testid="next-meid">
+                <b>下一步</b>：你剛才的身分是示範註冊表裡的模擬 ME ID。有 ME ID 嗎？<a href="#try/meid">輸入號碼，看網站從 ME 鏈讀回你的驗證等級 →</a>
+              </p>
               {w?.kind !== "burner" && st && (
                 <button onClick={watch}>把代幣 {st.symbol} 加到錢包</button>
               )}

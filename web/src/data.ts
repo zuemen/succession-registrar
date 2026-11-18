@@ -70,6 +70,14 @@ export const S_PEOPLE: Record<string, string> = { spouse: "配偶（母親）", 
 /** 丙公司案：測試網上的 ME ID；1788228745701 是被繼承人。MEMBER 是隊員那一格的代號（資料檔裡的鍵），不是號碼。 */
 export const MEMBER = "隊員 ME ID（真人，KYC 二級）";
 // 隊員本人 11/12 自證並領回丙公司案託管（實測；第 5b 輪快照是領回前的狀態）。出處：spike/evm/out-testnet-real-me-claim.json、docs/數字出處.md
+// 首頁第二屏第一列（11/18 測試網實測，spike/evm/out-testnet-lock-gap.json；人物與身分模擬）。
+// G：死亡錨點已上鏈、還沒鎖 → 握著死者私鑰撤回 0.0001 MEC 成功（receipt status 0x1）＝沒有鎖時的樣子。
+// H：同一流程錨定死亡＋lockOnDeath 後 → 同一把私鑰撤回被擋（receipt status 0x0，IsLocked）。
+export const LOCK_GAP = {
+  g: { tx: "0xb246c240cd391e1d740c172b2f0a1650d42ac951b96e7757c06e5482c30ea0ed", block: 5382819 },
+  h: { tx: "0x8d053e2751a4a5ab0260187175efa17a6b519744e43bff19c4fca1d376193a58", block: 5382828 },
+};
+
 export const MEMBER_CLAIM = {
   date: "11/12",
   proveTx: "0x69017219a067bbd04222339e396a3485340876a405972f871425367290860152",

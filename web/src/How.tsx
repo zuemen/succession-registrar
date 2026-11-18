@@ -42,7 +42,7 @@ export function How({ d }: { d: DemoCase | null }) {
 
       <section className="sec" aria-labelledby="meid-h">
         <h2 id="meid-h">股份撥到哪個錢包</h2>
-        <p className="prose">只認三種能證明的錢包：ME ID 的子帳戶；主帳戶的鏈上公鑰是 Keccak 型時的主帳戶；或主帳戶自己送一筆交易自證。證明不了就先託管，等本人領回，股務代理不能代領。</p>
+        <p className="prose">全體同意要成立，得確認每個簽名的人是不同的真人；ME ID 的 KYC 等級提供這一點。股份只撥到三種能證明的錢包：ME ID 的子帳戶；主帳戶的鏈上公鑰是 Keccak 型時的主帳戶（Keccak 型就是和以太坊同一種帳戶，能直接收、動用 EVM 代幣；Cosmos 型的位址沒有對應的 EVM 私鑰，撥過去會動不了）；或主帳戶自己送一筆交易自證。證明不了就先託管，等本人領回，股務代理不能代領。</p>
         <p className="prose">隊員本人真實的 ME ID 就是走第三條：{MEMBER_CLAIM.date} 用主帳戶自證後，自己領回託管的 2,500 股與 0.0075 MEC（區塊 {MEMBER_CLAIM.block.toLocaleString()}，<TxLink h={MEMBER_CLAIM.tx} n={8} />）。</p>
       </section>
 

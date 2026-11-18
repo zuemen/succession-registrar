@@ -20,7 +20,7 @@ export function BrandMark({ size = 40 }: { size?: number }) {
 }
 
 /**
- * 首頁示意圖（黑白細線）：上排三位繼承人，連到下方的「遺產」方框（股份、MEC、NFT）。
+ * 首頁示意圖（黑白細線）：上排三位繼承人，連到下方的「遺產」方框（MEC、NFT、股份）。
  * signed[i]＝鏈上讀回的簽名狀態；animate 時已簽的人依序「打勾、虛線變實線」循環播放，未簽的人一直是虛線。
  */
 export function Gather({ signed, animate = false, caption, sub }: { signed: boolean[]; animate?: boolean; caption: ReactNode; sub: ReactNode }) {
@@ -28,7 +28,7 @@ export function Gather({ signed, animate = false, caption, sub }: { signed: bool
   const order = signed.map((ok, i) => (ok ? signed.slice(0, i).filter(Boolean).length : -1));
   return (
     <figure className={`gather${animate ? " anim" : ""}`} style={{ margin: 0 }}>
-      <svg viewBox="0 0 520 330" role="img" aria-label={`三位繼承人，${signed.filter(Boolean).length} 位已簽；遺產方框裡有股份、MEC、NFT`}>
+      <svg viewBox="0 0 520 330" role="img" aria-label={`三位繼承人，${signed.filter(Boolean).length} 位已簽；遺產方框裡有 MEC、NFT、股份`}>
         {xs.map((x, i) => (
           <g key={i} className={`heir${signed[i] ? " ok" : ""}`} style={{ ["--k" as string]: order[i] }}>
             <path className="wire base" d={`M${x} 96 C ${x} 146, 260 136, 260 186`} />
@@ -40,7 +40,7 @@ export function Gather({ signed, animate = false, caption, sub }: { signed: bool
         ))}
         <rect className="box" x={140} y={186} width={240} height={104} rx={10} />
         <text className="bl" x={260} y={214}>遺產</text>
-        {["股份", "MEC", "NFT"].map((t, i) => (
+        {["MEC", "NFT", "股份"].map((t, i) => (
           <g key={t}>
             <rect className="cell" x={156 + i * 72} y={230} width={64} height={42} rx={6} />
             <text className="cl" x={188 + i * 72} y={256}>{t}</text>
@@ -102,7 +102,7 @@ export function RingLegend({ seats }: { seats: Seat[] }) {
 
 /** 一件遺產案的生命週期（白話版狀態機），hot＝目前要強調的那一格 */
 export const LIFE: Array<{ t: string; d: string }> = [
-  { t: "生前放入", d: "持有人用自己的錢包把股份、MEC、穩定幣、NFT 放進金庫，在世可撤回" },
+  { t: "生前放入", d: "持有人用自己的錢包把 MEC、穩定幣、NFT、股份放進金庫，在世可撤回" },
   { t: "過世・凍結", d: "死亡證明上鏈，資產鎖住；握舊私鑰的人也搬不走" },
   { t: "完稅・共有", d: "完稅後登記為全體繼承人共有，股利先進共有帳" },
   { t: "每人簽分割", d: "每位繼承人用自己的錢包簽同一份分割" },

@@ -753,8 +753,9 @@ nav.main a.on { background: transparent; color: var(--ink); font-weight: 700; bo
 .page-head { box-shadow: none; clip-path: none; background: transparent; padding: 48px 0 8px; border-bottom: 0; }
 .page-head h1 { font-size: clamp(32px, 3.4vw, 44px); line-height: 1.15; letter-spacing: -0.02em; margin: 8px 0 10px; font-weight: 800; }
 .page-head .lead { font-size: 18px; max-width: 34em; }
-.subnav { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 12px; }
-.subnav a { color: var(--ink-3); text-decoration: none; font-size: 15px; padding: 2px 0; white-space: nowrap; }
+.subnav { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0 0 12px; }
+/* 11/18（R1118-09）：可點高度至少 44px；手機寬度單行橫向捲動（見下方 860px 斷點） */
+.subnav a { color: var(--ink-3); text-decoration: none; font-size: 15px; padding: 0; min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; flex: 0 0 auto; }
 .subnav a:hover { color: var(--ink); }
 .subnav a.on { color: var(--ink); font-weight: 700; box-shadow: inset 0 -2px 0 var(--ink); }
 .sec > h2 { font-size: clamp(24px, 2.4vw, 30px); letter-spacing: -0.01em; line-height: 1.25; }
@@ -872,3 +873,31 @@ nav.main a.on { background: transparent; color: var(--ink); font-weight: 700; bo
 .tryline p { margin: 0 0 4px; }
 .tryline b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .badge-soon { color: var(--ink-2); background: transparent; border: 1px solid var(--line-strong); }
+
+/* 11/18（R1118-01）：首頁第二屏兩列——第一列金庫對比（主），第二列股份（延伸，視覺次要） */
+.proof .row-tag { font-size: 15px; font-weight: 700; color: var(--ink-2); margin: 0 0 8px; }
+.proof .row-tag.row-ext { margin-top: 48px; color: var(--ink-3); font-weight: 600; }
+.proof .fine-note { margin: 12px 0 0; }
+.duel.duel-ext .num { font-size: clamp(28px, 3vw, 40px); }
+.duel.duel-ext .what { font-size: 16px; }
+.duel.duel-ext > div { padding-top: 20px; }
+
+/* 11/18（R1118-05）：沒偵測到 ME 錢包擴充時只剩兩張卡；ME 錢包收成一行附註 */
+.wallets.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wallets.n1 { grid-template-columns: minmax(0, 1fr); }
+.me-note { margin: 6px 0 0; font-size: 15px; }
+.next-meid { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 10px; }
+
+@media (max-width: 860px) {
+  .subnav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; max-width: 100%; }
+  .subnav::-webkit-scrollbar { display: none; }
+  .proof .row-tag.row-ext { margin-top: 36px; }
+}
+@media (max-width: 960px) {
+  .wallets.n2 { grid-template-columns: minmax(0, 1fr); }
+}
+/* 11/18（R1118-05）：手機上「1 連錢包 → 2 開案 → 3 簽名」和下方步驟清單重複，收起來，讓一次性測試錢包按鈕留在第一個螢幕 */
+@media (max-width: 640px) {
+  .try .quickpath { display: none; }
+  .tryline { margin-top: 12px; }
+}
