@@ -24,6 +24,9 @@ pub enum ContractError {
     #[error("只有開案人可以改提案")]
     NotOpener,
 
+    #[error("KYC 等級不足：此案要求至少 {min}，簽名人 {address} 目前 {level}（{note}）")]
+    KycTooLow { address: String, level: u8, min: u8, note: String },
+
     #[error("參數不正確：{0}")]
     Invalid(String),
 }

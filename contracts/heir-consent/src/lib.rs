@@ -15,10 +15,15 @@
 //!   sha256("heir-consent/v1\ncase=<id>\nnonce=<n>\nheirs=<me1,..>\nbps=<b,..>\nevm=<module:caseId:planHash 或 ->\nescrow=<amount+denom 或 ->")
 //! 任何人可用 `Query::Case` 讀回各欄位自行重算。
 //!
+//! v0.2（2026-11-18）：開案可設 `min_kyc_level`；>0 時，`Consent` 會在合約裡用 Stargate 查詢 `/metaearth.did.Query/Did`
+//! （me-hub v2.0.18 起開放，PR #1491）直接讀簽名人的 ME ID KYC 等級，不足就拒絕——不經中繼。設 0 或不填＝與 v0.1 相同。
+//! 另有 `Query::Kyc { address }` 讓任何人透過合約讀同一個值。
+//!
 //! 合約沒有管理員、沒有可以改別人案件或動資產的特權函式。
 
 pub mod contract;
 pub mod error;
+pub mod kyc;
 pub mod msg;
 pub mod state;
 

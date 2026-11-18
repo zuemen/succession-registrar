@@ -5,6 +5,7 @@ use cosmwasm_std::{
 use sha2::{Digest, Sha256};
 
 use crate::error::ContractError;
+use crate::kyc::query_kyc;
 use crate::msg::{CaseResponse, ConfigResponse, ExecuteMsg, HeirView, InstantiateMsg, QueryMsg};
 use crate::state::{Case, Config, EvmRef, Status, CASES, CASES_BY_HEIR, CONFIG, CONSENTS, OPENED, RELEASED};
 
@@ -22,7 +23,9 @@ pub fn instantiate(deps: DepsMut, _env: Env, _info: MessageInfo, msg: Instantiat
 #[entry_point]
 pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> Result<Response, ContractError> {
     match msg {
-        ExecuteMsg::OpenCase { case_id, heirs, shares_bps, evm_ref } => open_case(deps, info, case_id, heirs, shares_bps, evm_ref),
+        ExecuteMsg::OpenCase { case_id, heirs, shares_bps, evm_ref, min_kyc_level } => {
+            open_case(deps, info, case_id, heirs, shares_bps, evm_ref, min_kyc_level.unwrap_or(0))
+        }
         ExecuteMsg::Consent { case_id, plan_hash } => consent(deps, env, info, case_id, plan_hash),
         ExecuteMsg::Repropose { case_id, shares_bps } => repropose(deps, info, case_id, shares_bps),
     }
@@ -43,7 +46,7 @@ pub fn plan_preimage(case: &Case) -> String {
     } else {
         case.escrow.iter().map(|c| format!("{}{}", c.amount, c.denom)).collect::<Vec<_>>().join(",")
     };
-    format!(
+    let base = format!(
         "heir-consent/v1\ncase={}\nnonce={}\nheirs={}\nbps={}\nevm={}\nescrow={}",
         case.case_id,
         case.proposal_nonce,
@@ -51,7 +54,13 @@ pub fn plan_preimage(case: &Case) -> String {
         bps.join(","),
         evm,
         escrow
-    )
+    );
+    // v0.2：有設最低 KYC 才附加這行（沒設時雜湊與 v0.1 完全相同）
+    if case.min_kyc_level > 0 {
+        format!("{base}\nmin_kyc={}", case.min_kyc_level)
+    } else {
+        base
+    }
 }
 
 pub fn plan_hash(case: &Case) -> String {
@@ -112,8 +121,12 @@ fn open_case(
     heirs: Vec<String>,
     shares_bps: Vec<u16>,
     evm_ref: Option<EvmRef>,
+    min_kyc_level: u8,
 ) -> Result<Response, ContractError> {
     check_case_id(&case_id)?;
+    if min_kyc_level > 5 {
+        return Err(ContractError::Invalid("min_kyc_level 只能 0–5".into()));
+    }
     if CASES.has(deps.storage, &case_id) {
         return Err(ContractError::CaseExists(case_id));
     }
@@ -148,6 +161,7 @@ fn open_case(
         consent_count: 0,
         status: Status::Open,
         released_height: None,
+        min_kyc_level,
     };
     case.plan_hash = plan_hash(&case);
     CASES.save(deps.storage, &case_id, &case)?;
@@ -162,6 +176,7 @@ fn open_case(
         .add_attribute("opener", info.sender)
         .add_attribute("heirs", case.heirs.len().to_string())
         .add_attribute("proposal_nonce", "1")
+        .add_attribute("min_kyc_level", min_kyc_level.to_string())
         .add_attribute("plan_hash", case.plan_hash))
 }
 
@@ -181,13 +196,31 @@ fn consent(deps: DepsMut, env: Env, info: MessageInfo, case_id: String, plan_has
     if got != case.plan_hash {
         return Err(ContractError::PlanHashMismatch { expected: case.plan_hash.clone(), got });
     }
+    // v0.2：合約直接查簽名人的 ME ID KYC 等級（Stargate 查詢，不經中繼）
+    let mut kyc_attr: Option<u8> = None;
+    if case.min_kyc_level > 0 {
+        let k = query_kyc(deps.as_ref(), info.sender.as_str());
+        let eff = if k.found && k.active { k.kyc_level } else { 0 };
+        if eff < case.min_kyc_level {
+            let note = if !k.found {
+                format!("查不到 ME ID：{}", k.note.unwrap_or_default())
+            } else if !k.active {
+                "DID 未啟用".to_string()
+            } else {
+                format!("did {}", k.did)
+            };
+            return Err(ContractError::KycTooLow { address: info.sender.to_string(), level: eff, min: case.min_kyc_level, note });
+        }
+        kyc_attr = Some(eff);
+    }
     let key = (case_id.as_str(), case.proposal_nonce, &info.sender);
     let base = Response::new()
         .add_attribute("action", "consent")
         .add_attribute("case_id", &case_id)
         .add_attribute("heir", info.sender.as_str())
         .add_attribute("proposal_nonce", case.proposal_nonce.to_string())
-        .add_attribute("plan_hash", &case.plan_hash);
+        .add_attribute("plan_hash", &case.plan_hash)
+        .add_attribute("kyc_level", kyc_attr.map(|l| l.to_string()).unwrap_or_else(|| "-".into()));
     if CONSENTS.has(deps.storage, key) {
         // 冪等：同一人重送，不重複計數
         return Ok(base
@@ -265,6 +298,7 @@ pub fn query(deps: Deps, _env: Env, msg: QueryMsg) -> StdResult<Binary> {
             cases_released: RELEASED.load(deps.storage)?,
         }),
         QueryMsg::Case { case_id } => to_json_binary(&case_view(deps, &case_id)?),
+        QueryMsg::Kyc { address } => to_json_binary(&query_kyc(deps, &address)),
         QueryMsg::CasesByHeir { heir } => {
             let a = deps.api.addr_validate(&heir)?;
             let ids: StdResult<Vec<String>> =
@@ -304,6 +338,7 @@ fn case_view(deps: Deps, case_id: &str) -> StdResult<CaseResponse> {
         consent_count: case.consent_count,
         needed: case.heirs.len() as u32,
         released_height: case.released_height,
+        min_kyc_level: case.min_kyc_level,
     })
 }
 
@@ -353,6 +388,7 @@ mod tests {
                 case_id: 7,
                 plan_hash: format!("0x{}", "ab".repeat(32)),
             }),
+            min_kyc_level: None,
         };
         let f = if funds > 0 { coins(funds, DENOM) } else { vec![] };
         t.app.execute_contract(t.opener.clone(), t.c.clone(), &msg, &f).unwrap();
@@ -503,7 +539,7 @@ mod tests {
         let op = t.opener.clone();
         let c = t.c.clone();
         let heirs: Vec<String> = t.h.iter().map(|a| a.to_string()).collect();
-        let mk = |id: &str, heirs: Vec<String>, bps: Vec<u16>| ExecuteMsg::OpenCase { case_id: id.into(), heirs, shares_bps: bps, evm_ref: None };
+        let mk = |id: &str, heirs: Vec<String>, bps: Vec<u16>| ExecuteMsg::OpenCase { case_id: id.into(), heirs, shares_bps: bps, evm_ref: None, min_kyc_level: None };
         // 比例總和不對
         assert!(t.app.execute_contract(op.clone(), c.clone(), &mk("x1", heirs.clone(), vec![5000, 2500, 2000]), &[]).is_err());
         // 個數不對
@@ -528,6 +564,7 @@ mod tests {
             heirs,
             shares_bps: vec![3334, 3333, 3333],
             evm_ref: Some(EvmRef { module: "0x1234".into(), case_id: 1, plan_hash: "0x00".into() }),
+            min_kyc_level: None,
         };
         assert!(t.app.execute_contract(op, c, &bad, &[]).is_err());
     }
@@ -542,5 +579,107 @@ mod tests {
         let v = get(&t, "agree-only");
         assert_eq!(v.status, Status::Released);
         assert_eq!(bal(&t, &t.h[0].clone()), 0);
+    }
+
+    // ------------------------------------------------ v0.2：合約直接查 KYC（Stargate 模擬 me-hub /metaearth.did.Query/Did）
+
+    struct MockDid;
+    impl cw_multi_test::Stargate for MockDid {
+        fn query(
+            &self,
+            _api: &dyn cosmwasm_std::Api,
+            _storage: &dyn cosmwasm_std::Storage,
+            _querier: &dyn cosmwasm_std::Querier,
+            _block: &cosmwasm_std::BlockInfo,
+            path: String,
+            data: Binary,
+        ) -> anyhow::Result<Binary> {
+            if path != crate::kyc::DID_QUERY_PATH {
+                anyhow::bail!("path not allowed: {path}");
+            }
+            let addr = String::from_utf8(data.as_slice()[2..].to_vec()).unwrap();
+            let (lvl, status) = match addr.as_str() {
+                "kyc2" => ("KYC_LEVEL_TWO", "DID_STATUS_ACTIVE"),
+                "kyc1" => ("KYC_LEVEL_ONE", "DID_STATUS_ACTIVE"),
+                "inactive2" => ("KYC_LEVEL_TWO", "DID_STATUS_INACTIVE"),
+                _ => anyhow::bail!("codespace did code 111: DID not found"),
+            };
+            // 與 wasmd AcceptListStargateQuerier 相同：proto 轉 JSON（OrigName、列舉用名稱）
+            Ok(Binary::from(
+                format!(r#"{{"info":{{"did":"9{addr}","address":"{addr}","pubkey":"","status":"{status}","regionId":"","kycLevel":"{lvl}","sub_account":""}}}}"#)
+                    .into_bytes(),
+            ))
+        }
+    }
+
+    #[test]
+    fn kyc_gate_enforced_by_contract_query() {
+        let mut app = AppBuilder::new().with_stargate(MockDid).build(|router, _, storage| {
+            router.bank.init_balance(storage, &Addr::unchecked("opener"), coins(1_000_000, DENOM)).unwrap();
+        });
+        let id = app.store_code(code());
+        let opener = Addr::unchecked("opener");
+        let c = app.instantiate_contract(id, opener.clone(), &InstantiateMsg { max_heirs: None }, &[], "hc", None).unwrap();
+        let heirs = vec!["kyc2".to_string(), "kyc1".to_string(), "nodid".to_string(), "inactive2".to_string()];
+        let open = ExecuteMsg::OpenCase {
+            case_id: "k1".into(),
+            heirs: heirs.clone(),
+            shares_bps: vec![2500, 2500, 2500, 2500],
+            evm_ref: None,
+            min_kyc_level: Some(2),
+        };
+        app.execute_contract(opener.clone(), c.clone(), &open, &coins(4_000, DENOM)).unwrap();
+        let cr: CaseResponse = app.wrap().query_wasm_smart(c.clone(), &QueryMsg::Case { case_id: "k1".into() }).unwrap();
+        assert_eq!(cr.min_kyc_level, 2);
+        assert!(cr.plan_preimage.ends_with("\nmin_kyc=2"));
+        let ph = cr.plan_hash.clone();
+        let try_consent = |app: &mut App<_, _, _, _, _, _, _, _, _, MockDid>, who: &str| {
+            app.execute_contract(Addr::unchecked(who), c.clone(), &ExecuteMsg::Consent { case_id: "k1".into(), plan_hash: ph.clone() }, &[])
+                .map_err(|e| e.downcast::<ContractError>().unwrap())
+        };
+        // KYC 2 → 過，事件裡記下合約自己查到的等級
+        let r = try_consent(&mut app, "kyc2").unwrap();
+        assert!(r.events.iter().any(|e| e.attributes.iter().any(|a| a.key == "kyc_level" && a.value == "2")));
+        // KYC 1、沒有 ME ID、DID 未啟用 → 合約拒絕
+        assert!(matches!(try_consent(&mut app, "kyc1"), Err(ContractError::KycTooLow { level: 1, min: 2, .. })));
+        assert!(matches!(try_consent(&mut app, "nodid"), Err(ContractError::KycTooLow { level: 0, min: 2, .. })));
+        assert!(matches!(try_consent(&mut app, "inactive2"), Err(ContractError::KycTooLow { level: 0, min: 2, .. })));
+        // 查詢：任何人可透過合約讀等級
+        let k: crate::msg::KycResponse = app.wrap().query_wasm_smart(c.clone(), &QueryMsg::Kyc { address: "kyc2".into() }).unwrap();
+        assert!(k.found && k.active && k.kyc_level == 2 && k.did == "9kyc2");
+        let n: crate::msg::KycResponse = app.wrap().query_wasm_smart(c.clone(), &QueryMsg::Kyc { address: "nodid".into() }).unwrap();
+        assert!(!n.found && n.kyc_level == 0 && n.note.is_some());
+        // 少人 → 資產不動
+        assert_eq!(app.wrap().query_balance("kyc2", DENOM).unwrap().amount.u128(), 0);
+    }
+
+    #[test]
+    fn min_kyc_zero_keeps_v1_plan_hash_and_no_query() {
+        // 預設 App 的 Stargate 一律失敗：沒設 min_kyc 時合約完全不查，流程照舊
+        let mut t = setup();
+        let c = open(&mut t, "v1", vec![3334, 3333, 3333], 0);
+        assert_eq!(c.min_kyc_level, 0);
+        assert!(!c.plan_preimage.contains("min_kyc"));
+        assert!(c.plan_preimage.starts_with("heir-consent/v1\ncase=v1\nnonce=1\n"));
+        let h = t.h.clone();
+        for w in &h {
+            consent_as(&mut t, w, "v1", &c.plan_hash).unwrap();
+        }
+        assert_eq!(get(&t, "v1").status, Status::Released);
+        // min_kyc > 5 拒絕
+        let bad = ExecuteMsg::OpenCase { case_id: "v1b".into(), heirs: vec!["heir1".into()], shares_bps: vec![10000], evm_ref: None, min_kyc_level: Some(6) };
+        assert!(t.app.execute_contract(t.opener.clone(), t.c.clone(), &bad, &[]).is_err());
+    }
+
+    #[test]
+    fn did_response_parsers_json_and_protobuf() {
+        let j = br#"{"info":{"did":"178822874570","address":"me1x","pubkey":"{}","status":"DID_STATUS_ACTIVE","regionId":"chn","kycLevel":"KYC_LEVEL_TWO","sub_account":"me1y"}}"#;
+        assert_eq!(crate::kyc::parse_did_response(j), Some(("178822874570".to_string(), 2, true)));
+        // protobuf：info{ did="7", status=1, kycLevel=3 }
+        let inner: Vec<u8> = vec![0x0a, 1, b'7', 0x20, 1, 0x30, 3];
+        let mut pb = vec![0x0a, inner.len() as u8];
+        pb.extend(inner);
+        assert_eq!(crate::kyc::parse_did_response(&pb), Some(("7".to_string(), 3, true)));
+        assert_eq!(crate::kyc::encode_query_did("ab").as_slice(), &[0x0a, 2, b'a', b'b']);
     }
 }

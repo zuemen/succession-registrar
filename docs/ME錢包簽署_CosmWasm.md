@@ -39,7 +39,7 @@ EVM 主線（SuccessionModule）的「全體同意」是 EIP-712 簽名，**ME �
 
 法理：分割協議是全體共有人的契約，各人的同意是意思表示，送出後受拘束（民法 §154 要約拘束力）；協議成立前要變更，就由提案人換新方案、全體重新表示意思。
 
-### 單元測試（實測：`cargo test` 8／8 過，Docker `rust:1.81`）
+### 單元測試（實測：v0.1 `cargo test` 8／8 過，Docker `rust:1.81`；v0.2 11／11 過，WSL cargo 1.97，11/18）
 
 full_flow（2/3 不撥 → 3/3 撥付、餘額核對、雜湊可重算）、impersonation（非繼承人、開案人、多塞 heir 欄位都被拒）、resend 冪等、cross_case（A 案同意不算 B 案、A 雜湊不能用在 B 案、不存在的案件）、wrong plan_hash、repropose（舊同意作廢、只有開案人能改）、open 參數檢查、無資產案件。
 
@@ -94,6 +94,24 @@ full_flow（2/3 不撥 → 3/3 撥付、餘額核對、雜湊可重算）、impe
 
 **還沒實測**：真的 Meta Earth Wallet 擴充按「簽署」。參數格式照原始碼且有單元測試對欄位白名單，但擴充實際彈窗、它用哪個 RPC、手續費怎麼算，要本人（或評審）在 Chrome 上按一次才算數（推論可行）。
 
+## 四之二、v0.2：合約直接查 ME ID 的 KYC 等級（2026-11-18，測試網實測）
+
+- **測試網版本（實測）**：2026-11-18 15:18（台灣時間）REST `/cosmos/base/tendermint/v1beta1/node_info` 回 `me-hub` **v2.0.18-1-gabc64c60**（commit `abc64c60…`），`/cosmos/upgrade/v1beta1/current_plan` 為 null。GitHub compare：PR #1491 的合併 commit `6ef90e3f…` 在這個 commit 之前（ahead 8、behind 0），所以測試網已含 #1491。
+- **#1491 開了什麼（讀碼，`app/keepers/wasm_me_query.go`）**：CosmWasm 的 Stargate 查詢白名單三條：`/metaearth.did.Query/Did`（以位址查 DidInfo：did、status、kycLevel、sub_account…）、`/metaearth.wstaking.Query/Region`、`/metaearth.wstaking.Query/FixedDeposit`。EVM 沒有對應的預編譯，EVM 主線仍要中繼。
+- **合約改了什麼**（`contracts/heir-consent` v0.2，`src/kyc.rs`）：開案多一個選填 `min_kyc_level`（0–5）；>0 時每位繼承人送 `Consent`，合約當場查**簽名人自己**的 DidInfo，KYC 等級不足、沒有 ME ID、DID 未啟用一律拒絕（`KycTooLow`）。設 0 或不填＝與 v0.1 完全相同（方案雜湊也相同，有設才在原文末尾加 `min_kyc=N`）。另有 `Query::Kyc { address }` 讓任何人透過合約讀同一個值。
+- **單元測試**：`cargo test` 11／11 過（新增 3 項：KYC 2 過、KYC 1／沒有 ME ID／DID 未啟用被拒；不設時不查詢、雜湊與 v0.1 相同；JSON 與 protobuf 兩種回應格式解析）。WSL `cargo 1.97`。
+- **wasm**：WSL `rustc 1.81.0` `cargo build --release --target wasm32-unknown-unknown`（`-C link-arg=-s`，沒有跑 wasm-opt／optimizer，因為 Docker 未啟動），287,557 bytes，sha256 `8e15b9e0ff1cf85505ff893076868eafb482bf38a12f68d5b8f39e553a876240`；鏈上 store 驗證通過。
+- **測試網實測**（`spike/mewallet/kyc-v2.mjs` → `out-kyc-v2.json`，部署者拋棄式 `me1hswc…378pz`）：
+
+| 步驟 | 結果 |
+|---|---|
+| store／instantiate | **code id 24**（store tx `1863630B…8D66`）；合約 **`me1yd6hfm2ws7sq4jwe5eam0vzz5rgfzphvlj9nxde05xzre9r43sgsh90lr8`**（instantiate `C86F7E3B…D5F3`），admin 空（不可遷移） |
+| 透過合約讀 KYC（`{"kyc":{"address":…}}`） | `me18yfq…3vwp`：found、kyc_level **2**、active；`me1tes4…2c39`：kyc_level **1**；拋棄式 `me1nz76…6ujx`：found false（鏈上 `did code 111`）。三筆都和 REST `/metaearth/did/did?address=` 一致 |
+| 開案 `min_kyc_level: 2`，沒有 ME ID 的繼承人送同意 | 模擬即被拒；用固定手續費真的送上鏈：tx `0BC761E9…65E0`（高度 5,382,988，code 5，raw log「KYC 等級不足：此案要求至少 2，簽名人 … 目前 0（查不到 ME ID）」） |
+| 對照：不設 `min_kyc_level`，兩位都同意 | released（高度 5,382,984），與 v0.1 行為相同 |
+
+- **沒有做的**：正式站 ME 錢包體驗（`/api/try/me-consent`）**仍用 code 23**——體驗模式的另兩位繼承人是伺服器模擬鑰、評審錢包多半沒有 ME ID，強制 KYC 會讓體驗跑不完；要切換時把 `try-meconsent-core.js` 的合約位址換成 v0.2、開案帶 `min_kyc_level`，並重新部署 Vercel。EVM 主線的 KYC 仍靠 DidInfo 中繼（EVM 讀不到 ME 模組）。
+
 ## 五、元件怎麼用
 
 - `web/src/MeWallet.tsx`：2026-11-17 已接進錢包三選一（`web/src/WalletChoice.tsx` 的「ME 錢包」卡；「自己簽一次」與「生前設定」兩頁共用）。偵測到 `window.meWallet` 時卡片按鈕「用 ME 錢包簽（測試網）」可展開；預設打同源 `/api/try/me-consent`。
@@ -145,5 +163,7 @@ docker run --rm -v "<repo>/contracts/heir-consent":/code -v heirscan_cargo_reg:/
 docker run --rm -v "<repo>/contracts/heir-consent":/code -v heirscan_consent_opt:/target -v heirscan_cargo_reg:/usr/local/cargo/registry cosmwasm/optimizer:0.16.0
 # 測試網（拋棄式金鑰在 .secrets，不印出）
 cd spike/mewallet && npm install && SECRETS_DIR=<repo>/.secrets node flow.mjs
+# v0.2（合約直接查 KYC；wasm 用 WSL rustc 1.81.0 編）
+SECRETS_DIR=<repo>/.secrets WASM=<repo>/contracts/heir-consent/artifacts/heir_consent_v0.2.wasm node kyc-v2.mjs
 cd proxy-vercel && npm install && cd ../spike/mewallet && SECRETS_DIR=<repo>/.secrets node try-endpoint.mjs
 ```

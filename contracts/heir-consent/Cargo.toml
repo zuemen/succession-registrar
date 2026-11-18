@@ -1,6 +1,6 @@
 [package]
 name = "heir-consent"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 rust-version = "1.78"
 description = "圍爐 Hearthround ME 原生路線：全體繼承人各自用自己的 ME 錢包（me1）簽同意，齊了才釋放；少一人一樣都不動"
@@ -10,7 +10,7 @@ license = "MIT"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-cosmwasm-std = "1.5"
+cosmwasm-std = { version = "1.5", features = ["stargate"] }
 cosmwasm-schema = "1.5"
 cw-storage-plus = "1.2"
 schemars = "0.8"
@@ -21,6 +21,7 @@ hex = "0.4"
 
 [dev-dependencies]
 cw-multi-test = "0.20"
+anyhow = "1"
 
 [profile.release]
 opt-level = 3

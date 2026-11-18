@@ -38,6 +38,9 @@ pub struct Case {
     pub consent_count: u32,
     pub status: Status,
     pub released_height: Option<u64>,
+    /// v0.2：同意時要求的最低 KYC 等級（0＝不檢查；舊資料沒有這欄時視為 0）
+    #[serde(default)]
+    pub min_kyc_level: u8,
 }
 
 pub const CONFIG: Item<Config> = Item::new("config");

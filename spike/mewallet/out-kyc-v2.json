@@ -1,0 +1,150 @@
+{
+  "chainId": "mechain_400-1",
+  "steps": [
+    {
+      "name": "store heir-consent v0.2",
+      "ok": true,
+      "at": "2026-11-18T07:28:52.149Z",
+      "tx": "1863630B898AF1ED6C01A112A5410F82A55B39ECBA63D08AF4600C09774C8D66",
+      "height": 5382979,
+      "gasUsed": "10570441",
+      "wasmSha256": "8e15b9e0ff1cf85505ff893076868eafb482bf38a12f68d5b8f39e553a876240",
+      "wasmBytes": 287557
+    },
+    {
+      "name": "instantiate heir-consent v0.2（無 admin，不可升級）",
+      "ok": true,
+      "at": "2026-11-18T07:28:55.675Z",
+      "tx": "C86F7E3B59F15ABC95C3B4F4B5062EF4B7AFC0B35F007F5538FA6C862E7FD5F3",
+      "height": 5382980,
+      "gasUsed": "197657",
+      "codeId": 24,
+      "contract": "me1yd6hfm2ws7sq4jwe5eam0vzz5rgfzphvlj9nxde05xzre9r43sgsh90lr8"
+    },
+    {
+      "name": "開案 min_kyc_level=2",
+      "ok": true,
+      "at": "2026-11-18T07:28:59.801Z",
+      "tx": "641370A148D32495859AEC627A5E9AF470FED9947C2A4BD0A9EFAC84D157FC39",
+      "height": 5382981,
+      "gasUsed": "216312",
+      "caseId": "kyc2-1794986936274"
+    },
+    {
+      "name": "開案 min_kyc_level 不填",
+      "ok": true,
+      "at": "2026-11-18T07:29:06.627Z",
+      "tx": "D203D98FEB4DFBF738E3CE462034C90EF9904081CE88B4248BB88C55B0089219",
+      "height": 5382982,
+      "gasUsed": "214525",
+      "caseId": "kyc0-1794986940064"
+    },
+    {
+      "name": "同意 heir1（不檢查 KYC）",
+      "ok": true,
+      "at": "2026-11-18T07:29:10.292Z",
+      "tx": "7012E68906E398C842201021F808DC23400FCE441284999D2A927108474103DA",
+      "height": 5382983,
+      "gasUsed": "200443"
+    },
+    {
+      "name": "同意 heir2（不檢查 KYC）",
+      "ok": true,
+      "at": "2026-11-18T07:29:16.868Z",
+      "tx": "CB59D824E4D43AEBFB4CF8B48AC6A2FB11033C91CBCCC6E5EDED354D30A1B7D1",
+      "height": 5382984,
+      "gasUsed": "205180"
+    }
+  ],
+  "nodeVersion": {
+    "version": "v2.0.18-1-gabc64c60",
+    "commit": "abc64c60948e0719fc6dfe44b126cd9b8888565c",
+    "at": "2026-11-18T07:29:31.446Z"
+  },
+  "addresses": {
+    "deployer": "me1hswc42v0cpf4p82t0wtptgq3rn9g7d4vk378pz",
+    "opener": "me1dl2af08g640euphgzhzagqpn52rkyahlt0m6wz",
+    "heir1": "me1nz76nycxk9tfffhw9qh8z3ce60eqtv0u6e6ujx",
+    "heir2": "me1ge4lrrsz2z355qd8qjarknull8m5hn3zsg84rt"
+  },
+  "codeId": 24,
+  "contract": "me1yd6hfm2ws7sq4jwe5eam0vzz5rgfzphvlj9nxde05xzre9r43sgsh90lr8",
+  "contractInfo": {
+    "codeId": 24,
+    "admin": "",
+    "creator": "me1hswc42v0cpf4p82t0wtptgq3rn9g7d4vk378pz"
+  },
+  "kycProbe": [
+    {
+      "address": "me18yfque5f77pauhdgaeuy2tp5zl0hr7gv4h3vwp",
+      "viaContract": {
+        "address": "me18yfque5f77pauhdgaeuy2tp5zl0hr7gv4h3vwp",
+        "found": true,
+        "did": "1788228745704",
+        "kyc_level": 2,
+        "active": true,
+        "note": null
+      },
+      "viaRest": {
+        "kycLevel": "KYC_LEVEL_TWO",
+        "status": "DID_STATUS_ACTIVE",
+        "did": "1788228745704"
+      }
+    },
+    {
+      "address": "me1tes4hhrew6uurw5e4dnnlydenre9y7g4x52c39",
+      "viaContract": {
+        "address": "me1tes4hhrew6uurw5e4dnnlydenre9y7g4x52c39",
+        "found": true,
+        "did": "2602273538161",
+        "kyc_level": 1,
+        "active": true,
+        "note": null
+      },
+      "viaRest": {
+        "kycLevel": "KYC_LEVEL_ONE",
+        "status": "DID_STATUS_ACTIVE",
+        "did": "2602273538161"
+      }
+    },
+    {
+      "address": "me1nz76nycxk9tfffhw9qh8z3ce60eqtv0u6e6ujx",
+      "viaContract": {
+        "address": "me1nz76nycxk9tfffhw9qh8z3ce60eqtv0u6e6ujx",
+        "found": false,
+        "did": "",
+        "kyc_level": 0,
+        "active": false,
+        "note": "codespace: did, code: 111"
+      },
+      "viaRest": {
+        "error": "codespace did code 111: DID not found"
+      }
+    }
+  ],
+  "caseK": "kyc2-1794986936274",
+  "caseKView": {
+    "min_kyc_level": 2,
+    "plan_preimage_tail": "min_kyc=2",
+    "consent_count": 0,
+    "needed": 2
+  },
+  "kycReject": {
+    "rejected": true,
+    "error": "Query failed with (6): rpc error: code = Unknown desc = failed to execute message; message index: 0: KYC 等級不足：此案要求至少 2，簽名人 me1nz76nycxk9tfffhw9qh8z3ce60eqtv0u6e6ujx 目前 0（查不到 ME ID：codespace: did, code: 111）: execute wasm contract failed [CosmWasm/wasmd@v0.43.0/x/wasm/keeper/keeper.go:395] With gas wanted: '18446744073709551615' and gas used: '242747' : unknown request"
+  },
+  "case0": "kyc0-1794986940064",
+  "case0Final": {
+    "status": "released",
+    "consent_count": 2,
+    "released_height": 5382984
+  },
+  "kycRejectOnChain": {
+    "rejected": true,
+    "tx": "0BC761E92341B3501AFD024530B8D0F2714052D4EAE0C7F13F4CD8302B1865E0",
+    "error": "Error when broadcasting tx 0BC761E92341B3501AFD024530B8D0F2714052D4EAE0C7F13F4CD8302B1865E0 at height 5382988. Code: 5; Raw log: failed to execute message; message index: 0: KYC 等級不足：此案要求至少 2，簽名人 me1nz76nycxk9tfffhw9qh8z3ce60eqtv0u6e6ujx 目前 0（查不到 ME ID：codespace: did, code: 111）: execute wasm contract failed",
+    "height": "5382988",
+    "code": 5,
+    "rawLog": "failed to execute message; message index: 0: KYC 等級不足：此案要求至少 2，簽名人 me1nz76nycxk9tfffhw9qh8z3ce60eqtv0u6e6ujx 目前 0（查不到 ME ID：codespace: did, code: 111）: execute wasm contract failed"
+  }
+}
