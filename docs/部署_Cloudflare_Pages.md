@@ -132,9 +132,9 @@ Vercel 唯一入口 `proxy-vercel/api/try/[action].js` 先用 `lib/try-entry.js`
 
 啟用步驟（本人操作；值只在兩邊各貼一次，不寫進任何檔案、指令列歷史或對話）：
 1. 產生一段隨機字串（例如 `node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"`）。
-2. Vercel：`cd proxy-vercel && npx vercel env add TRY_FORWARD_SECRET production`（貼上），再 `npx vercel deploy --prod --yes`。
-3. Cloudflare Pages：`cd web && npx wrangler@4 pages secret put TRY_FORWARD_SECRET --project-name succession-registrar`（貼同一個值），再重新部署 Pages。
-   建議先設 Pages、再設 Vercel：順序反過來時，中間這段網站的體驗功能會回 403。
+2. Cloudflare Pages（先做）：`cd web && npx wrangler@4 pages secret put TRY_FORWARD_SECRET --project-name succession-registrar`（貼上），再重新部署 Pages。此時 Vercel 還沒檢查，多帶的標頭不影響。
+3. Vercel（後做）：`cd proxy-vercel && npx vercel env add TRY_FORWARD_SECRET production`（貼同一個值），再 `npx vercel deploy --prod --yes`。
+   一定要先 Pages、再 Vercel：順序反過來時，中間這段網站的體驗功能會回 403。
 4. 驗證：經 Pages 的 `/api/try/info`、`/api/try/me-consent?status=1` 仍回 200；直接打 Vercel 網址的 `/api/try/info` 回 403。
 5. 回復：Vercel 刪掉 `TRY_FORWARD_SECRET` 並重新部署即可（Pages 多帶的標頭不影響）。
 

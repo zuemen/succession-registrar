@@ -41,7 +41,7 @@ const LABEL = Object.fromEntries(TABS) as Record<Tab, string>;
 
 // 各分頁的頁首：標題＋一句白話
 const HEAD: Partial<Record<Tab, { title: string; lead: string }>> = {
-  try: { title: "自己簽一次", lead: "你當第 3 位繼承人。前兩位已經簽了，你一簽，9,000 股在測試網上分成三份，3,000 股進你的錢包。不用 MEC。" },
+  try: { title: "自己簽一次", lead: "整份遺產放進金庫後，要全體繼承人都簽，合約才放行。你當第 3 位繼承人，前兩位已經簽了：你一簽，同意就齊了，示範股份 3,000 股撥進你的錢包（延伸情境：證券型代幣）。不用 MEC。" },
   plan: { title: "生前設定", lead: "用自己的錢包把示範資產放進金庫。在世時隨時撤回；過世後只能照全體繼承人簽的分割撥出。" },
   cases: { title: "案例", lead: "一件一直開著的案子、一件從過世走到分割的案子，和鏈上最近發生的事。" },
   estate: { title: "整份遺產", lead: "股份、MEC、穩定幣、NFT 鎖在同一件案子裡。三位繼承人只簽了兩位，四種資產都沒動。" },
