@@ -3,6 +3,8 @@
 //   原因：Cloudflare 免費方案每次呼叫最多 50 個子請求，一次開案要 60～70 個 RPC 請求（2026-11-13 實測 64～71 個），
 //   在這裡直接跑會丟「HTTP request failed」或等收據等到逾時。轉送只用 1 個子請求。
 // 本機 wrangler pages dev 沒設 TRY_API（.dev.vars 寫 TRY_API= 留空）時，照舊在這裡直接跑。
+// 11/18 SEC-1：設了 TRY_FORWARD_SECRET（Vercel 也設同值）時，轉送加 x-hearthround-forward 標頭讓 Vercel 認得是本站轉來的，
+//   並把 cf-connecting-ip 以 x-hearthround-client-ip 轉給上游（目前只供記錄）。沒設時送出的請求與以前完全相同。
 import { handleTry } from "../../../server/try.js";
 import pool from "../../../server/try-pool.json" with { type: "json" };
 import meid from "../../../server/try-meid.json" with { type: "json" };
@@ -10,6 +12,17 @@ import selfTest from "../../../public/self-test-addresses.json" with { type: "js
 
 const fail = (status, code, error) =>
   new Response(JSON.stringify({ ok: false, code, error }), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+
+/** 轉送給 Vercel 的標頭；沒設 TRY_FORWARD_SECRET 時與改前相同（只有 POST 帶 content-type） */
+export function forwardHeaders(request, env, hasBody) {
+  const h = hasBody ? { "content-type": "application/json" } : {};
+  if (env.TRY_FORWARD_SECRET) {
+    h["x-hearthround-forward"] = env.TRY_FORWARD_SECRET;
+    const ip = request.headers.get("cf-connecting-ip");
+    if (ip) h["x-hearthround-client-ip"] = ip.slice(0, 64);
+  }
+  return h;
+}
 
 export async function onRequest({ request, env }) {
   if (!env.TRY_API) return handleTry(request, env, { pool, meid, selfTest });
@@ -23,7 +36,7 @@ export async function onRequest({ request, env }) {
     // 查詢字串要一起轉（me-consent 的 GET ?case=／?status= 靠它）
     const r = await fetch(`${env.TRY_API.replace(/\/$/, "")}/api/try/${m[1]}${u.search}`, {
       method: request.method,
-      headers: body ? { "content-type": "application/json" } : {},
+      headers: forwardHeaders(request, env, !!body),
       body,
       signal: AbortSignal.timeout(58_000),
     });

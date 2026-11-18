@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["hkg1"],
   "functions": {
     "api/evm.js": { "maxDuration": 15 },
     "api/me/**/*.js": { "maxDuration": 15 },

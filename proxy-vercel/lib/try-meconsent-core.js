@@ -69,6 +69,20 @@ export function pickResumable(views, address) {
   return views.find((v) => v.case_id.startsWith("try-") && v.status === "open" && v.heirs.some((h) => h.address === address && !h.consented)) ?? null;
 }
 
+/** 11/18 SEC-4：只把「自家開案人（伺服器第 0 把鑰）開的」try- 案件當成體驗案件。
+ *  heir-consent 的 open_case 不限開案人，別人也能開一件 try- 開頭、把評審列為繼承人的案件；只看 id 前綴會被導去簽別人的案件或被次數上限擋下。
+ *  views＝案件查詢結果（CaseResponse，開案人欄位是 opener，見 contracts/heir-consent/src/msg.rs）。 */
+export function ownTryCases(views, opener) {
+  return (views ?? []).filter((v) => v && typeof v.case_id === "string" && v.case_id.startsWith("try-") && v.opener === opener);
+}
+
+/** 11/18 SEC-2：這件案件還缺哪幾位模擬繼承人的同意（依 [simA, simB] 順序）。
+ *  開案成功但模擬甲／乙同意失敗時，再按一次要先補齊，否則評審簽完最多 2/3、永遠不撥付。案件不是 open 就不補。 */
+export function missingSimConsents(v, simA, simB) {
+  if (!v || v.status !== "open" || !Array.isArray(v.heirs)) return [];
+  return [simA, simB].filter((s) => v.heirs.some((h) => h.address === s && !h.consented));
+}
+
 /** 案件查詢結果 → 前端要的精簡格式 */
 export function summarize(v) {
   return {

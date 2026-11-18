@@ -5,6 +5,7 @@
 // 金鑰從 Vercel env 讀（TRY_RELAY_KEY、TRY_OP_KEY、TRY_AP_KEY、TRY_HEIR_SEED），不寫進程式碼與回應。
 // try.js、try-derive.js、try-estate.js、try-meid.js、try-pool.json、try-meid.json 是 web/server/ 的複本（web/test/proxy.test.mjs 檢查一致）。
 import { createRequire } from "node:module";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { handleTry } from "./try.js";
 import { preflight, withCors } from "./cors.js";
 
@@ -25,3 +26,21 @@ const env = () => Object.fromEntries(NAMES.filter((k) => process.env[k]).map((k)
 
 export const handle = async (request) => withCors(request, await handleTry(request, env(), { pool, meid, selfTest }));
 export { preflight };
+
+// ---------------- 轉送密鑰（11/18 SEC-1 修法①）
+// 網站的 /api/try/* 都經 Cloudflare Pages Function 轉送到這裡；設了 TRY_FORWARD_SECRET（兩邊同值）後，
+// 只有帶對 x-hearthround-forward 標頭的請求放行，直接打 Vercel 一律 403（唯讀端點也擋，網站本來就都經 Pages）。
+// 沒設時行為與以前完全相同（先上線程式，是否啟用由本人決定）。密鑰值不進回應、log、錯誤訊息。
+export const FORWARD_HEADER = "x-hearthround-forward";
+export const CLIENT_IP_HEADER = "x-hearthround-client-ip"; // Pages 轉來的 cf-connecting-ip（目前只供記錄，不計數）
+const digest = (s) => createHash("sha256").update(String(s)).digest();
+/** 回 null＝放行；回 Response＝擋下（403）。比對用固定時間（先雜湊成等長再 timingSafeEqual）。 */
+export function forwardGate(request, secret = process.env.TRY_FORWARD_SECRET) {
+  if (!secret) return null;
+  const got = request.headers.get(FORWARD_HEADER) ?? "";
+  if (got && timingSafeEqual(digest(got), digest(secret))) return null;
+  return new Response(JSON.stringify({ ok: false, code: "FORBIDDEN", error: "請從網站使用體驗功能。" }), {
+    status: 403,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+  });
+}

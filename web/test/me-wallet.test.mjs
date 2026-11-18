@@ -122,3 +122,140 @@ test("me-consent GET ?status=1：沒設金鑰回 configured:false（前端據此
   assert.equal(JSON.parse(text).configured, true);
   assert.ok(!text.includes("junk"), "回應不可含助記詞");
 });
+
+// ---------------- 11/18 SEC-2／SEC-4：me-consent 接續補簽、只認自家案件、序號撞號重試（假 client，不連鏈）
+const OPENER = "me1opener", SIM_A = "me1sima", SIM_B = "me1simb", OTHER = "me1someoneelse";
+const FAKE_ENV = { TRY_ME_MNEMONIC: "fake words only for tests", TRY_ME_REST: "http://rest.invalid" };
+
+/** 記憶體裡的 heir-consent：只做 open_case／consent／case／cases_by_heir；fail 可注入每次 execute 前的錯誤 */
+function fakeChain() {
+  const cases = new Map();
+  const st = { cases, sent: [], failNext: [] };
+  const mk = (opener, id, heirs) => {
+    cases.set(id, { case_id: id, opener, status: "open", plan_hash: "ph-" + id, heirs: heirs.map((a) => ({ address: a, consented: false })), consent_count: 0, needed: heirs.length });
+  };
+  st.openForeign = (id, heirs) => mk(OTHER, id, heirs);
+  const consent = (sender, { case_id, plan_hash }) => {
+    const v = cases.get(case_id);
+    if (!v || v.plan_hash !== plan_hash) throw new Error("bad plan");
+    const h = v.heirs.find((x) => x.address === sender);
+    if (!h || h.consented) throw new Error("AlreadyConsented");
+    h.consented = true;
+    v.consent_count++;
+  };
+  const maybeFail = (step) => {
+    const i = st.failNext.findIndex((f) => f.step === step);
+    if (i >= 0) throw new Error(st.failNext.splice(i, 1)[0].msg);
+  };
+  const q = {
+    queryContractSmart: async (_c, m) => {
+      if (m.case) {
+        const v = cases.get(m.case.case_id);
+        if (!v) throw new Error("not found");
+        return structuredClone(v);
+      }
+      if (m.cases_by_heir) return [...cases.values()].filter((v) => v.heirs.some((h) => h.address === m.cases_by_heir.heir)).map((v) => v.case_id);
+      throw new Error("bad query");
+    },
+    getBalance: async () => ({ amount: "999999999" }),
+  };
+  const signer = {
+    signAndBroadcast: async (from, msgs) => {
+      maybeFail("open");
+      const ex = msgs.find((m) => m.typeUrl.endsWith("MsgExecuteContract"));
+      const o = JSON.parse(new TextDecoder().decode(ex.value.msg)).open_case;
+      mk(from, o.case_id, o.heirs);
+      st.sent.push(["open", from]);
+      return { transactionHash: "OPEN" };
+    },
+    execute: async (sender, _c, msg) => {
+      maybeFail(sender === SIM_A ? "simA" : "simB");
+      consent(sender, msg.consent);
+      st.sent.push(["consent", sender]);
+      return { transactionHash: "C-" + sender };
+    },
+  };
+  st.deps = {
+    connectQuery: async () => q,
+    accounts: async () => ({ wallet: {}, opener: OPENER, simA: SIM_A, simB: SIM_B }),
+    connectSigner: async () => signer,
+    fetch: async () => ({ ok: true, json: async () => ({ tx_responses: [] }) }),
+    sleep: async () => {},
+  };
+  return st;
+}
+const post = (address) => new Request("http://x/api/try/me-consent", { method: "POST", body: JSON.stringify({ address }) });
+
+test("SEC-2 純函式：missingSimConsents 列出還沒同意的模擬繼承人；案件不是 open 就不補", () => {
+  const v = (status, a, b) => ({ status, heirs: [{ address: SIM_A, consented: a }, { address: SIM_B, consented: b }, { address: ADDR, consented: false }] });
+  assert.deepEqual(core.missingSimConsents(v("open", false, false), SIM_A, SIM_B), [SIM_A, SIM_B]);
+  assert.deepEqual(core.missingSimConsents(v("open", true, false), SIM_A, SIM_B), [SIM_B]);
+  assert.deepEqual(core.missingSimConsents(v("open", true, true), SIM_A, SIM_B), []);
+  assert.deepEqual(core.missingSimConsents(v("released", false, false), SIM_A, SIM_B), []);
+  assert.deepEqual(core.missingSimConsents(null, SIM_A, SIM_B), []);
+});
+
+test("SEC-2：開案成功、模擬乙同意失敗 → 再按一次會補送模擬乙，同意數 2、評審未同意、不重開案", async () => {
+  const { handleMeConsent } = await import("../../proxy-vercel/lib/try-meconsent.js");
+  const ch = fakeChain();
+  ch.failNext.push({ step: "simB", msg: "out of gas in location: wasm contract" }); // 非撞號錯誤 → 不重試
+  const r1 = await handleMeConsent(post(ADDR), FAKE_ENV, () => 1763366400000, ch.deps);
+  assert.equal(r1.status, 502);
+  const b1 = await r1.json();
+  assert.equal(b1.txs.open, "OPEN");
+  assert.equal(b1.txs.simB, undefined);
+  const r2 = await handleMeConsent(post(ADDR), FAKE_ENV, () => 1763366460000, ch.deps);
+  assert.equal(r2.status, 200);
+  const b2 = await r2.json();
+  assert.equal(b2.resumed, true);
+  assert.equal(b2.case.caseId, b1.caseId);
+  assert.equal(b2.case.consentCount, 2);
+  assert.ok(b2.case.heirs.find((h) => h.address === ADDR).consented === false, "評審那一票留給評審");
+  assert.equal(ch.sent.filter(([k]) => k === "open").length, 1, "不重開案");
+  assert.deepEqual(JSON.parse(JSON.parse(b2.walletParams).msg), { consent: { case_id: b1.caseId, plan_hash: "ph-" + b1.caseId } });
+});
+
+test("SEC-2：序號撞號（account sequence mismatch）會重試同一筆；非撞號錯誤不重試", async () => {
+  const mc = await import("../../proxy-vercel/lib/try-meconsent.js");
+  assert.ok(mc.isSeqError(new Error("account sequence mismatch, expected 12, got 11: incorrect account sequence")));
+  assert.ok(!mc.isSeqError(new Error("out of gas")));
+  const ch = fakeChain();
+  ch.failNext.push({ step: "open", msg: "account sequence mismatch, expected 7, got 6: incorrect account sequence" });
+  ch.failNext.push({ step: "simA", msg: "account sequence mismatch, expected 3, got 2" });
+  const r = await mc.handleMeConsent(post(ADDR), FAKE_ENV, () => 1763366400000, ch.deps);
+  assert.equal(r.status, 200);
+  const b = await r.json();
+  assert.equal(b.case.consentCount, 2);
+  assert.deepEqual(ch.sent.map(([k]) => k), ["open", "consent", "consent"]);
+  let n = 0;
+  await assert.rejects(mc.withSeqRetry(async () => { n++; throw new Error("incorrect account sequence"); }, { sleep: async () => {}, retries: 2 }), /sequence/);
+  assert.equal(n, 3);
+  n = 0;
+  await assert.rejects(mc.withSeqRetry(async () => { n++; throw new Error("execution reverted"); }, { sleep: async () => {} }), /reverted/);
+  assert.equal(n, 1);
+});
+
+test("SEC-4：別人開的 try- 案件（把評審列為繼承人）不接續、也不計入每位址 2 件", async () => {
+  const { handleMeConsent } = await import("../../proxy-vercel/lib/try-meconsent.js");
+  const ch = fakeChain();
+  ch.openForeign("try-evil-1", [OTHER, ADDR]);
+  ch.openForeign("try-evil-2", [OTHER, ADDR]);
+  const r = await handleMeConsent(post(ADDR), FAKE_ENV, () => 1763366400000, ch.deps);
+  assert.equal(r.status, 200, "不被別人的案件占掉額度");
+  const b = await r.json();
+  assert.equal(b.resumed, false);
+  assert.ok(!b.case.caseId.startsWith("try-evil"), "不導去簽別人的案件");
+  assert.equal(b.case.consentCount, 2);
+  const own = core.ownTryCases([{ case_id: "try-a", opener: OPENER }, { case_id: "try-b", opener: OTHER }, { case_id: "x", opener: OPENER }], OPENER);
+  assert.deepEqual(own.map((v) => v.case_id), ["try-a"]);
+});
+
+test("SEC-4：沒設金鑰仍回 503 NOT_CONFIGURED，而且不推導錢包、不查案件", async () => {
+  const { handleMeConsent } = await import("../../proxy-vercel/lib/try-meconsent.js");
+  const ch = fakeChain();
+  let derived = 0;
+  const r = await handleMeConsent(post(ADDR), {}, Date.now, { ...ch.deps, accounts: async () => (derived++, {}) });
+  assert.equal(r.status, 503);
+  assert.equal((await r.json()).code, "NOT_CONFIGURED");
+  assert.equal(derived, 0);
+});

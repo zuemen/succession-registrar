@@ -96,3 +96,64 @@ test("預設額度：開案每日 20、faucet 每日 40、faucet 停止線 0.1 M
   assert.equal(cfg.faucetDaily, 40);
   assert.ok(cfg.faucetFloor > cfg.minRelay);
 });
+
+// ---------------- 11/18 SEC-1：轉送密鑰（Vercel 入口 proxy-vercel/api/try/[action].js ＋ Pages 轉送 web/functions/api/try/[[path]].js）
+const FAKE_SECRET = "fake-forward-secret-for-tests";
+const statusReq = (headers = {}) => new Request("https://v.example/api/try/me-consent?status=1", { headers });
+async function withEnv(k, v, fn) {
+  const old = process.env[k];
+  if (v === undefined) delete process.env[k];
+  else process.env[k] = v;
+  try {
+    return await fn();
+  } finally {
+    if (old === undefined) delete process.env[k];
+    else process.env[k] = old;
+  }
+}
+
+test("轉送密鑰：設了密鑰、標頭錯或沒帶 → 403 JSON（不含密鑰值）；唯讀端點也擋", async () => {
+  const { GET, POST } = await import("../../proxy-vercel/api/try/[action].js");
+  await withEnv("TRY_FORWARD_SECRET", FAKE_SECRET, async () => {
+    for (const r of [await GET(statusReq()), await GET(statusReq({ "x-hearthround-forward": "wrong" })), await GET(new Request("https://v.example/api/try/info")), await POST(new Request("https://v.example/api/try/start", { method: "POST", body: "{}" }))]) {
+      assert.equal(r.status, 403);
+      const t = await r.text();
+      assert.equal(JSON.parse(t).code, "FORBIDDEN");
+      assert.ok(!t.includes(FAKE_SECRET));
+    }
+  });
+});
+
+test("轉送密鑰：標頭正確放行；沒設密鑰時照舊（不帶標頭也放行）", async () => {
+  const { GET } = await import("../../proxy-vercel/api/try/[action].js");
+  await withEnv("TRY_FORWARD_SECRET", FAKE_SECRET, async () => {
+    const r = await GET(statusReq({ "x-hearthround-forward": FAKE_SECRET }));
+    assert.equal(r.status, 200);
+    assert.equal((await r.json()).ok, true);
+  });
+  await withEnv("TRY_FORWARD_SECRET", undefined, async () => {
+    const r = await GET(statusReq());
+    assert.equal(r.status, 200);
+    assert.equal((await r.json()).ok, true);
+  });
+});
+
+test("Pages 轉送：設了 TRY_FORWARD_SECRET 才加密鑰與 client-ip 標頭；沒設時送出的請求與改前相同", async () => {
+  const { onRequest, forwardHeaders } = await import("../functions/api/try/[[path]].js");
+  const seen = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => (seen.push({ url, init }), new Response('{"ok":true}', { status: 200 }));
+  try {
+    const mk = () => new Request("https://s.pages.dev/api/try/me-consent?status=1", { headers: { "cf-connecting-ip": "203.0.113.9" } });
+    await onRequest({ request: mk(), env: { TRY_API: "https://v.example/" } });
+    assert.equal(seen[0].url, "https://v.example/api/try/me-consent?status=1");
+    assert.deepEqual(seen[0].init.headers, {}, "沒設密鑰：GET 不帶任何標頭（與改前相同）");
+    await onRequest({ request: new Request("https://s.pages.dev/api/try/start", { method: "POST", body: "{}" }), env: { TRY_API: "https://v.example" } });
+    assert.deepEqual(seen[1].init.headers, { "content-type": "application/json" }, "沒設密鑰：POST 只帶 content-type（與改前相同）");
+    await onRequest({ request: mk(), env: { TRY_API: "https://v.example", TRY_FORWARD_SECRET: FAKE_SECRET } });
+    assert.deepEqual(seen[2].init.headers, { "x-hearthround-forward": FAKE_SECRET, "x-hearthround-client-ip": "203.0.113.9" });
+    assert.deepEqual(forwardHeaders(new Request("https://s/"), { TRY_FORWARD_SECRET: FAKE_SECRET }, true), { "content-type": "application/json", "x-hearthround-forward": FAKE_SECRET });
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
