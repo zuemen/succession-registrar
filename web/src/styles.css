@@ -810,7 +810,7 @@ nav.main a.on { background: transparent; color: var(--ink); font-weight: 700; bo
 .duel > div { padding: 28px 32px 8px 0; min-width: 0; }
 .duel > div + div { padding-left: 32px; border-left: 1px solid var(--line); }
 .duel .num { text-align: left; font-size: clamp(40px, 4.6vw, 64px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; margin: 0 0 12px; font-variant-numeric: tabular-nums; }
-.duel .num span { font-size: 0.42em; letter-spacing: 0; font-weight: 700; }
+.duel .num span { font-size: max(15px, 0.42em); letter-spacing: 0; font-weight: 700; }
 .duel .num.bad { color: var(--bad); }
 .duel .num.good { color: var(--ok); }
 .duel .what { font-size: 17px; color: var(--ink-2); margin: 0 0 6px; max-width: 26em; }
