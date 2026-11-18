@@ -1,0 +1,120 @@
+{
+  "base": "https://succession-registrar.pages.dev",
+  "tag": "live",
+  "at": "2026-11-18T09:37:07+0800",
+  "note": "11/17 完整版端到端；Playwright 注入拋棄鑰錢包；交易打 ME 測試網 EVM（chain 400）。ME ID 用測試網既有測試帳號。",
+  "judgeAddress": "0x205246e6E4A866ea007c9C91e90312A631aCA3FE",
+  "pages": {
+    "demo@1440": {
+      "overflowPx": 0,
+      "minFont": 15,
+      "small": []
+    },
+    "estate@1440": {
+      "overflowPx": 0,
+      "minFont": 15,
+      "small": []
+    },
+    "plan@1440": {
+      "overflowPx": 0,
+      "minFont": 15,
+      "small": []
+    },
+    "registrar@1440": {
+      "overflowPx": 0,
+      "minFont": 15,
+      "small": []
+    },
+    "heir@1440": {
+      "overflowPx": 0,
+      "minFont": 15,
+      "small": []
+    },
+    "try@1440": {
+      "overflowPx": 0,
+      "minFont": 15,
+      "small": []
+    },
+    "tx@1440": {
+      "overflowPx": 0,
+      "minFont": 15,
+      "small": []
+    },
+    "cases@1440": {
+      "overflowPx": 0,
+      "minFont": 15,
+      "small": []
+    },
+    "how@1440": {
+      "overflowPx": 0,
+      "minFont": 15,
+      "small": []
+    },
+    "demo@390": {
+      "overflowPx": 0,
+      "minFont": 15,
+      "small": []
+    },
+    "estate@390": {
+      "overflowPx": 0,
+      "minFont": 15,
+      "small": []
+    },
+    "plan@390": {
+      "overflowPx": 0,
+      "minFont": 15,
+      "small": []
+    },
+    "registrar@390": {
+      "overflowPx": 0,
+      "minFont": 15,
+      "small": []
+    },
+    "heir@390": {
+      "overflowPx": 0,
+      "minFont": 15,
+      "small": []
+    },
+    "try@390": {
+      "overflowPx": 0,
+      "minFont": 15,
+      "small": []
+    },
+    "tx@390": {
+      "overflowPx": 0,
+      "minFont": 15,
+      "small": []
+    },
+    "cases@390": {
+      "overflowPx": 0,
+      "minFont": 15,
+      "small": []
+    },
+    "how@390": {
+      "overflowPx": 0,
+      "minFont": 15,
+      "small": []
+    }
+  },
+  "consoleErrors": [],
+  "meWalletCard": {
+    "1_無擴充": {
+      "text": "ME 錢包（Chrome 擴充，桌機）\nME 原生路線\n\nME 錢包擴充簽的是 ME 鏈原生（CosmWasm）交易：你在 heir-consent 合約上簽「同意」，三人到齊合約當場撥付。這是另一件迷你案件，和這頁的 EVM 主線分開。\n\n這個瀏覽器沒有偵測到 ME 錢包擴充（Chrome 商店）。ME Pass 手機 App 目前沒有提供網頁連線。\n\n沒有偵測到擴充",
+      "consoleErrors": []
+    },
+    "2_偵測到擴充": {
+      "text": "ME 錢包（Chrome 擴充，桌機）\nME 原生路線\n\nME 錢包擴充簽的是 ME 鏈原生（CosmWasm）交易：你在 heir-consent 合約上簽「同意」，三人到齊合約當場撥付。這是另一件迷你案件，和這頁的 EVM 主線分開。\n\n這個瀏覽器已偵測到 ME 錢包擴充。ME Pass 手機 App 目前沒有提供網頁連線。\n\n用 ME 錢包簽（測試網）",
+      "consoleErrors": []
+    },
+    "3_展開": {
+      "status": {
+        "ok": true,
+        "configured": true,
+        "chainId": "mechain_400-1"
+      },
+      "note": "體驗服務已開放（ME 測試網）：連上 Meta Earth Wallet 後可以開一件體驗案件，你簽完第三份同意，合約當場撥 MEC。",
+      "consoleErrors": []
+    }
+  },
+  "ok": true
+}

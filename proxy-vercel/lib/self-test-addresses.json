@@ -1,6 +1,6 @@
 {
  "note": "本站自己端到端測試用的拋棄式錢包位址（不是外部使用者）。網站的「外部錢包」標記與真簽計數一律排除這些位址。只有公開位址，沒有金鑰。由 web/test/selftest_addrs.py 從 spike/evm/ 的自測紀錄產生，e2e 腳本每次跑完自動追加。",
- "count": 15,
+ "count": 18,
  "addresses": [
   {
    "address": "0x5435d2b873efc6cd8a36cfccaf5097d8f0fdba0d",
@@ -105,6 +105,27 @@
    "role": "生前設定一次性測試錢包",
    "date": "2026-11-17",
    "source": "spike/evm/out-testnet-e2e-full1117-live.json plan.address",
+   "basis": "實測紀錄"
+  },
+  {
+   "address": "0x633ccb2d8593a19119f3b6bddc10a3ff37c79811",
+   "role": "評審錢包（Playwright 注入）",
+   "date": "2026-11-18",
+   "source": "spike/evm/out-testnet-e2e-full1117-live-A.json judgeAddress",
+   "basis": "實測紀錄"
+  },
+  {
+   "address": "0x49d33a799df54fd6c8716a4def802c4234fcae96",
+   "role": "生前設定一次性測試錢包",
+   "date": "2026-11-18",
+   "source": "spike/evm/out-testnet-e2e-full1117-live-A.json plan.address",
+   "basis": "實測紀錄"
+  },
+  {
+   "address": "0x205246e6e4a866ea007c9c91e90312a631aca3fe",
+   "role": "評審錢包（Playwright 注入）",
+   "date": "2026-11-18",
+   "source": "spike/evm/out-testnet-e2e-full1117-live-B.json judgeAddress",
    "basis": "實測紀錄"
   }
  ]
