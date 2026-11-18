@@ -121,3 +121,31 @@ Cloudflare 連不到測試網裸 IP，所以伺服器送交易經 Vercel 代理�
    - 用真的 MetaMask 走一次「自己簽一次（真交易）」分頁，確認加網路、簽名、收到 3,000 股。
    - 本機重跑端到端：`cd web && npx wrangler@4 pages dev dist --port 8788 --ip 127.0.0.1`（`.dev.vars` 放上表五個值＋`TRY_RPC=http://118.175.0.249:8545`，`.dev.vars` 已 gitignore）→ `python test/e2e_try_wallet.py`
 7. 補體驗案件（池用完時）：`cd spike/evm && timeout 900 node make-try-pool.mjs 80`（補到 80 件，會重寫 `web/server/try-pool.json`），然後重新建置部署。目前池子大小與剩餘以 `GET /api/try/info` 為準（11/17 實測 poolSize 52、poolLeft 36）。
+
+## 體驗 API 轉送密鑰與函式區域（2026-11-18，程式已改、尚未部署、密鑰未啟用）
+
+### 轉送密鑰 `TRY_FORWARD_SECRET`（擋掉直接打 Vercel）
+**問題（實測）**：Vercel 的 `/api/try/*` 可以繞過 Pages 直接呼叫（直接 curl 回 200），Pages 這一層的保護等於沒有。
+**做法**：`web/functions/api/try/[[path]].js` 轉送時，若有 `TRY_FORWARD_SECRET` 就加 `x-hearthround-forward` 標頭，並把 `cf-connecting-ip` 以 `x-hearthround-client-ip` 轉給上游（目前只供記錄，不做計數）；
+Vercel 唯一入口 `proxy-vercel/api/try/[action].js` 先用 `lib/try-entry.js` 的 `forwardGate` 檢查（固定時間比較），不符回 403 `{"ok":false,"code":"FORBIDDEN"}`。所有端點都擋，含唯讀的 `info`、`stats`、`meid-stats` 與 `me-consent` 的 GET（網站都經 Pages 轉送）。
+**沒設時行為與以前完全相同**（Pages 送出的請求不加任何標頭、Vercel 不檢查），所以程式可以先上線，要不要啟用由本人決定。
+
+啟用步驟（本人操作；值只在兩邊各貼一次，不寫進任何檔案、指令列歷史或對話）：
+1. 產生一段隨機字串（例如 `node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"`）。
+2. Vercel：`cd proxy-vercel && npx vercel env add TRY_FORWARD_SECRET production`（貼上），再 `npx vercel deploy --prod --yes`。
+3. Cloudflare Pages：`cd web && npx wrangler@4 pages secret put TRY_FORWARD_SECRET --project-name succession-registrar`（貼同一個值），再重新部署 Pages。
+   建議先設 Pages、再設 Vercel：順序反過來時，中間這段網站的體驗功能會回 403。
+4. 驗證：經 Pages 的 `/api/try/info`、`/api/try/me-consent?status=1` 仍回 200；直接打 Vercel 網址的 `/api/try/info` 回 403。
+5. 回復：Vercel 刪掉 `TRY_FORWARD_SECRET` 並重新部署即可（Pages 多帶的標頭不影響）。
+
+建議再加（本人操作，Cloudflare 控制台）：WAF → Rate limiting rules，對 `URI Path` 開頭為 `/api/try/` 且方法為 `POST` 的請求，以來源 IP 計數，例如每 10 秒超過 3 次就封鎖 1 分鐘（免費方案可設 1 條規則；數值依實際流量再調）。程式內的每 IP 限流不在這次修正範圍。
+
+### 函式區域 `regions: ["hkg1"]`
+`proxy-vercel/vercel.json` 加了 `"regions": ["hkg1"]`。原因：改前實測函式在 iad1 執行（回應標頭 `X-Vercel-Id` 為 `hkg1::iad1`），而測試網節點在亞洲，一次開案要 60～70 個 RPC 請求，每個都跨太平洋。
+改善幅度要部署後才量得到（目前沒有數字）；部署後看回應標頭的函式區域，並跑一次端到端對照之前的開案／簽名秒數，**變慢就拿掉 `regions` 那一行重新部署即可回復**。
+
+### me-consent 同場修正
+- 開案成功但模擬甲／乙同意失敗時，再按一次會先補送缺的同意（`try-meconsent-core.js` 的 `missingSimConsents`），補齊才回給評審簽。
+- 開案人、模擬甲、模擬乙的送出在同一執行個體內排隊；遇到 account sequence mismatch 類錯誤會重讀序號重試（最多 4 次）。
+- 只把「開案人是本服務」的 `try-` 案件當成體驗案件（`ownTryCases`），別人開的同名前綴案件不接續、不計入每位址 2 件。
+- 未改（現有設計）：全站每日上限在 REST 查詢失敗時仍放行，避免節點不穩時整個功能關掉。
