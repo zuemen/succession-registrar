@@ -1,4 +1,4 @@
-"""圍爐 Hearthround 架構圖（2026-11-17 版；matplotlib，微軟正黑體）。
+"""圍爐 Hearthround 架構圖（2026-11-17 版，11-19 更新：ME 錢包體驗改 heir-consent v0.2 code 24；matplotlib，微軟正黑體）。
 
 用法：python tools/arch_diagram.py docs/架構圖_2026-11-17.png
 內容以 docs/架構_2026-11-17.md 的元件表為準；改元件請兩邊一起改。
@@ -76,7 +76,7 @@ fig, ax = plt.subplots(figsize=(19, 14.8))
 ax.set_xlim(0, 34)
 ax.set_ylim(-1.6, 25.5)
 ax.axis("off")
-ax.text(17, 25.3, "圍爐 Hearthround 架構（2026-11-17）：三條路、兩種錢包、一個 ME Network",
+ax.text(17, 25.3, "圍爐 Hearthround 架構（2026-11-19）：三條路、兩種錢包、一個 ME Network",
         ha="center", va="top", fontsize=19, fontweight="bold", color=INK)
 
 # ① 角色
@@ -103,11 +103,11 @@ box(ax, 27.3, 17.75, 6.15, 2.05, "ME Pass App", L("沒有網頁連線（無 EIP-
 band(ax, 0.3, 11.95, 33.4, 5.4, "③ 鏈下元件（我們架的；結果都回到鏈上查得到）", C_OFF)
 box(ax, 0.55, 12.15, 6.1, 4.4, "網站（Cloudflare Pages）", L("看案例／整份遺產／", "生前設定／自己簽一次", "（錢包三選一）／", "用 ME ID 參加／交易查詢"), C_OFF, tsize=11, bsize=8.7, tag="正式站")
 box(ax, 6.95, 12.15, 6.1, 4.4, "Pages Functions", L("/api/evm、/api/me：唯讀代理", "（送交易一律 403；", "連不到裸 IP 轉 Vercel）", "/api/try/*：白名單", "原樣轉送 Vercel"), C_OFF, tsize=11, bsize=8.7, tag="正式站")
-box(ax, 13.35, 12.15, 9.0, 4.4, "Vercel 體驗 API＋備援代理", L("try/start、sign、info、stats、faucet：", "評審只簽名，拋棄式測試鑰代付 gas", "try/meid*：用真 ME ID 參加", "try/me-consent：ME 錢包迷你案件", "（雲端未設金鑰→畫面顯示「尚未開放」）"), C_OFF, tsize=11, bsize=8.7, tag="正式站；me-consent 未上線")
+box(ax, 13.35, 12.15, 9.0, 4.4, "Vercel 體驗 API＋備援代理", L("try/start、sign、info、stats、faucet：", "評審只簽名，拋棄式測試鑰代付 gas", "try/meid*：用真 ME ID 參加", "try/me-consent：ME 錢包迷你案件", "（heir-consent v0.2，code 24）"), C_OFF, tsize=11, bsize=8.7, tag="正式站；me-consent 已開放")
 box(ax, 24.65, 12.15, 8.8, 4.4, "DidInfo 中繼（engine）", L("engine/src/relay.ts", "同一高度讀 didInfo 與主帳戶公鑰型別", "→ relayDidInfo 寫進正式註冊表", "附 ME 高度，任何人可複核"), C_OFF, tsize=11, bsize=8.7, tag="測試網實測")
 
 # ④ ME Network
-band(ax, 0.3, -0.05, 33.4, 11.75, "④ ME Network 測試網（mechain_400-1，me-hub v2.0.16-7）", C_ME)
+band(ax, 0.3, -0.05, 33.4, 11.75, "④ ME Network 測試網（mechain_400-1，me-hub v2.0.18-1）", C_ME)
 ax.add_patch(FancyBboxPatch((0.55, 0.15), 21.9, 9.95, boxstyle="round,pad=0.02,rounding_size=0.15", fc="white", ec=C_CHAIN[1], lw=1.4, alpha=0.6))
 ax.text(0.75, 9.95, "ME 測試網 EVM（chain id 400）上的合約", fontsize=11.5, fontweight="bold", color=C_CHAIN[1], va="top")
 cw, ch = 7.0, 3.95
@@ -124,8 +124,8 @@ arrow(ax, (11.5, 4.85), (11.5, 4.35), "", C_CHAIN[1])
 
 ax.add_patch(FancyBboxPatch((24.0, 0.15), 9.45, 9.95, boxstyle="round,pad=0.02,rounding_size=0.15", fc="white", ec=C_ME[1], lw=1.4, alpha=0.6))
 ax.text(24.2, 9.95, "ME 鏈本體（Cosmos SDK＋CosmWasm）", fontsize=11, fontweight="bold", color=C_ME[1], va="top")
-box(ax, 24.25, 6.25, 8.95, 3.0, "ME ID（DidInfo）＋auth 帳戶", L("didInfo：KYC 等級、狀態、sub_account", "auth：主帳戶公鑰型別", "測試網 EVM 合約讀不到（#1491 未上）"), C_ME, tsize=10.8, bsize=8.5)
-box(ax, 24.25, 3.2, 8.95, 2.8, "heir-consent（CosmWasm，code 23）", L("誰同意＝交易簽名人；不能冒名", "全體齊了合約當場撥付", "少一人一樣都不動"), C_ME, tsize=10.8, bsize=8.5, tag="測試網已部署")
+box(ax, 24.25, 6.25, 8.95, 3.0, "ME ID（DidInfo）＋auth 帳戶", L("didInfo：KYC 等級、狀態、sub_account", "auth：主帳戶公鑰型別", "EVM 合約仍讀不到；CosmWasm 可直接查"), C_ME, tsize=10.8, bsize=8.5)
+box(ax, 24.25, 3.2, 8.95, 2.8, "heir-consent v0.2（CosmWasm，code 24）", L("誰同意＝交易簽名人；合約直接查 KYC", "全體齊了合約當場撥付", "少一人一樣都不動（v0.1 code 23 已停用）"), C_ME, tsize=10.8, bsize=8.5, tag="測試網；正式站體驗使用")
 box(ax, 24.25, 0.35, 8.95, 2.6, "heir-vault（CosmWasm，code 15）", L("v2 生前指定：authz 代轉 MEC", "附錄路線；主線與網站未使用"), C_GRAY, tsize=10.8, bsize=8.5, dashed=True, tag="測試網／附錄")
 
 # ① EVM 主線
@@ -151,7 +151,7 @@ path(ax, [(25.6, 12.15), (25.6, 11.15), (4.3, 11.15), (4.3, 8.8)], F3, "③ rela
 # 圖例
 ly = -0.75
 for i, (c, t) in enumerate([(F1, "① EVM 主線：股份過戶／整份遺產金庫（EIP-712 逐人簽）"),
-                             (F2, "② ME 錢包路線：heir-consent 迷你案件（正式站體驗未開放）"),
+                             (F2, "② ME 錢包路線：heir-consent v0.2（code 24，正式站已開放）"),
                              (F3, "③ ME ID 中繼：ME 鏈本體資料原樣轉寫進 EVM")]):
     x0 = 0.6 + i * 11.3
     ax.plot([x0, x0 + 0.9], [ly, ly], color=c, lw=3)
