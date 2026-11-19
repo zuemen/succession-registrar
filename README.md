@@ -268,7 +268,7 @@ OUT=out-testnet-estate.json timeout 870 node flow-estate.mjs           # 整份�
 ```
 
 ## 指定 commit
-交件指定：tag `submission-BEACON2026-final`＝commit `6dcd1557052ef04eb791ede1f43b0dc68b51e13f`（2026-11-18 正式站上線版；評審請以這個 commit 為準。該 commit 的 README 本節仍是舊 tag 字樣，本節之後的 commit 只補文件）。舊 tag `submission-BEACON2026-1117`（`326f37d`）保留不動。
+交件指定：tag `submission-BEACON2026-final`＝commit `6dcd1557052ef04eb791ede1f43b0dc68b51e13f`（2026-11-18 正式站上線版；評審請以這個 commit 為準。該 commit 的 README 本節仍是舊 tag 字樣。6dcd155 之後另有前端與體驗 API 的改動（首頁、案例預設分頁、ME 錢包切 heir-consent v0.2），正式站跑的是 main 最新版；2026-11-22 凍結時會打新 tag，屆時以新 tag 為準）。舊 tag `submission-BEACON2026-1117`（`326f37d`）保留不動。
 
 開發中的版本點：`beacon-start`（起手）→ `testnet-r3`（第 3 輪，已被取代）→ `testnet-r4`（第 4 輪，已被第 5 輪取代）→ `testnet-r5`（commit `fec0e06`，第 5 輪，已被 5b 取代）→ `testnet-r5b`（合約 commit `8a553f8`：案件綁定經辦／覆核、撤件兩段式；第 5b 輪主輪、常駐案件與網站快照，11/12，**股份主線的證據**）→ 本人真 ME ID 領回（11/12）→ 整份遺產金庫 W-C（commit `d5ce5f3`，11/12）→ 正式站「自己簽一次」改由 Vercel 執行並實測（`eadd135`、`5d24cd0`，11/13）→ 11/17 完整版（M1～M4、整份遺產／生前設定／動態／交易查詢頁上線、額度改鏈上計數，`e9cbdfd`）。
 
