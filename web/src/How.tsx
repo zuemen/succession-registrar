@@ -1,6 +1,8 @@
 import { Lifecycle } from "./Visuals";
 import { TxLink } from "./TxLink";
 import { MEMBER_CLAIM, revertKinds, type DemoCase } from "./data";
+import { KYC_REJECT_TX } from "./MeWallet";
+import { meTxRestUrl } from "./meWalletLib.ts";
 
 // 原理頁（11/17 從首頁移過來）：問題與解法、六步流程、架構三條路、ME ID 怎麼接。內容出自 README「一、二」章，只縮短不新增說法。
 
@@ -31,7 +33,10 @@ export function How({ d }: { d: DemoCase | null }) {
           </div>
           <div>
             <dt>ME 錢包路線</dt>
-            <dd>ME 鏈本體上的 CosmWasm 合約，讓 ME 原生錢包親簽同意。</dd>
+            <dd>
+              ME 鏈本體上的 CosmWasm 合約，讓 ME 原生錢包親簽同意。v0.2（code 24）在同意時由合約當場查簽名人 ME ID 的 KYC 等級，不夠就整筆拒絕（鏈上拒絕實例：
+              <a href={meTxRestUrl(KYC_REJECT_TX)} target="_blank" rel="noreferrer" data-testid="how-kyc-reject">{KYC_REJECT_TX.slice(0, 8)}…</a>）。
+            </dd>
           </div>
           <div>
             <dt>ME ID 中繼</dt>

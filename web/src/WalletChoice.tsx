@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ME_WALLET, makeBurner, type Detected } from "./wallet";
-import { MeWallet } from "./MeWallet";
+import { MeKycNote, MeWallet } from "./MeWallet";
 import { ME_WALLET_STORE_URL } from "./meWalletLib.ts";
 
 // 錢包三選一（「自己簽一次」「生前設定」共用）。說法照 11/17 ME Pass 連線研究結論：
@@ -74,6 +74,7 @@ export function WalletChoice({ wallets, onConnect, burnerLabel }: { wallets: Det
           ME 錢包（Chrome 擴充，桌機）：這個瀏覽器沒有偵測到；裝了擴充（<a href={ME_WALLET_STORE_URL} target="_blank" rel="noreferrer">Chrome 商店</a>）可以走 ME 鏈原生合約另簽一件迷你案件。ME Pass 手機 App 目前沒有提供網頁連線。
         </p>
       )}
+      {!meExt && <MeKycNote />}
       {meExt && meOpen && <MeWallet />}
     </>
   );
