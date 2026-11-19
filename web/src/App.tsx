@@ -41,7 +41,7 @@ const LABEL = Object.fromEntries(TABS) as Record<Tab, string>;
 
 // 各分頁的頁首：標題＋一句白話
 const HEAD: Partial<Record<Tab, { title: string; lead: string }>> = {
-  try: { title: "自己簽一次", lead: "金庫要全體繼承人都簽才放行。你是最後一位：一簽，示範股份 3,000 股撥進你的錢包（延伸：證券型代幣）。不用 MEC。" },
+  try: { title: "自己簽一次", lead: "金庫和股份用同一套全體同意規則。這裡用示範股份讓你親手簽最後一個名：一簽，3,000 股撥進你的錢包（延伸：證券型代幣）。你不用準備 MEC，手續費由圍爐以 MEC 代付。" },
   plan: { title: "生前設定", lead: "用自己的錢包把示範資產放進金庫。在世時隨時撤回；過世後只能照全體繼承人簽的分割撥出。" },
   estate: { title: "整份遺產", lead: "ME ID 持有人過世，生前放進金庫的 MEC、穩定幣、NFT 和股份鎖在同一件案子裡。三位繼承人只簽了兩位，四種資產都沒動。" },
   cases: { title: "股份案例（延伸）", lead: "延伸場景：未上市公司股份的繼承分割。一件一直開著的股份案子、丁公司 9,000 股從過世走到分割的故事，和鏈上最近發生的事。" },

@@ -47,7 +47,7 @@ export function Hero({ standing }: { standing: View | null }) {
             <b>少一人簽，一樣都不動</b>，握著舊私鑰的人也搬不走。
           </p>
           <div className="hero-cta">
-            <a className="cta" href="#try" data-testid="hero-cta">用你的錢包親自試<small>約 2 分鐘，不用 MEC</small></a>
+            <a className="cta" href="#try" data-testid="hero-cta">用你的錢包親自試<small>約 2 分鐘，你不用準備 MEC（手續費由圍爐以 MEC 代付）</small></a>
             <a className="cta2" href="#standing">看鏈上實例 ↓</a>
           </div>
         </div>

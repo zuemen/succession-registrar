@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import type { useStanding } from "./Standing";
 import { Gather } from "./Visuals";
 import { TxLink } from "./TxLink";
-import { LOCK_GAP, n } from "./data";
+import { LOCK_GAP, n, rpc } from "./data";
+import { useEstateData } from "./Estate";
+import { estateFromSnapshot, readEstateF, type EstateView } from "./estateLib";
 
 // 首頁（11/17 第二次改版：一屏一件事）：首屏一句話＋線條示意圖 → 唯一的證據 → 親自試。
 // 數字照實：常駐案件＝讀鏈（useStanding）；外部真簽＝/api/try/stats（已排除本站自測錢包）；名額＝/api/try/info。
@@ -28,9 +30,27 @@ export function Home({ st }: { st: ReturnType<typeof useStanding> }) {
     get<Info>("info").then(setInfo, () => setInfo("fail"));
   }, []);
 
+  // 下方「延伸：股份」對照仍讀股份常駐案件（useStanding）
   const moved = v ? v.heirBalances.reduce((a, b) => a + BigInt(b), 0n) : null;
   const missing = v ? v.heirs - v.consentCount : null;
-  const where = v ? (v.live ? `即時讀鏈・區塊 ${v.block.toLocaleString()}` : `快照・區塊 ${v.block.toLocaleString()}`) : "正在讀 ME 測試網…";
+  const swhere = v ? (v.live ? `即時讀鏈・區塊 ${v.block.toLocaleString()}` : `快照・區塊 ${v.block.toLocaleString()}`) : "正在讀 ME 測試網…";
+  // 首屏（B2，11/19）：讀整份遺產常駐案件 F（與 #estate 同一份讀鏈：先放快照，再讀鏈；讀不到就留快照並標示）
+  const { d: ed, err: edErr } = useEstateData();
+  const [ev, setEv] = useState<EstateView | null>(null);
+  useEffect(() => {
+    if (!ed) return;
+    setEv(estateFromSnapshot(ed));
+    readEstateF(rpc, ed).then(setEv, (x) => setEv(estateFromSnapshot(ed, x instanceof Error ? x.message : String(x))));
+  }, [ed]);
+  // 「都沒動」由鏈上狀態推得：案件還沒分割（狀態不是 Executed＝4、也不是撤件 5），而且繼承人名下沒有任何股份、dUSD、NFT
+  const untouched = ev
+    ? ev.caseStatus < 4 &&
+      ev.heirShares.every((x) => x === 0n) &&
+      ev.heirDusd.every((x) => x === 0n) &&
+      !Object.values(ev.nftOwners).some((o) => ed!.F.heirs.some((h) => h.toLowerCase() === o.toLowerCase()))
+    : false;
+  const where = ev ? (ev.live ? `即時讀鏈・區塊 ${ev.block.toLocaleString()}` : `快照・區塊 ${ev.block.toLocaleString()}`) : "正在讀 ME 測試網…";
+  const payoutTx = ed?.E.steps.find((x) => x.step.startsWith("金庫一筆撥付"))?.tx;
   const C = s?.control;
 
   return (
@@ -48,14 +68,18 @@ export function Home({ st }: { st: ReturnType<typeof useStanding> }) {
             </a>
             <a className="btn2" href="#estate">看鏈上實例</a>
           </div>
-          <p className="fine-note">約 2 分鐘，不用 MEC</p>
+          <p className="fine-note">約 2 分鐘，你不用準備 MEC（手續費由圍爐以 MEC 代付）</p>
+          <p className="fine-note" data-testid="mec-use">
+            MEC 在圍爐的用途：金庫裡的遺產、手續費
+            {payoutTx ? <>（案件 E 金庫撥出 MEC：<span style={{ whiteSpace: "nowrap" }}><TxLink h={payoutTx} n={8} />）</span></> : null}
+          </p>
         </div>
         <div className="first-fig" data-testid="hero-standing">
           <Gather
             animate
-            signed={v ? v.consented : [true, true, false]}
-            caption={v ? `${v.consentCount}/${v.heirs}・${n(moved!.toString())} 股移動` : "讀鏈中…"}
-            sub={v ? `常駐案件，${where}` : where}
+            signed={ev ? ev.vaultSigned : [true, true, false]}
+            caption={ev ? `${ev.vaultConsents}/${ev.heirs}・${untouched ? "MEC、dUSD、NFT、股份都沒動" : "案件已分割"}` : edErr ? "讀不到整份遺產資料" : "讀鏈中…"}
+            sub={ev ? `整份遺產常駐案件，${where}` : where}
           />
         </div>
       </section>
@@ -91,7 +115,7 @@ export function Home({ st }: { st: ReturnType<typeof useStanding> }) {
           <div>
             <p className="num good">{moved !== null ? `${n(moved.toString())} 股` : "— 股"}<span>・少 {missing ?? 1} 人簽</span></p>
             <p className="what">圍爐常駐案件：三位繼承人只簽了兩位，分割、硬轉、冒簽都被擋。</p>
-            <p className="src">{v ? `簽名 ${v.consentCount}/${v.heirs}・${where}` : where}</p>
+            <p className="src">{v ? `簽名 ${v.consentCount}/${v.heirs}・${swhere}` : swhere}</p>
           </div>
         </div>
         <p className="recheck-link">
