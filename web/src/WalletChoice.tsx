@@ -12,7 +12,8 @@ import { ME_WALLET_STORE_URL } from "./meWalletLib.ts";
 // 11/18（R1118-05）：依偵測結果排序。沒偵測到任何 EVM 錢包（手機與多數評審）→ 一次性測試錢包排第一、主按鈕；
 // 偵測到 → MetaMask 在前。沒偵測到 ME 錢包擴充時，ME 錢包只留一行附註（保留 id="me-wallet" 錨點）。
 
-export function WalletChoice({ wallets, onConnect, burnerLabel }: { wallets: Detected[]; onConnect: (d: Detected) => void; burnerLabel: string }) {
+// kycNote：只有「自己簽一次」頁有 ME 錢包體驗案件，才顯示 v0.2 KYC 門檻說明（生前設定頁不顯示）
+export function WalletChoice({ wallets, onConnect, burnerLabel, kycNote = false }: { wallets: Detected[]; onConnect: (d: Detected) => void; burnerLabel: string; kycNote?: boolean }) {
   const [meExt, setMeExt] = useState(false);
   const [meOpen, setMeOpen] = useState(false);
   useEffect(() => {
@@ -74,7 +75,7 @@ export function WalletChoice({ wallets, onConnect, burnerLabel }: { wallets: Det
           ME 錢包（Chrome 擴充，桌機）：這個瀏覽器沒有偵測到；裝了擴充（<a href={ME_WALLET_STORE_URL} target="_blank" rel="noreferrer">Chrome 商店</a>）可以走 ME 鏈原生合約另簽一件迷你案件。ME Pass 手機 App 目前沒有提供網頁連線。
         </p>
       )}
-      {!meExt && <MeKycNote />}
+      {!meExt && kycNote && <MeKycNote />}
       {meExt && meOpen && <MeWallet />}
     </>
   );

@@ -20,7 +20,7 @@ export function BrandMark({ size = 40 }: { size?: number }) {
 }
 
 /**
- * 首頁示意圖（黑白細線）：上排三位繼承人，連到下方的「遺產」方框（MEC、NFT、股份）。
+ * 首頁示意圖（黑白細線）：上排三位繼承人，連到下方的「遺產」方框（MEC、dUSD、NFT、股份）。
  * signed[i]＝鏈上讀回的簽名狀態；animate 時已簽的人依序「打勾、虛線變實線」循環播放，未簽的人一直是虛線。
  */
 export function Gather({ signed, animate = false, caption, sub }: { signed: boolean[]; animate?: boolean; caption: ReactNode; sub: ReactNode }) {
@@ -28,7 +28,7 @@ export function Gather({ signed, animate = false, caption, sub }: { signed: bool
   const order = signed.map((ok, i) => (ok ? signed.slice(0, i).filter(Boolean).length : -1));
   return (
     <figure className={`gather${animate ? " anim" : ""}`} style={{ margin: 0 }}>
-      <svg viewBox="0 0 520 330" role="img" aria-label={`三位繼承人，${signed.filter(Boolean).length} 位已簽；遺產方框裡有 MEC、NFT、股份`}>
+      <svg viewBox="0 0 520 330" role="img" aria-label={`三位繼承人，${signed.filter(Boolean).length} 位已簽；遺產方框裡有 MEC、dUSD、NFT、股份`}>
         {xs.map((x, i) => (
           <g key={i} className={`heir${signed[i] ? " ok" : ""}`} style={{ ["--k" as string]: order[i] }}>
             <path className="wire base" d={`M${x} 96 C ${x} 146, 260 136, 260 186`} />
@@ -38,12 +38,12 @@ export function Gather({ signed, animate = false, caption, sub }: { signed: bool
             {signed[i] ? <path className="tick" pathLength={1} d={`M${x - 8} 74 l5 5 l10 -11`} /> : <text className="nl dim" x={x} y={74}>未簽</text>}
           </g>
         ))}
-        <rect className="box" x={140} y={186} width={240} height={104} rx={10} />
+        <rect className="box" x={120} y={186} width={280} height={104} rx={10} />
         <text className="bl" x={260} y={214}>遺產</text>
-        {["MEC", "NFT", "股份"].map((t, i) => (
+        {["MEC", "dUSD", "NFT", "股份"].map((t, i) => (
           <g key={t}>
-            <rect className="cell" x={156 + i * 72} y={230} width={64} height={42} rx={6} />
-            <text className="cl" x={188 + i * 72} y={256}>{t}</text>
+            <rect className="cell" x={131 + i * 66} y={230} width={60} height={42} rx={6} />
+            <text className="cl" x={161 + i * 66} y={256}>{t}</text>
           </g>
         ))}
       </svg>

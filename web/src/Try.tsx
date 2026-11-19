@@ -167,7 +167,7 @@ export function Try() {
         <li className={phase === "pick" ? "now" : "ok"}>
           <h3>連錢包</h3>
           {phase === "pick" ? (
-            <WalletChoice wallets={wallets} onConnect={connect} burnerLabel="用一次性測試錢包體驗" />
+            <WalletChoice wallets={wallets} onConnect={connect} burnerLabel="用一次性測試錢包體驗" kycNote />
           ) : (
             <p>
               已連上 {w?.name}：<code>{addr}</code>（ME 測試網 EVM，鏈編號 400）
