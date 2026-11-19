@@ -122,7 +122,7 @@ Cloudflare 連不到測試網裸 IP，所以伺服器送交易經 Vercel 代理�
    - 本機重跑端到端：`cd web && npx wrangler@4 pages dev dist --port 8788 --ip 127.0.0.1`（`.dev.vars` 放上表五個值＋`TRY_RPC=http://118.175.0.249:8545`，`.dev.vars` 已 gitignore）→ `python test/e2e_try_wallet.py`
 7. 補體驗案件（池用完時）：`cd spike/evm && timeout 900 node make-try-pool.mjs 80`（補到 80 件，會重寫 `web/server/try-pool.json`），然後重新建置部署。目前池子大小與剩餘以 `GET /api/try/info` 為準（11/17 實測 poolSize 52、poolLeft 36）。
 
-## 體驗 API 轉送密鑰與函式區域（2026-11-18，程式已改、尚未部署、密鑰未啟用）
+## 體驗 API 轉送密鑰與函式區域（2026-11-18 程式上線；11/19 密鑰啟用，見下）
 
 ### 轉送密鑰 `TRY_FORWARD_SECRET`（擋掉直接打 Vercel）
 **問題（實測）**：Vercel 的 `/api/try/*` 可以繞過 Pages 直接呼叫（直接 curl 回 200），Pages 這一層的保護等於沒有。
@@ -138,7 +138,22 @@ Vercel 唯一入口 `proxy-vercel/api/try/[action].js` 先用 `lib/try-entry.js`
 4. 驗證：經 Pages 的 `/api/try/info`、`/api/try/me-consent?status=1` 仍回 200；直接打 Vercel 網址的 `/api/try/info` 回 403。
 5. 回復：Vercel 刪掉 `TRY_FORWARD_SECRET` 並重新部署即可（Pages 多帶的標頭不影響）。
 
-建議再加（本人操作，Cloudflare 控制台）：WAF → Rate limiting rules，對 `URI Path` 開頭為 `/api/try/` 且方法為 `POST` 的請求，以來源 IP 計數，例如每 10 秒超過 3 次就封鎖 1 分鐘（免費方案可設 1 條規則；數值依實際流量再調）。程式內的每 IP 限流不在這次修正範圍。
+**11/19 啟用**：`.secrets/set_forward_secret.sh`（值存在 `.secrets/forward-secret.txt`，已 gitignore；腳本用 stdin 傳值、不印出，順序先 Pages 再 Vercel，最後 curl 驗證）。結果見下方「啟用紀錄」。
+
+### Cloudflare WAF rate limiting 建議規則（本人在 Cloudflare 後台操作；門檻數值是推論，未實測）
+
+位置：Cloudflare 控制台 → 網域（或 Pages 專案綁定的自訂網域）→ Security → WAF → Rate limiting rules → Create rule。
+注意：`*.pages.dev` 子網域不能掛 WAF 規則（推論，依 Cloudflare 文件：WAF 規則套在自己管理的 zone 上）；要生效得先把站綁到本人自己的網域，否則只能靠程式內的上限（每日 20 件開案、me-consent 每日 12 件、每位址件數、水龍頭停止線）。
+
+| 規則 | 條件（URI Path ＋方法） | 計數依據 | 建議門檻（推論） | 動作 |
+|---|---|---|---|---|
+| 開案 | 等於 `/api/try/start`，POST | 來源 IP | 每 IP 每分鐘 3 次 | Block 10 分鐘 |
+| 水龍頭 | 開頭為 `/api/try/faucet`，POST | 來源 IP | 每 IP 每分鐘 2 次 | Block 10 分鐘 |
+| ME 錢包開案 | 等於 `/api/try/me-consent`，POST | 來源 IP | 每 IP 每分鐘 3 次 | Block 10 分鐘 |
+| 真 ME ID 案件 | 開頭為 `/api/try/meid-case`，POST | 來源 IP | 每 IP 每分鐘 3 次 | Block 10 分鐘 |
+| 唯讀查詢（選配） | 開頭為 `/api/try/`，GET | 來源 IP | 每 IP 每分鐘 60 次 | Managed Challenge |
+
+門檻理由（推論）：正常評審走一次體驗是 1 次開案＋1～2 次重按（接續同一件），一分鐘 3 次夠用；免費方案只能建 1 條、計數週期 10 秒，那就只建「開頭為 `/api/try/` 且方法 POST，每 10 秒 3 次，Block 1 分鐘」一條。上線後看 Security → Events 的命中數再調。
 
 ### 函式區域 `regions: ["hkg1"]`
 `proxy-vercel/vercel.json` 加了 `"regions": ["hkg1"]`。原因：改前實測函式在 iad1 執行（回應標頭 `X-Vercel-Id` 為 `hkg1::iad1`），而測試網節點在亞洲，一次開案要 60～70 個 RPC 請求，每個都跨太平洋。

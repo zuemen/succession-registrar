@@ -119,7 +119,14 @@ def flow(p, rec):
         time.sleep(3)
         rec["chrome"]["meWalletLink"] = {"hash": pg.evaluate("location.hash"), "top": pg.evaluate("Math.round(document.getElementById('me-wallet')?.getBoundingClientRect().top ?? -1)")}
         assert rec["chrome"]["meWalletLink"]["hash"] == "#try/me-wallet" and rec["chrome"]["meWalletLink"]["top"] >= 0, rec["chrome"]
-        # 11/17 晚起：常駐案件與鏈上即時動態移到「案例」頁（#cases）
+        # 11/19 起：頁首「案例」預設進「整份遺產」（#estate，ME ID 持有人過世的金庫案件）；股份故事退到第二個分頁並標「延伸」（#cases）
+        pg.goto(f"{BASE}/#demo")
+        pg.locator("nav.main a", has_text="案例").click()
+        time.sleep(2)
+        sub = [x.strip() for x in pg.locator("nav.subnav a").all_inner_texts()]
+        rec["chrome"]["casesNav"] = {"hash": pg.evaluate("location.hash"), "subnav": sub}
+        assert rec["chrome"]["casesNav"]["hash"] == "#estate" and sub[:2] == ["整份遺產", "股份案例（延伸）"], rec["chrome"]["casesNav"]
+        # 常駐案件與鏈上即時動態在「股份案例（延伸）」（#cases）
         pg.goto(f"{BASE}/#cases")
         pg.get_by_test_id("feed-list").wait_for(timeout=60_000)
         rec["home"] = {

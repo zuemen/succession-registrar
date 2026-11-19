@@ -11,13 +11,13 @@
 
 export const ME_WALLET_STORE_URL = "https://chromewebstore.google.com/detail/meta-earth-wallet/baokghoddjopfpobfonciijjedpfbnfc";
 
-/** heir-consent 合約（ME 測試網，2026-11-17 部署；和 proxy-vercel/lib/try-meconsent-core.js 的 ME_CONSENT 一致，測試會比對） */
+/** heir-consent 合約（ME 測試網；11/19 起 v0.2，code 24，2026-11-18 部署；和 proxy-vercel/lib/try-meconsent-core.js 的 ME_CONSENT 一致，測試會比對） */
 export const ME_CONSENT = {
   chainId: "mechain_400-1",
   rpc: "http://118.175.0.249:26657",
   rest: "http://118.175.0.249:1317",
-  codeId: 23,
-  contract: "me1kd3mza5ev6f5ur0sl3dmq4f2jhpcupsjwjvucpc8ey58a0dr2spqvlxat3",
+  codeId: 24,
+  contract: "me1yd6hfm2ws7sq4jwe5eam0vzz5rgfzphvlj9nxde05xzre9r43sgsh90lr8",
   denom: "umec",
 } as const;
 

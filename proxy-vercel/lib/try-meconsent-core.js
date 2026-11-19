@@ -1,14 +1,20 @@
 // ME 原生路線（heir-consent CosmWasm）的純函式：不連網、不依賴套件，前後端與測試共用。
-// 合約與部署紀錄見 docs/ME錢包簽署_CosmWasm.md、spike/mewallet/out-testnet.json（2026-11-17 測試網實測）。
+// 合約與部署紀錄見 docs/ME錢包簽署_CosmWasm.md、spike/mewallet/out-testnet.json（2026-11-17 v0.1）、out-kyc-v2.json（2026-11-18 v0.2）。
+// 11/19 起體驗服務改用 heir-consent v0.2（code 24，合約可在開案時設 min_kyc_level、同意時直接查簽名人的 ME ID KYC 等級）。
+// 門檻是「整件案件一個值」、不能分人設；體驗案件另兩位是伺服器模擬鑰（沒有 ME ID），所以體驗開案 min_kyc_level＝0（與 v0.1 行為相同）。
+// 門檻 >0 時沒有 ME ID 的簽名人會被合約拒絕：鏈上實例 tx 0BC761E9…65E0（高度 5,382,988）。
 
 export const ME_CONSENT = Object.freeze({
   chainId: "mechain_400-1",
   rpc: "http://118.175.0.249:26657",
   rest: "http://118.175.0.249:1317",
-  codeId: 23,
-  contract: "me1kd3mza5ev6f5ur0sl3dmq4f2jhpcupsjwjvucpc8ey58a0dr2spqvlxat3",
+  codeId: 24,
+  contract: "me1yd6hfm2ws7sq4jwe5eam0vzz5rgfzphvlj9nxde05xzre9r43sgsh90lr8",
   denom: "umec",
 });
+
+// v0.1（code 23）合約，11/18 以前的體驗案件都在這裡，仍可查詢
+export const ME_CONSENT_V1 = Object.freeze({ codeId: 23, contract: "me1kd3mza5ev6f5ur0sl3dmq4f2jhpcupsjwjvucpc8ey58a0dr2spqvlxat3" });
 
 // 體驗案件參數（umec；1 MEC＝1e8 umec）
 export const TRY_ME = Object.freeze({
@@ -20,6 +26,7 @@ export const TRY_ME = Object.freeze({
   perAddress: 2, // 同一個 me1 位址最多開 2 件
   dailyOpens: 12, // 11/18：全站 24 小時最多開 12 件（以開案人在鏈上送出的交易數計，跨執行個體有效）
   shares: [3333, 3333, 3334], // [模擬繼承人甲, 模擬繼承人乙, 你]
+  minKyc: 0, // v0.2 的 min_kyc_level；體驗案件的模擬繼承人沒有 ME ID，設 >0 會讓模擬同意被拒、體驗跑不完
 });
 
 // ---------------- bech32（BIP-173）驗證：只收 me1 開頭、20 bytes 的帳戶位址

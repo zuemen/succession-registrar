@@ -6,7 +6,7 @@ import { LOCK_GAP, n } from "./data";
 
 // 首頁（11/17 第二次改版：一屏一件事）：首屏一句話＋線條示意圖 → 唯一的證據 → 親自試。
 // 數字照實：常駐案件＝讀鏈（useStanding）；外部真簽＝/api/try/stats（已排除本站自測錢包）；名額＝/api/try/info。
-// 一分鐘故事、鏈上動態在「案例」（#cases）；六步流程、架構、ME ID 在「原理」（#how）。
+// 案例頁預設是整份遺產（#estate）；一分鐘股份故事（延伸）、鏈上動態在 #cases；六步流程、架構、ME ID 在「原理」（#how）。
 
 type Stats = { signatures: number; addresses: number; selfTest?: { signatures: number; addresses: number; listed: number } };
 type Info = { poolLeft: number | null; poolSize: number; usedToday: number; dailyLimit: number };
@@ -46,7 +46,7 @@ export function Home({ st }: { st: ReturnType<typeof useStanding> }) {
             <a className="btn" href="#try" data-testid="hero-cta">
               親自簽一次
             </a>
-            <a className="btn2" href="#cases">看鏈上實例</a>
+            <a className="btn2" href="#estate">看鏈上實例</a>
           </div>
           <p className="fine-note">約 2 分鐘，不用 MEC</p>
         </div>

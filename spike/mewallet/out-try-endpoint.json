@@ -62,6 +62,64 @@
           "releasedHeight": 5365453
         }
       ]
+    },
+    {
+      "at": "2026-11-19T12:37:38.652Z",
+      "steps": [
+        {
+          "name": "錯誤位址 → 400",
+          "status": 400,
+          "code": "BAD_ADDRESS"
+        },
+        {
+          "name": "模擬評審錢包（新拋棄式，餘額 0）",
+          "address": "me1sphdapwu7qdudv75hwp72k873zjhjg9vgjt634"
+        },
+        {
+          "name": "POST 開案（伺服器：補手續費＋開案＋模擬甲乙同意）",
+          "status": 200,
+          "ms": 15984,
+          "caseId": "try-9vgjt634-tor1qs",
+          "consent": "2/3",
+          "txs": {
+            "open": "C827E4275E63E1EE227F07199BA8431343120515378697FE2B2548BC0B71F127",
+            "simA": "EE53C5182617B2F097D06C60E3759C8E05B4015B5660A11AB3DFCD38566DC8F3",
+            "simB": "EEDE54C92E28D2C607A12B6ED9914FCE4802B03757FAD680302574808693C3CA"
+          },
+          "gasGranted": "200000"
+        },
+        {
+          "name": "再 POST 一次 → 接續同一件、不再上鏈",
+          "status": 200,
+          "resumed": true,
+          "sameCase": true
+        },
+        {
+          "name": "walletParams（要交給 window.meWallet.requestTransaction）",
+          "params": {
+            "transactionType": "ContractExecution",
+            "initiatingAddress": "me1sphdapwu7qdudv75hwp72k873zjhjg9vgjt634",
+            "contractAddress": "me1yd6hfm2ws7sq4jwe5eam0vzz5rgfzphvlj9nxde05xzre9r43sgsh90lr8",
+            "msg": "{\"consent\":{\"case_id\":\"try-9vgjt634-tor1qs\",\"plan_hash\":\"2ac780f70d5a36373a5a53ee8f89e6e8670ed1cdff328fcb975912bffaa46535\"}}",
+            "memo": "Hearthround consent"
+          }
+        },
+        {
+          "name": "模擬評審錢包簽同意（3/3）→ 撥付",
+          "tx": "4213FF272A00D67DD15D0C9877ACC72D19E786EB0422C96D4AC137BAF70C13D7",
+          "gasUsed": "264485",
+          "payouts": "me1dtn0xhh3v8y2p9ugh73hsdpne0tzltc0ey5g27:99990umec,me1zuy3cafkspcgsceh9prztp666vzrzv4x84da5g:99990umec,me1sphdapwu7qdudv75hwp72k873zjhjg9vgjt634:100020umec",
+          "balBefore": "200000",
+          "balAfter": "253956"
+        },
+        {
+          "name": "GET 查案件",
+          "status": 200,
+          "statusField": "released",
+          "consent": "3/3",
+          "releasedHeight": 5404307
+        }
+      ]
     }
   ]
 }

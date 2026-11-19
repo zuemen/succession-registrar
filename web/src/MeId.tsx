@@ -208,14 +208,14 @@ export function MeIdJoin() {
           <p><b>下一步：用這個錢包參加一件「真 ME ID 案件」</b></p>
           <p className="hint">
             這件案件以<b>正式身分註冊表</b>判資格：繼承人只有你的 ME ID，受領錢包就是上面那個錢包 <code>{o.wallet}</code>。
-            請在 MetaMask 匯入這個錢包（子帳戶與主帳戶是同一把私鑰），連上後簽一份「同意分割」（EIP-712，不花錢），伺服器代送交易。
+            要用這個 ME ID 綁定的錢包（就是上面那個地址）連線，連上後簽一份「同意分割」（EIP-712，不花錢），伺服器代送交易。ME Pass 4.6 起可以建立 EVM 型地址；ME Pass 能不能匯出私鑰給其他錢包，我們還沒實測，所以這裡不教匯入。
             被繼承人是 ME 測試網既有的測試帳號、股票是示範股，都不是真人遺產。
           </p>
           {!w ? (
             evmWallets.length ? (
               <div className="btns">{evmWallets.map((d) => <button key={d.id} onClick={() => connect(d)}>用 {d.name} 連線</button>)}</div>
             ) : (
-              <p>這個瀏覽器沒有偵測到錢包，請先安裝 MetaMask 並匯入上面的錢包。</p>
+              <p>這個瀏覽器沒有偵測到 EVM 錢包。這一步要用你的 ME ID 綁定的那個錢包連線才能簽；手上沒有的話，看上面讀回的鏈上資料就好。</p>
             )
           ) : (
             <p>
@@ -249,7 +249,7 @@ export function MeIdJoin() {
         <div className="card">
           <p><b>下一步：主帳戶自證</b></p>
           <p className="hint">
-            你沒有子帳戶，主帳戶的公鑰也還沒上鏈，合約看不出它是不是 Keccak 型。如果你的主帳戶是 Keccak 型，把它的私鑰匯入 MetaMask，
+            你沒有子帳戶，主帳戶的公鑰也還沒上鏈，合約看不出它是不是 Keccak 型。如果你的主帳戶是 Keccak 型，而且你能用這個地址的錢包連線（ME Pass 能否匯出私鑰給其他錢包，我們還沒實測），
             從主帳戶 <code>{r.me.mainAccount}</code> 自己送一筆 <code>proveMainAccount</code>（需要一點 MEC 付 gas，可到「生前設定」頁領）；送得出來就證明你持有它，
             合約會把主帳戶記成你的收股錢包。之後再按一次「讀取並寫進合約」就能參加真 ME ID 案件。
           </p>

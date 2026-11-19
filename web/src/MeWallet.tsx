@@ -60,6 +60,15 @@ export function MeWallet({ apiBase = "", contract = ME_CONSENT.contract }: { api
       體驗服務已開放（ME 測試網）：連上 Meta Earth Wallet 後可以開一件體驗案件，你簽完第三份同意，合約當場撥 MEC。
     </p>
   );
+  // 11/19 起體驗用 heir-consent v0.2（code 24）：門檻是整件案件一個值；體驗案件的兩位模擬繼承人沒有 ME ID，所以這裡開案門檻設 0
+  const KYC_REJECT_TX = "0BC761E92341B3501AFD024530B8D0F2714052D4EAE0C7F13F4CD8302B1865E0";
+  const kycNote = (
+    <p className="muted" data-testid="me-kyc-note">
+      合約 v0.2 可以在開案時設 ME ID 的 KYC 門檻，同意時當場查簽名人自己的 ME ID，不夠就拒絕（鏈上拒絕實例：
+      <a href={meTxRestUrl(KYC_REJECT_TX)} target="_blank" rel="noreferrer">{KYC_REJECT_TX.slice(0, 8)}…</a>，門檻 2、簽名人沒有 ME ID）。
+      這裡的體驗案件門檻設 0：另兩位是模擬繼承人，沒有 ME ID，設了門檻體驗就走不完。
+    </p>
+  );
   const run = async (label: string, f: () => Promise<void>) => {
     setBusy(label);
     setErr("");
@@ -127,6 +136,7 @@ export function MeWallet({ apiBase = "", contract = ME_CONSENT.contract }: { api
         </ol>
         {service === "closed" && closedNote}
         {service === "open" && openNote}
+        {kycNote}
         <p className="muted">說明：ME Pass App 與這個擴充不支援 MetaMask 那套（EIP-1193／EIP-712／WalletConnect），所以這條路線用 ME 原生的 CosmWasm 合約；你簽的是一筆 ME 鏈上交易，不是鏈下簽名。</p>
       </section>
     );
@@ -136,6 +146,7 @@ export function MeWallet({ apiBase = "", contract = ME_CONSENT.contract }: { api
     <section className="mewallet">
       <h3>用你自己的 ME 錢包簽</h3>
       <p className="muted">合約 <code title={contract}>{shortAddr(contract)}</code>（ME 測試網 {ME_CONSENT.chainId}，code id {ME_CONSENT.codeId}）。誰同意＝交易簽名人，別人無法替你簽。</p>
+      {kycNote}
 
       {!address ? (
         <button onClick={connect} disabled={!!busy}>連線 Meta Earth Wallet</button>

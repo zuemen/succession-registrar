@@ -110,7 +110,9 @@ full_flow（2/3 不撥 → 3/3 撥付、餘額核對、雜湊可重算）、impe
 | 開案 `min_kyc_level: 2`，沒有 ME ID 的繼承人送同意 | 模擬即被拒；用固定手續費真的送上鏈：tx `0BC761E9…65E0`（高度 5,382,988，code 5，raw log「KYC 等級不足：此案要求至少 2，簽名人 … 目前 0（查不到 ME ID）」） |
 | 對照：不設 `min_kyc_level`，兩位都同意 | released（高度 5,382,984），與 v0.1 行為相同 |
 
-- **沒有做的**：正式站 ME 錢包體驗（`/api/try/me-consent`）**仍用 code 23**——體驗模式的另兩位繼承人是伺服器模擬鑰、評審錢包多半沒有 ME ID，強制 KYC 會讓體驗跑不完；要切換時把 `try-meconsent-core.js` 的合約位址換成 v0.2、開案帶 `min_kyc_level`，並重新部署 Vercel。EVM 主線的 KYC 仍靠 DidInfo 中繼（EVM 讀不到 ME 模組）。
+- **11/19 正式站體驗切到 v0.2（code 24）**：`try-meconsent-core.js` 與 `web/src/meWalletLib.ts` 的合約改成 `me1yd6hf…90lr8`（Vercel 沒有設 `TRY_ME_CONTRACT`，用程式預設值）。門檻是「整件案件一個值」，合約不支援分人設；體驗模式另兩位是伺服器模擬鑰（沒有 ME ID），所以體驗開案 `min_kyc_level`＝0（`TRY_ME.minKyc`，>0 才帶欄位；與 v0.1 行為相同）。ME 錢包卡加一段照實說明：v0.2 可設門檻、附鏈上拒絕實例 `0BC761E9…65E0`、體驗為什麼設 0。11/18 以前的體驗案件留在 code 23（`ME_CONSENT_V1`），仍可查。
+  - **切換前測試網實測**（`spike/mewallet/try-endpoint.mjs`，評審為新產生的拋棄式金鑰，2026-11-19，紀錄在 `out-try-endpoint.json` 最後一筆）：開案 200（15.98 秒，`C827E427…F127`）、模擬甲乙同意後 2/3；再按一次接續同一件；評審簽同意 `4213FF27…13D7` → released（高度 5,404,307），payouts 99,990／99,990／100,020 umec。
+  - EVM 主線的 KYC 仍靠 DidInfo 中繼（EVM 讀不到 ME 模組）。
 - **v0.2 的驗證範圍與限制（照實寫）**：
   - **KYC 達標者同意→通過，只有單元測試**（`cargo test` 的 mock 查詢回 KYC 2）；鏈上只實測了「拒絕」（沒有 ME ID 被拒，tx `0BC761E9…`）與「讀值」（`Query::Kyc` 2／1／查無）。2026-11-18 補正向交易時，把本機所有拋棄式 ME 金鑰（部署者、oracle、household、A／B／W、ME 錢包體驗的開案人／三位繼承人／伺服器、綁定自測、質押重測兩把，共 14 個位址）逐一查 `/metaearth/did/did`，**全部 DID not found**；有 KYC 的兩個位址（`me18yfq…3vwp`、`me1tes4…2c39`）不是本專案持有金鑰的拋棄式帳號，不能拿來簽，所以**鏈上正向交易沒有做**。
   - **KYC 只在同意當下查**：`Consent` 時查簽名人 DidInfo；之後放行（released）不會複查。同意後 KYC 被降級或 DID 停用，已記下的同意仍有效。

@@ -170,7 +170,7 @@ export async function handleMeConsent(request, env, now = Date.now, deps = {}) {
     value: {
       sender: opener,
       contract: c.contract,
-      msg: new TextEncoder().encode(JSON.stringify({ open_case: { case_id: caseId, ...plan, evm_ref: null } })),
+      msg: new TextEncoder().encode(JSON.stringify({ open_case: { case_id: caseId, ...plan, evm_ref: null, ...(TRY_ME.minKyc > 0 ? { min_kyc_level: TRY_ME.minKyc } : {}) } })),
       funds: [{ denom: ME_CONSENT.denom, amount: TRY_ME.escrow }],
     },
   });

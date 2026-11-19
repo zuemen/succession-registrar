@@ -23,8 +23,8 @@ const TABS: Array<[Tab, string]> = [
   ["demo", "首頁"],
   ["try", "自己簽一次"],
   ["plan", "生前設定"],
-  ["cases", "常駐案件與故事"],
   ["estate", "整份遺產"],
+  ["cases", "股份案例（延伸）"],
   ["registrar", "股務代理工作台"],
   ["heir", "繼承人頁"],
   ["how", "原理"],
@@ -33,7 +33,7 @@ const TABS: Array<[Tab, string]> = [
 // 頁首只留 4 個入口；其他頁收在入口底下，用頁內第二排連結切換（路由不變）
 const NAV: Array<{ label: string; tabs: Tab[] }> = [
   { label: "親自試", tabs: ["try", "plan"] },
-  { label: "案例", tabs: ["cases", "estate", "registrar", "heir"] },
+  { label: "案例", tabs: ["estate", "cases", "registrar", "heir"] },
   { label: "原理", tabs: ["how"] },
   { label: "交易查詢", tabs: ["tx"] },
 ];
@@ -43,8 +43,8 @@ const LABEL = Object.fromEntries(TABS) as Record<Tab, string>;
 const HEAD: Partial<Record<Tab, { title: string; lead: string }>> = {
   try: { title: "自己簽一次", lead: "金庫要全體繼承人都簽才放行。你是最後一位：一簽，示範股份 3,000 股撥進你的錢包（延伸：證券型代幣）。不用 MEC。" },
   plan: { title: "生前設定", lead: "用自己的錢包把示範資產放進金庫。在世時隨時撤回；過世後只能照全體繼承人簽的分割撥出。" },
-  cases: { title: "案例", lead: "一件一直開著的案子、一件從過世走到分割的案子，和鏈上最近發生的事。" },
-  estate: { title: "整份遺產", lead: "股份、MEC、穩定幣、NFT 鎖在同一件案子裡。三位繼承人只簽了兩位，四種資產都沒動。" },
+  estate: { title: "整份遺產", lead: "ME ID 持有人過世，生前放進金庫的 MEC、穩定幣、NFT 和股份鎖在同一件案子裡。三位繼承人只簽了兩位，四種資產都沒動。" },
+  cases: { title: "股份案例（延伸）", lead: "延伸場景：未上市公司股份的繼承分割。一件一直開著的股份案子、丁公司 9,000 股從過世走到分割的故事，和鏈上最近發生的事。" },
   registrar: { title: "股務代理工作台", lead: "股務代理（替公司管股東名簿的機構）從受理到撥付的每一步，和每一次被合約擋下的動作。" },
   heir: { title: "繼承人頁", lead: "選一位繼承人，看他分到多少、簽了什麼、股利去哪、為什麼有人要先託管。" },
   how: { title: "原理", lead: "為什麼要全體同意、一件案子怎麼走、怎麼接上 ME ID。" },
