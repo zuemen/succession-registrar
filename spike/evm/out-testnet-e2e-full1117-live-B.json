@@ -1,9 +1,9 @@
 {
   "base": "https://succession-registrar.pages.dev",
   "tag": "live",
-  "at": "2026-11-19T20:57:41+0800",
+  "at": "2026-11-22T22:43:23+0800",
   "note": "11/17 完整版端到端；Playwright 注入拋棄鑰錢包；交易打 ME 測試網 EVM（chain 400）。ME ID 用測試網既有測試帳號。",
-  "judgeAddress": "0x6D52bcac08B8A25fC7d73D6a16cF7EBf4380d665",
+  "judgeAddress": "0x088955999Dae80D63bFc49B7f60A9b41c0335023",
   "pages": {
     "demo@1440": {
       "overflowPx": 0,
