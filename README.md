@@ -22,7 +22,7 @@
 > - **股份主線（第 5b 輪，tag `testnet-r5b`，合約 commit `8a553f8`）**：共有期間狀態機（逐人 EIP-712 分割同意、推派代表只能表決、MEC 股利入共有帳同筆撥付）、ME DidInfo 中繼閘門、收股錢包規則 2b、繼承鎖、案件受理當下綁定經辦與覆核、撤件兩段式；主輪 121 步、93 筆交易、模擬被擋 28 項（15 種錯誤）、失敗 0；常駐案件、對照組與遊樂場 126 步、123 筆交易、失敗 0。
 > - **整份遺產金庫 EstateVault（W-C，11/12）**：同一位被繼承人的 MEC、ERC-20、ERC-721 鎖在金庫、綁模組同一個案號；案件 E 跑完一輪（115 步、103 筆交易、模擬被擋 12、失敗 0；全體簽完後股份 1 筆＋金庫 1 筆分出），常駐案件 F 卡在 2/3 給評審查。模組沒改、沒重新部署。
 > - **隊員本人真實的 ME ID 自證並領回（W-B，11/12）**：主帳戶自己送 `proveMainAccount`、再送 `claimEscrow`，丙公司案託管的 2,500 股＋0.0075 MEC 回到本人錢包。
-> - **評審自己簽一次（W-A，正式站，11/13）**：評審用自己的錢包當第 3 位繼承人簽最後一個名，伺服器代付手續費，3,000 股真的進評審錢包（開案 19.5 秒、簽名到分割 13.5 秒；改由 Vercel 執行）。
+> - **評審自己簽一次（W-A，正式站，11/13）**：評審用自己的錢包當第 3 位繼承人簽最後一個名，伺服器代付手續費，3,000 股真的進評審錢包（11/22 凍結版正式站實測：開案 16.8 秒、簽名到分割 9.1 秒；改由 Vercel 執行）。
 > - 示範人物、機構與憑證都是模擬；丙公司案 4 位繼承人中，有一位是隊員本人真實的 ME ID（KYC 二級），其餘 3 位是測試網上既有的帳號（不是真人遺產）。
 > 程式資料夾名 `heirscan` 是 11/11 賽期內發想階段的代號（舊名，不是賽前既有專案），沿用未改；commit 訊息裡的舊題名詞是賽期內改題紀錄。
 
@@ -48,6 +48,7 @@
   12. **交易查詢**（頁首「交易查詢」`#tx`，W-G）：ME 測試網沒有公開的 EVM 區塊瀏覽器，全站每個交易雜湊都連到這頁（`#tx/<雜湊>`），經唯讀代理讀收據、交易與區塊時間，用合約 ABI 解出事件。
   **正式站全流程實測（2026-11-17 12:2x，Playwright 注入拋棄鑰錢包，`web/test/e2e_full1117.py`）**：自己簽一次開案 23.6 秒、簽名到分割 14.3 秒，評審位址鏈上持股 0 → 3,000（簽章 tx `0xddc7d7d63d2ee10698024c8fbfce5dabc4f82a96099ef4f4f86a7a4fc52f9fa3` 區塊 5,363,234、分割 tx `0x601e13abdeceae2b59ce4308eb9de2ed1e07915aba57cfc36dffc275a53e94d0` 區塊 5,363,235）；用你的 ME ID 參加 1788228745704 → KYC 2、子帳戶、資料一致不重寫；生前設定計畫 4：setupPlan tx `0xaea330e7d6550d264f1bda289049ae19420db8febe764a5aad034b4686fb6071`（區塊 5,363,244），存入後 0.0001 MEC／50 dUSD／1 枚 dART，撤回後全部歸零，12 筆收據全部成功；整份遺產頁即時讀回 2/3、2/3；交易查詢頁從雜湊連結打開成功；7 頁 × 桌機 1280／手機 390 無橫捲、最小字 15px、console 0 錯誤。紀錄固定版本 `git show 10ca33f:spike/evm/out-testnet-e2e-full1117-live.json`（startSeconds 23.6、signSeconds 14.3；現存檔已被後來重跑覆寫）（本機版 `-local.json`）、截圖 `docs/screenshots/live/full1117_*`。
   **11/18 上線版再測（同一支腳本 `--part A/B`）**：開案 21.0 秒、簽名到分割 13.8 秒、3,000 股；ME ID 測試帳號 200；生前設定計畫 6 存入再撤回 12 筆收據；整份遺產 2/3、2/3；工作台「領回」、繼承人頁隊員格、原理頁三處都寫 11/12 自證並領回（區塊 5,283,343）；頁首膠囊「ME 測試網・即時・區塊 N」；ME 錢包卡顯示「體驗服務已開放」；9 頁 × 桌機 1440／手機 390 無橫捲、最小字 15px、console 0 錯誤。紀錄固定版本 `git show 6dcd155:spike/evm/out-testnet-e2e-full1117-live-A.json`（21.0／13.8）／`-B.json`、截圖 `docs/screenshots/live/final1118_*`。11/18 部署後再測：開案 24.1 秒、簽名到分割 13.8 秒（現存檔 `spike/evm/out-testnet-e2e-full1117-live-A.json`）。
+  **11/22 凍結版再測（同一支腳本 `--part A/B`，tag `submission-BEACON2026-freeze1122`）**：開案 16.8 秒、簽名到分割 9.1 秒、3,000 股；9 頁 × 1440／390 無橫捲、最小字 15px、console 0；截圖 `docs/screenshots/live/freeze1122_*`，紀錄 `spike/evm/out-testnet-e2e-full1117-live-A.json`／`-B.json`。
 - 截圖：`docs/screenshots/live/full1117_*`（11/17 完整版正式站全流程，13 張）；`docs/screenshots/try/`（自己簽一次，正式站 Vercel 執行版）；`docs/screenshots/live/r5b_*`（第 5b 輪正式站畫面，桌機 1440＋手機 390，26 張）；第 5 輪 `docs/screenshots/live/r5_*` 與 `docs/screenshots/r5/`、舊版 `docs/screenshots/`（2026-11-11）保留。
 - 本機：見「啟動步驟」；本機示範模式（在遊樂場案件上按最後一個簽名結案）只在開發伺服器出現。
 
@@ -154,7 +155,7 @@
 - R 案的 4 位繼承人中，只有隊員那一格是真人（隊員本人真實的 ME ID）；1788228745701～703 是連號的測試帳號，2602273538161 是交易很頻繁的服務帳號（KYC 一級、沒有子帳戶），都不是真人遺產。我們沒有這些 ME ID 的私鑰，所以 R 案走法院裁判書。隊員本人在第 5b 輪只被唯讀中繼、沒有簽交易；11/12 才由本人主帳戶自己送 `proveMainAccount` 與 `claimEscrow` 兩筆交易領回（本人主帳戶的私鑰只用來送這兩筆）。
 - 本人送完兩筆 EVM 交易後，ME 鏈上 auth 帳戶仍是 `pub_key: null`（實測）：EVM 交易不會把公鑰登記到 auth 帳戶，所以證明靠「這個位址送得出 EVM 交易」本身，這正是規則 2b 第 ③ 條存在的理由。規則 2b 的來源 2（Keccak 型主帳戶）在測試網上**只有模擬身分示範**（K1 是拋棄鑰，DidInfo 是 oracle 寫入的模擬值，meHeight 填 1），沒有真 ME ID 走過。
 - S 案、常駐案件 P、對照組 C、遊樂場 Q、金庫案件 E／F、自己簽一次都用示範註冊表（可手動登記、KYC 由 oracle 寫入），身分都是模擬；對照組用的是本 repo 的 ERC-3643 最小實作（forcedTransfer 語意對齊 EIP-3643 原文），不是 T-REX 官方部署，只證明這個標準介面允許 agent 一筆轉走，不是指控任何產品。
-- 「自己簽一次」頁首的外部真簽計數，截至 11/18 外部使用者 0；鏈上 16 次簽名全是本站自測錢包（16 個位址，Playwright 注入／一次性錢包；自測清單 29 個位址；11/18 `GET /api/try/stats` 實測），網站計數已排除（清單 `web/public/self-test-addresses.json`）。
+- 「自己簽一次」頁首的外部真簽計數，截至 11/22 外部使用者 0；鏈上 21 次簽名全是本站自測錢包（21 個位址，Playwright 注入／一次性錢包；自測清單 44 個位址；11/22 `GET /api/try/stats` 實測），網站計數已排除（清單 `web/public/self-test-addresses.json`）。
 - 我們仍持有常駐案件 P 的經辦、覆核與模擬法院的測試鑰，理論上能走裁判書路徑結案或重新提案；我們承諾不動 P，任何變動都會在鏈上留下事件，`recheck.mjs` 會一併檢查提案序號仍是 1、狀態仍是共有、簽章仍是 2。金庫常駐案件 F 同樣承諾不動。
 - 第 5 輪（tag `testnet-r5`，commit `fec0e06`，模組 `0x2c76341dc1c347605226ef7a5d4c4c7f7d8ce694`，常駐案件當時是案號 3）已被第 5b 輪取代：合約補上「案件綁定受理當時的經辦／覆核、撤件兩段式」後重新部署；紀錄保留在 `spike/evm/out-testnet-evm-v5.json`、`out-testnet-evm-v5-standing.json` 與結果檔第 5 輪段落，不再當作目前證據（第 5 輪的常駐案件 P 仍卡在 2/3，可用 `node recheck.mjs out-testnet-evm-v5-standing.json` 重查）。
 - 第 4 輪（tag `testnet-r4`，模組 `0x7d90626e9ed475ee3865c6c57dd173a3b7b7d0e4`）已被取代；紀錄保留在 `spike/evm/out-testnet-evm-v4-r4.json` 與結果檔第 4 輪段落，不當作證據。第 3 輪（tag `testnet-r3`，模組 `0x92ce7050ce1ad23d4d6f747c9c574cf42918206b`）、v3 第 2 輪（模組 `0x32dca192a4a05bda38a389442ca4490a5a1c48b8`，`spike/evm/out-testnet-evm.json`）與第 1 輪（`spike/evm/out-testnet-evm_第1輪_已被取代.json`）也都已被取代。
@@ -216,10 +217,10 @@
 - **死亡到鎖定之間的空窗**：死亡錨點上鏈後要有人送 `lockOnDeath`（或受理）才鎖；之前持有死者私鑰的人仍可撤回金庫資產（11/18 測試網實測確認）。補法（不重新部署）：寫死亡錨點的流程用連續 nonce 緊接 `lockOnDeath`（實測兩筆同一區塊、之後撤回 revert）＋`tools/death-lock-gap.mjs` 掃描「有錨點未鎖」＋`spike/evm/lock-gap.mjs --keeper` 補鎖＋健康檢查列故障；同區塊搶先仍是本質限制。見 `docs/死亡錨點鎖定空窗_2026-11-18.md`。撤件後死亡錨點仍有效時，資產留在金庫等新案件；永遠不重新受理就一直鎖著。惡意 ERC-20／NFT 若耗盡 gas 可能拖垮撥付。
 - **讀碼發現、未修（11/18 審查，讀碼）**：① EstateVault 領回與退回時，單一 NFT 轉帳失敗會讓同一筆的 MEC 與 ERC-20 一起回滾（SC-7）；② heir-consent 沒有撤案或逾期退款，湊不齊時開案存入的資產沒有取回路徑（SC-8）；③ 測試網用單一熱鑰兼出資、示範註冊表登記、dUSD 鑄幣與 DidInfo 中繼（SEC-6），正式環境要拆權限。
 - **生前設定頁（W-D）用示範資產**：體驗者用自己的錢包 setupPlan、存入、撤回都是真交易，但存的是本站鑄給你的示範 dUSD／dART 與 0.0005 MEC（每位址 1 次）；計畫綁的是體驗代幣 TRY-HEIR，沒有人會替你的計畫送死亡證明，所以頁面上看不到「鎖定」那一段（鎖定與分割看「整份遺產」頁的常駐案件 F）。
-- **體驗名額**：「自己簽一次」的案件要事先在鏈上備好（`spike/evm/make-try-pool.mjs`，要 deployer、模擬戶政、模擬國稅局的鑰，不放上雲），所以伺服器不會自動補；頁面顯示剩餘件數（逐件讀 `caseStatus`），剩 0 件就顯示「已用完」並停用開案鈕。剩不到 10 件時由我們在本機跑 `make-try-pool.mjs <新總數>` 補，並重新部署（11/17 補到 52 件；剩餘以 `GET /api/try/info` 的 poolLeft 為準，11/17 晚實測剩 36 件）。
+- **體驗名額**：「自己簽一次」的案件要事先在鏈上備好（`spike/evm/make-try-pool.mjs`，要 deployer、模擬戶政、模擬國稅局的鑰，不放上雲），所以伺服器不會自動補；頁面顯示剩餘件數（逐件讀 `caseStatus`），剩 0 件就顯示「已用完」並停用開案鈕。剩不到 10 件時由我們在本機跑 `make-try-pool.mjs <新總數>` 補，並重新部署（11/22 補到 80 件；剩餘以 `GET /api/try/info` 的 poolLeft 為準，11/22 晚實測 poolSize 80、poolLeft 53）。
 - **評審真簽的身分是模擬**：「自己簽一次」把評審位址登記在示範註冊表（模擬 ME ID、KYC 由 oracle 寫入），不是讀評審真的 ME ID（要用真 ME ID 請走「用你的 ME ID 參加」）；伺服器的拋棄式測試鑰代付手續費、代送前兩位的簽章。每個位址限 1 次、全站 24 小時上限 20 件（11/18 由 50 調降），中繼鑰餘額不足就停。
 - **每日額度以鏈上事件數計（11/17 起）**：Vercel 每個執行個體記憶體各自獨立，所以額度改數鏈上「最近 24 小時」的事件（自己簽一次＝體驗案件的 `PlanSubmitted`、ME ID 寫入＝`MeDidInfoRelayed` 且 relayer＝tryRelay、真 ME ID 案件＝其案件的 `PlanSubmitted`、領示範資產＝dART 鑄造），跨執行個體有效、不需要 KV 或新服務（`web/server/try-quota.js`）。24 小時用區塊數換算（ME 測試網約 4.9 秒一塊，多算 5%）；讀不到鏈時退回單一執行個體的記憶體計數。
-- **真實使用者數**：截至 11/18 外部使用者 0；鏈上 16 次簽名全是本站自測錢包（16 個位址，Playwright 注入／一次性錢包；自測清單 29 個位址；11/18 `GET /api/try/stats` 實測），網站計數已排除（清單 `web/public/self-test-addresses.json`）；要在官方 TG 與校園社團發試用連結，只算非隊員位址。
+- **真實使用者數**：截至 11/22 外部使用者 0；鏈上 21 次簽名全是本站自測錢包（21 個位址，Playwright 注入／一次性錢包；自測清單 44 個位址；11/22 `GET /api/try/stats` 實測），網站計數已排除（清單 `web/public/self-test-addresses.json`）；要在官方 TG 與校園社團發試用連結，只算非隊員位址。
 - 規則 2b 的來源 2（Keccak 型主帳戶）在測試網上只有模擬身分示範，沒有真 ME ID 走過；來源 3 已由隊員本人真實的 ME ID 走過（11/12）。
 - 合約不能直接讀 ME ID：KYC 等級、sub_account 與主帳戶公鑰型別由中繼照 ME 鏈上 DidInfo 與 auth 帳戶轉寫（中心化的一環，每筆寫入有事件與 ME 查詢高度，可複核）。
 - 「被擋下」的動作是用 eth_call 模擬呼叫驗證合約會拒絕，沒有上鏈的失敗交易。
@@ -268,7 +269,7 @@ OUT=out-testnet-estate.json timeout 870 node flow-estate.mjs           # 整份�
 ```
 
 ## 指定 commit
-交件指定：tag `submission-BEACON2026-final`＝commit `6dcd1557052ef04eb791ede1f43b0dc68b51e13f`（2026-11-18 正式站上線版；評審請以這個 commit 為準。該 commit 的 README 本節仍是舊 tag 字樣。6dcd155 之後另有前端與體驗 API 的改動（首頁、案例預設分頁、ME 錢包切 heir-consent v0.2），正式站跑的是 main 最新版；2026-11-22 凍結時會打新 tag，屆時以新 tag 為準）。舊 tag `submission-BEACON2026-1117`（`326f37d`）保留不動。
+交件指定：tag `submission-BEACON2026-freeze1122`＝commit `5712b361882ad86a0f999ceb845c4336d769fa4a`（2026-11-22 功能凍結版；這個 commit＝正式站上線版，評審請以這個 commit 為準。這個 commit 之後 main 上只有文件更新，所以該 commit 的 README 本節仍是舊 tag 字樣）。舊 tag `submission-BEACON2026-final`（`6dcd155`）、`submission-BEACON2026-1117`（`326f37d`）保留不動。
 
 開發中的版本點：`beacon-start`（起手）→ `testnet-r3`（第 3 輪，已被取代）→ `testnet-r4`（第 4 輪，已被第 5 輪取代）→ `testnet-r5`（commit `fec0e06`，第 5 輪，已被 5b 取代）→ `testnet-r5b`（合約 commit `8a553f8`：案件綁定經辦／覆核、撤件兩段式；第 5b 輪主輪、常駐案件與網站快照，11/12，**股份主線的證據**）→ 本人真 ME ID 領回（11/12）→ 整份遺產金庫 W-C（commit `d5ce5f3`，11/12）→ 正式站「自己簽一次」改由 Vercel 執行並實測（`eadd135`、`5d24cd0`，11/13）→ 11/17 完整版（M1～M4、整份遺產／生前設定／動態／交易查詢頁上線、額度改鏈上計數，`e9cbdfd`）。
 
