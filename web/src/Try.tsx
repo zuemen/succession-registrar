@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { startElapsedTimer } from "./elapsedTimer";
 import { balanceOf } from "./data";
 import { TxLink } from "./TxLink";
 import { connectWallet, useWallets, type Detected } from "./wallet";
@@ -58,8 +59,7 @@ export function Try() {
   const busy = phase === "starting" || phase === "signing";
   useEffect(() => {
     if (!busy) return;
-    const t0 = Date.now();
-    timer.current = window.setInterval(() => setElapsed(Math.round((Date.now() - t0) / 1000)), 1000);
+    timer.current = startElapsedTimer(setElapsed) as number; // 每個階段從 0 開始算
     return () => clearInterval(timer.current);
   }, [busy]);
 
