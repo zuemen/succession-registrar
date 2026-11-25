@@ -1,0 +1,107 @@
+{
+ "name": "try",
+ "recorded_at": "2026-11-25 11:04:19",
+ "base": "https://succession-registrar.pages.dev",
+ "frames": 303,
+ "duration": 91.465,
+ "marks": {
+  "a": 0.456,
+  "b": 6.266,
+  "conn": 17.838,
+  "open": 22.182,
+  "ready": 37.071,
+  "ready2": 38.991,
+  "ready3": 44.965,
+  "sign": 50.187,
+  "done": 61.961,
+  "done2": 64.564,
+  "txlink": 78.387,
+  "tx": 81.981,
+  "end": 91.152
+ },
+ "boxes": {
+  "me": [
+   223,
+   203,
+   503,
+   446
+  ],
+  "burner": [
+   766,
+   556,
+   453,
+   72
+  ],
+  "bbtn": [
+   766,
+   565,
+   453,
+   63
+  ],
+  "ready": [
+   223,
+   200,
+   1540,
+   38
+  ],
+  "signbtn": [
+   223,
+   560,
+   242,
+   63
+  ],
+  "signhint": [
+   126,
+   432,
+   1668,
+   216
+  ],
+  "done": [
+   223,
+   200,
+   1540,
+   39
+  ],
+  "chain": [
+   223,
+   251,
+   1540,
+   38
+  ],
+  "txlink": [
+   223,
+   450,
+   1540,
+   39
+  ],
+  "txresult": [
+   126,
+   535,
+   1668,
+   1341
+  ],
+  "txstatus": [
+   232,
+   578,
+   48,
+   32
+  ]
+ },
+ "burnerAddress": "0x46A147795B1931Fa9ff498083A93A0584ac10BE2",
+ "open_seconds": 14.9,
+ "sign_seconds": 11.8,
+ "txs": [
+  "0x3644dcbd8cd727ec26e94441b743a90b71287b0efd9d53d545fe619f1b0ecf2a",
+  "0x516832fe92142a86b58bc44a2e81cd7dfbbdcd948453b632f200590e3de26f27",
+  "0xfcdc01dc7546bc414b0a68e73923bbeb799b289852564bea85d70738671fca2c",
+  "0xfac3eed5e68f91beff752dfa63636d71cb0995c4930d09ab7eae5cc4da68b781",
+  "0xd778b98268d799aed9cff0a7a93456aa83bf04f37c024972b073c1bcd1a72b3b",
+  "0x1f95034d4ac91d3890d3019666d63ab7ab845888aa091649d7077687797d31b5",
+  "0x0e3fe67a54fb3efc61492e408f526dc162cbde3d401e5c4a23244a6b5994053c",
+  "0xea456c0a82f18bc6bd35ec3e660f15f49cf9b93b8bd22ea324baff11e844a11e",
+  "0x957be1fe55ec2d8925e886cfefa91db89065c4cb74d8e3d2596f380e54c406a0",
+  "0xf7703a2ddd7ca3d9f0e11c50acea47db359badde9eae300e604174c50326bc41"
+ ],
+ "result_text": "鏈上結果\n\n完成：簽章 3/3，案件狀態已分割，你的錢包 0x46A147795B1931Fa9ff498083A93A0584ac10BE2 收到 3,000 股。\n\n鏈上讀回（剛剛從 ME 測試網查你的持股）：3,000 股\n\n正式身分註冊表查不到這個錢包：未綁 ME ID，以示範身分參與。\n\n中繼代送你的 EIP-712 簽章（3/3）\n0x957be1fe55ec2d8925e886cfefa91db89065c4cb74d8e3d2596f380e54c406a0\n區塊 5,502,697\n覆核分割：9,000 股依 1/3 撥到三位繼承人的錢包\n0xf7703a2ddd7ca3d9f0e11c50acea47db359badde9eae300e604174c50326bc41\n區塊 5,502,698\n\n下一步：你剛才的身分是示範註冊表裡的模擬 ME ID。有 ME ID 嗎？輸入號碼，看網站從 ME 鏈讀回你的驗證等級 →\n\nME 測試網目前沒有公開的區塊瀏覽器；上面每筆交易雜湊都連到本站的「交易查詢」頁（從鏈上讀收據與事件），也可以用任何 ME 測試網 EVM 節點的 eth_getTransactionReceipt 查， 持股可以對代幣合約 0x39840db28e15f047121b3327ab283887b27e13de 呼叫 balanceOf(你的位址)",
+ "txlinks": 2
+}

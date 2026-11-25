@@ -1,0 +1,38 @@
+{
+ "name": "home",
+ "recorded_at": "2026-11-25 10:39:44",
+ "base": "https://succession-registrar.pages.dev",
+ "frames": 143,
+ "duration": 19.956,
+ "marks": {
+  "a": 0.491,
+  "b": 12.097,
+  "end": 19.645
+ },
+ "boxes": {
+  "problem": [
+   126,
+   257,
+   931,
+   175
+  ],
+  "standing": [
+   1129,
+   305,
+   665,
+   523
+  ],
+  "pill": [
+   1379,
+   76,
+   415,
+   47
+  ],
+  "duel": [
+   126,
+   170,
+   1668,
+   303
+  ]
+ }
+}

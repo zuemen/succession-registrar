@@ -1,0 +1,53 @@
+{
+ "name": "meid",
+ "recorded_at": "2026-11-25 10:46:00",
+ "base": "https://succession-registrar.pages.dev",
+ "frames": 81,
+ "duration": 25.171,
+ "marks": {
+  "a": 0.488,
+  "read": 9.174,
+  "got": 10.186,
+  "r": 12.652,
+  "end": 24.858
+ },
+ "boxes": {
+  "input": [
+   285,
+   610,
+   480,
+   70
+  ],
+  "btn": [
+   771,
+   614,
+   218,
+   63
+  ],
+  "table": [
+   160,
+   238,
+   1600,
+   346
+  ],
+  "card": [
+   126,
+   150,
+   1668,
+   519
+  ],
+  "row1": [
+   160,
+   238,
+   1600,
+   57
+  ],
+  "row5": [
+   160,
+   468,
+   1600,
+   58
+  ]
+ },
+ "result_text": "你的 ME ID 已在合約裡、和 ME 鏈一致：等級 2、收股錢包來源 子帳戶（sub_account）（上次寫入時的 ME 高度 5,293,618）。\n\nKYC 等級（ME 鏈上）\tKYC_LEVEL_TWO → 合約寫 2\n狀態\tDID_STATUS_ACTIVE\n子帳戶\tme17hyysjwl8mgtaqpwumpksezc4wjgfvvz8da9xa＝EVM 0xf5c84849df3ed0be802ee6c3686458aba484b182\n主帳戶\tme18yfque5f77pauhdgaeuy2tp5zl0hr7gv4h3vwp（Cosmos 型 secp256k1）\n收股錢包（合約依規則算）\t0xf5c84849Df3eD0bE802ee6c3686458Aba484b182，可直接收股\n讀取高度\tME 區塊 5,502,480（DidInfo 與主帳戶同一高度）\n\n任何人都可以照上面的高度，到 ME 測試網 REST 回查同一筆資料，比對合約裡的內容。"
+}

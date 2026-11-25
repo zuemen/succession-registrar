@@ -1,0 +1,33 @@
+{
+ "name": "how",
+ "recorded_at": "2026-11-25 10:44:28",
+ "base": "https://succession-registrar.pages.dev",
+ "frames": 42,
+ "duration": 26.716,
+ "marks": {
+  "a": 0.456,
+  "b": 3.964,
+  "c": 17.275,
+  "end": 26.406
+ },
+ "boxes": {
+  "h": [
+   126,
+   130,
+   1668,
+   56
+  ],
+  "kyc": [
+   1181,
+   390,
+   123,
+   32
+  ],
+  "measured": [
+   126,
+   640,
+   1668,
+   36
+  ]
+ }
+}

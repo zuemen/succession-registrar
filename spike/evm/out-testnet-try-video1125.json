@@ -1,0 +1,37 @@
+{
+ "at": "2026-11-25",
+ "note": "Demo 影片 v16 錄影（正式站，一次性測試錢包；03_參考資料/影片/製作腳本/record.py try）。同日第 1 次錄影只開案未簽（案號 61，停在 2/3，那把一次性鑰已隨分頁消失、沒有送出簽名）。",
+ "burner": {
+  "burnerAddress": "0x46A147795B1931Fa9ff498083A93A0584ac10BE2"
+ },
+ "caseId": 29,
+ "open_seconds": 14.9,
+ "sign_seconds": 11.8,
+ "tryTxs": [
+  "0x3644dcbd8cd727ec26e94441b743a90b71287b0efd9d53d545fe619f1b0ecf2a",
+  "0x516832fe92142a86b58bc44a2e81cd7dfbbdcd948453b632f200590e3de26f27",
+  "0xfcdc01dc7546bc414b0a68e73923bbeb799b289852564bea85d70738671fca2c",
+  "0xfac3eed5e68f91beff752dfa63636d71cb0995c4930d09ab7eae5cc4da68b781",
+  "0xd778b98268d799aed9cff0a7a93456aa83bf04f37c024972b073c1bcd1a72b3b",
+  "0x1f95034d4ac91d3890d3019666d63ab7ab845888aa091649d7077687797d31b5",
+  "0x0e3fe67a54fb3efc61492e408f526dc162cbde3d401e5c4a23244a6b5994053c",
+  "0xea456c0a82f18bc6bd35ec3e660f15f49cf9b93b8bd22ea324baff11e844a11e",
+  "0x957be1fe55ec2d8925e886cfefa91db89065c4cb74d8e3d2596f380e54c406a0",
+  "0xf7703a2ddd7ca3d9f0e11c50acea47db359badde9eae300e604174c50326bc41"
+ ],
+ "tryMarks": {
+  "a": 0.456,
+  "b": 6.266,
+  "conn": 17.838,
+  "open": 22.182,
+  "ready": 37.071,
+  "ready2": 38.991,
+  "ready3": 44.965,
+  "sign": 50.187,
+  "done": 61.961,
+  "done2": 64.564,
+  "txlink": 78.387,
+  "tx": 81.981,
+  "end": 91.152
+ }
+}
