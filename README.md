@@ -30,7 +30,7 @@
 
 ## 體驗方式（先看這裡）
 - **線上**：https://succession-registrar.pages.dev（Cloudflare Pages 靜態站＋唯讀讀鏈代理，讀鏈經 Vercel 備援代理；「自己簽一次」的寫入 API 在 Vercel；部署與架構 `docs/部署_Cloudflare_Pages.md`）。不用登入：
-  1. **自己簽一次（真交易，主線）**（頁首「親自試」，`#try`）：用自己的瀏覽器錢包（偵測到 MetaMask 就排第一；沒偵測到錢包時「一次性測試錢包」排第一、標建議；ME 錢包擴充偵測到才出現成卡片，否則只留一行附註）當一件遺產案的第 3 位繼承人。
+  1. **自己簽一次（真交易，主線）**（頁首「親自試」，`#try`）：連錢包優先 ME ID（11/25 起）：三張卡的第一張永遠是「ME ID／ME 錢包」（偵測到 ME 錢包擴充時主按鈕是「用 ME 錢包簽（測試網）」，簽的是 ME 鏈原生 CosmWasm 的另一件迷你案件；沒偵測到時給「用 ME ID 參加」與安裝擴充連結）；這一條 EVM 主線用 MetaMask 或「一次性測試錢包」（沒有 ME ID 也能試；偵測到 MetaMask 時它排在一次性測試錢包前面）當一件遺產案的第 3 位繼承人。
      連錢包時會請你加入「ME 測試網 EVM（鏈編號 400）」→ 按「開案」（伺服器在示範身分註冊表把你的位址登記成模擬 ME ID、送件、代送前兩位的簽章，停在 2/3）
      → 按「用錢包簽名」（eth_signTypedData_v4，只是鏈下簽名，不花錢）→ 伺服器先用鏈上案件內容重算、確認簽名人就是第 3 位繼承人，才代送你的簽章並覆核分割，**3,000 股真的撥到你的錢包**，頁面從鏈上讀回持股並附交易雜湊，可按「把代幣加到錢包」。
      你不用準備 MEC（手續費由圍爐以 MEC 代付）；每個位址限 1 次、全站 24 小時上限 20 件（11/18 由 50 調降，見 `docs/穩定度檢查_2026-11-18.md`；以鏈上事件數計，跨伺服器執行個體有效）；換錢包簽會被拒絕（403）、同一位址再玩會被拒絕（409）。頁首顯示「外部錢包真簽 N 次／N 個不同位址」（從鏈上 ConsentGiven 事件數，排除伺服器的拋棄鑰與本站自測錢包 `web/public/self-test-addresses.json`，並寫出已排除幾個自測位址）與**體驗名額：還剩 N 件**（逐件讀鏈上 caseStatus；剩 0 件顯示「已用完」並停用開案鈕）。
@@ -155,7 +155,7 @@
 - R 案的 4 位繼承人中，只有隊員那一格是真人（隊員本人真實的 ME ID）；1788228745701～703 是連號的測試帳號，2602273538161 是交易很頻繁的服務帳號（KYC 一級、沒有子帳戶），都不是真人遺產。我們沒有這些 ME ID 的私鑰，所以 R 案走法院裁判書。隊員本人在第 5b 輪只被唯讀中繼、沒有簽交易；11/12 才由本人主帳戶自己送 `proveMainAccount` 與 `claimEscrow` 兩筆交易領回（本人主帳戶的私鑰只用來送這兩筆）。
 - 本人送完兩筆 EVM 交易後，ME 鏈上 auth 帳戶仍是 `pub_key: null`（實測）：EVM 交易不會把公鑰登記到 auth 帳戶，所以證明靠「這個位址送得出 EVM 交易」本身，這正是規則 2b 第 ③ 條存在的理由。規則 2b 的來源 2（Keccak 型主帳戶）在測試網上**只有模擬身分示範**（K1 是拋棄鑰，DidInfo 是 oracle 寫入的模擬值，meHeight 填 1），沒有真 ME ID 走過。
 - S 案、常駐案件 P、對照組 C、遊樂場 Q、金庫案件 E／F、自己簽一次都用示範註冊表（可手動登記、KYC 由 oracle 寫入），身分都是模擬；對照組用的是本 repo 的 ERC-3643 最小實作（forcedTransfer 語意對齊 EIP-3643 原文），不是 T-REX 官方部署，只證明這個標準介面允許 agent 一筆轉走，不是指控任何產品。
-- 「自己簽一次」頁首的外部真簽計數，截至 11/22 外部使用者 0；鏈上 21 次簽名全是本站自測錢包（21 個位址，Playwright 注入／一次性錢包；自測清單 44 個位址；11/22 `GET /api/try/stats` 實測），網站計數已排除（清單 `web/public/self-test-addresses.json`）。
+- 「自己簽一次」頁首的外部真簽計數，截至 11/25 外部使用者 0；鏈上 21 次簽名全是本站自測錢包（21 個位址，Playwright 注入／一次性錢包；自測清單 45 個位址；11/25 `GET /api/try/stats` 實測），網站計數已排除（清單 `web/public/self-test-addresses.json`）。
 - 我們仍持有常駐案件 P 的經辦、覆核與模擬法院的測試鑰，理論上能走裁判書路徑結案或重新提案；我們承諾不動 P，任何變動都會在鏈上留下事件，`recheck.mjs` 會一併檢查提案序號仍是 1、狀態仍是共有、簽章仍是 2。金庫常駐案件 F 同樣承諾不動。
 - 第 5 輪（tag `testnet-r5`，commit `fec0e06`，模組 `0x2c76341dc1c347605226ef7a5d4c4c7f7d8ce694`，常駐案件當時是案號 3）已被第 5b 輪取代：合約補上「案件綁定受理當時的經辦／覆核、撤件兩段式」後重新部署；紀錄保留在 `spike/evm/out-testnet-evm-v5.json`、`out-testnet-evm-v5-standing.json` 與結果檔第 5 輪段落，不再當作目前證據（第 5 輪的常駐案件 P 仍卡在 2/3，可用 `node recheck.mjs out-testnet-evm-v5-standing.json` 重查）。
 - 第 4 輪（tag `testnet-r4`，模組 `0x7d90626e9ed475ee3865c6c57dd173a3b7b7d0e4`）已被取代；紀錄保留在 `spike/evm/out-testnet-evm-v4-r4.json` 與結果檔第 4 輪段落，不當作證據。第 3 輪（tag `testnet-r3`，模組 `0x92ce7050ce1ad23d4d6f747c9c574cf42918206b`）、v3 第 2 輪（模組 `0x32dca192a4a05bda38a389442ca4490a5a1c48b8`，`spike/evm/out-testnet-evm.json`）與第 1 輪（`spike/evm/out-testnet-evm_第1輪_已被取代.json`）也都已被取代。
@@ -220,7 +220,7 @@
 - **體驗名額**：「自己簽一次」的案件要事先在鏈上備好（`spike/evm/make-try-pool.mjs`，要 deployer、模擬戶政、模擬國稅局的鑰，不放上雲），所以伺服器不會自動補；頁面顯示剩餘件數（逐件讀 `caseStatus`），剩 0 件就顯示「已用完」並停用開案鈕。剩不到 10 件時由我們在本機跑 `make-try-pool.mjs <新總數>` 補，並重新部署（11/22 補到 80 件；剩餘以 `GET /api/try/info` 的 poolLeft 為準，11/22 晚實測 poolSize 80、poolLeft 53）。
 - **評審真簽的身分是模擬**：「自己簽一次」把評審位址登記在示範註冊表（模擬 ME ID、KYC 由 oracle 寫入），不是讀評審真的 ME ID（要用真 ME ID 請走「用你的 ME ID 參加」）；伺服器的拋棄式測試鑰代付手續費、代送前兩位的簽章。每個位址限 1 次、全站 24 小時上限 20 件（11/18 由 50 調降），中繼鑰餘額不足就停。
 - **每日額度以鏈上事件數計（11/17 起）**：Vercel 每個執行個體記憶體各自獨立，所以額度改數鏈上「最近 24 小時」的事件（自己簽一次＝體驗案件的 `PlanSubmitted`、ME ID 寫入＝`MeDidInfoRelayed` 且 relayer＝tryRelay、真 ME ID 案件＝其案件的 `PlanSubmitted`、領示範資產＝dART 鑄造），跨執行個體有效、不需要 KV 或新服務（`web/server/try-quota.js`）。24 小時用區塊數換算（ME 測試網約 4.9 秒一塊，多算 5%）；讀不到鏈時退回單一執行個體的記憶體計數。
-- **真實使用者數**：截至 11/22 外部使用者 0；鏈上 21 次簽名全是本站自測錢包（21 個位址，Playwright 注入／一次性錢包；自測清單 44 個位址；11/22 `GET /api/try/stats` 實測），網站計數已排除（清單 `web/public/self-test-addresses.json`）；要在官方 TG 與校園社團發試用連結，只算非隊員位址。
+- **真實使用者數**：截至 11/25 外部使用者 0；鏈上 21 次簽名全是本站自測錢包（21 個位址，Playwright 注入／一次性錢包；自測清單 45 個位址；11/25 `GET /api/try/stats` 實測），網站計數已排除（清單 `web/public/self-test-addresses.json`）；要在官方 TG 與校園社團發試用連結，只算非隊員位址。
 - 規則 2b 的來源 2（Keccak 型主帳戶）在測試網上只有模擬身分示範，沒有真 ME ID 走過；來源 3 已由隊員本人真實的 ME ID 走過（11/12）。
 - 合約不能直接讀 ME ID：KYC 等級、sub_account 與主帳戶公鑰型別由中繼照 ME 鏈上 DidInfo 與 auth 帳戶轉寫（中心化的一環，每筆寫入有事件與 ME 查詢高度，可複核）。
 - 「被擋下」的動作是用 eth_call 模擬呼叫驗證合約會拒絕，沒有上鏈的失敗交易。
@@ -249,7 +249,7 @@ cd ../heir-consent && cargo test                         # ME 錢包同意合約
 cd ../../web && npm install && npm run dev                # 前端 http://localhost:5173（開發代理接測試網，4 個入口、常駐案件、「自己按」與「即時讀鏈」都可用）
 #   本機示範模式：開發伺服器才有「按最後一個簽名（本機示範）」，真的在遊樂場案件 Q2／Q3 上送第 3 個簽名並分割（每件只能一次；常駐案件 P 一律拒絕）。
 #   要 .secrets 裡的拋棄式測試鑰；正式建置（npm run build）不含這一段。本機 anvil 演練：EVM_RPC=http://127.0.0.1:8646 HEARTH_LOCAL_OUT=out-local-v5-standing-p4.json npm run dev
-(cd ../proxy-vercel && npm ci) && npm test                # 68 項（2026-11-18 實測全過；測試會載入 proxy-vercel 的 API 程式，所以先在 proxy-vercel 裝依賴；含「自己簽一次」「用你的 ME ID 參加」「ME 錢包」API）：讀鏈代理（只放行唯讀方法）、錯誤選擇器與 caseStatus 解碼、呼叫編碼、standing.json 不含金鑰、本機示範端點只收遊樂場、體驗案件清單沒有私鑰欄位
+(cd ../proxy-vercel && npm ci) && npm test                # 74 項（2026-11-25 實測全過；測試會載入 proxy-vercel 的 API 程式，所以先在 proxy-vercel 裝依賴；含「自己簽一次」「用你的 ME ID 參加」「ME 錢包」API）：讀鏈代理（只放行唯讀方法）、錯誤選擇器與 caseStatus 解碼、呼叫編碼、standing.json 不含金鑰、本機示範端點只收遊樂場、體驗案件清單沒有私鑰欄位
 npm run build && npx wrangler@4 pages dev dist            # 和線上相同的環境（含讀鏈代理、安全標頭）http://127.0.0.1:8788
 #   「自己簽一次」的寫入 API 在 proxy-vercel/（Vercel），部署前要設 secret，見 docs/部署_Cloudflare_Pages.md
 
@@ -269,7 +269,7 @@ OUT=out-testnet-estate.json timeout 870 node flow-estate.mjs           # 整份�
 ```
 
 ## 指定 commit
-交件指定：tag `submission-BEACON2026-freeze1122`＝commit `5712b361882ad86a0f999ceb845c4336d769fa4a`（2026-11-22 功能凍結版；這個 commit＝正式站上線版，評審請以這個 commit 為準。這個 commit 之後 main 上只有文件更新，所以該 commit 的 README 本節仍是舊 tag 字樣）。舊 tag `submission-BEACON2026-final`（`6dcd155`）、`submission-BEACON2026-1117`（`326f37d`）保留不動。
+交件指定：tag `submission-BEACON2026-1125`＝commit `09a7a19ce554b23c4e3d786a4139e45d3132c093`（2026-11-25 版：連錢包優先 ME ID；這個 commit＝正式站上線版，評審請以這個 commit 為準。這個 commit 之後 main 上只有文件更新，所以該 commit 的 README 本節仍是舊 tag 字樣）。歷史 tag 都保留不動：`submission-BEACON2026-freeze1122`（`5712b36`，11/22 功能凍結版；之後只改了錢包選擇的排序與文案，合約、體驗 API 的開案與簽名流程沒動）、`submission-BEACON2026-final`（`6dcd155`）、`submission-BEACON2026-1117`（`326f37d`）。
 
 開發中的版本點：`beacon-start`（起手）→ `testnet-r3`（第 3 輪，已被取代）→ `testnet-r4`（第 4 輪，已被第 5 輪取代）→ `testnet-r5`（commit `fec0e06`，第 5 輪，已被 5b 取代）→ `testnet-r5b`（合約 commit `8a553f8`：案件綁定經辦／覆核、撤件兩段式；第 5b 輪主輪、常駐案件與網站快照，11/12，**股份主線的證據**）→ 本人真 ME ID 領回（11/12）→ 整份遺產金庫 W-C（commit `d5ce5f3`，11/12）→ 正式站「自己簽一次」改由 Vercel 執行並實測（`eadd135`、`5d24cd0`，11/13）→ 11/17 完整版（M1～M4、整份遺產／生前設定／動態／交易查詢頁上線、額度改鏈上計數，`e9cbdfd`）。
 
