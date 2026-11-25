@@ -54,6 +54,10 @@ ul.plain li:before{content:"";position:absolute;left:4px;top:30px;width:12px;hei
 .person .nm{font-size:40px;font-weight:800}
 .person .ds{font-size:30px;color:var(--ink3)}
 .person .got{margin-left:auto;font-size:40px;font-weight:800}
+.qa3 .box{padding:28px 28px}
+.qa3 .box h3{font-size:40px}
+.qa3 .box p{font-size:32px;line-height:1.45;margin-top:12px}
+.foot.whofoot{font-size:36px;line-height:1.5;color:var(--ink2);left:110px;right:60px;bottom:30px}
 .url{font-family:var(--mono);font-size:64px;font-weight:700;background:var(--ink);color:#fff;border-radius:18px;padding:22px 40px;display:inline-block;margin-top:44px}
 </style>
 </head>
@@ -72,7 +76,7 @@ ul.plain li:before{content:"";position:absolute;left:4px;top:30px;width:12px;hei
 <!-- 問題卡：三幕 -->
 <div class="card" id="problem">
   <div class="scene" data-in="0" data-out="5.5">
-    <div class="kicker">問題 1／3</div>
+    <div class="kicker">背景</div>
     <h1>ME ID：一人一號，綁一個錢包地址</h1>
     <div class="row">
       <div class="box ink" data-in="0.4"><h3>ME ID</h3><p>Meta Earth 的實名數位身分。<br>一個人只有一個。</p></div>
@@ -85,7 +89,7 @@ ul.plain li:before{content:"";position:absolute;left:4px;top:30px;width:12px;hei
   </div>
 
   <div class="scene" data-in="5.8" data-out="12.5">
-    <div class="kicker">問題 2／3</div>
+    <div class="kicker">問題 1／2</div>
     <h1>持有人過世了，<span class="red">私鑰還在</span></h1>
     <div class="row" style="align-items:flex-start">
       <div class="box ink" style="flex:0 0 640px">
@@ -105,7 +109,7 @@ ul.plain li:before{content:"";position:absolute;left:4px;top:30px;width:12px;hei
   </div>
 
   <div class="scene" data-in="12.8">
-    <div class="kicker">問題 3／3</div>
+    <div class="kicker">問題 2／2</div>
     <h1>法律要全體同意，<span class="red">鏈上只認私鑰</span></h1>
     <div class="row">
       <div class="box ok" data-in="13.2"><h3>法律怎麼說</h3><p>遺產在分割前，屬於<b>全體繼承人共有</b>；要動它，必須<b>全體同意</b>。</p><p style="font-size:33px;color:var(--ink3)">台灣民法 §1151、§828 Ⅲ</p></div>
@@ -163,30 +167,33 @@ ul.plain li:before{content:"";position:absolute;left:4px;top:30px;width:12px;hei
   </div>
 </div>
 
-<!-- 兩個必問題（v17；內容出自 README「信任假設」「法院裁判書路徑」與 R 案紀錄） -->
+<!-- 三個必問題（v19 加第三格；內容出自 README「信任假設」「法院裁判書路徑」、R 案紀錄與專案說明「誠實界線」） -->
 <div class="card" id="qa">
-  <div class="kicker">兩個一定會被問的問題</div>
-  <div class="row" style="margin-top:36px;gap:30px">
+  <div class="kicker">三個一定會被問的問題</div>
+  <div class="row qa3" style="margin-top:36px;gap:24px">
     <div class="box" data-in="0.4"><h3>死亡證明，誰上鏈？</h3>
       <p><b>現在：</b>由<b>模擬的戶政機關</b>簽發，雜湊錨定上鏈；合約只認信任清單裡的發行方。</p>
       <p><b>正式上線：</b>要換成真正戶政機關（或其授權發證方）的簽章。<span class="red" style="font-weight:800">這一步還沒做。</span></p></div>
     <div class="box" data-in="6.6"><h3>有人不簽、或私鑰遺失？</h3>
       <p>改走<b>法院裁判書</b>：由信任清單裡的法院發行方錨定裁判書，依裁判內容分割，<b>不需要全體簽名</b>。</p>
       <p>測試網已用<b>模擬法院</b>跑過一件（丙公司案）。</p></div>
+    <div class="box" data-in="13.6"><h3>沒放進金庫的呢？</h3>
+      <p><span class="red" style="font-weight:800">擋不住。</span>留在 ME ID 地址本身的資產，還是只認私鑰；這要協定層支援，圍爐管不到。</p>
+      <p>所以金庫<b>在世時隨時可以撤回</b>：先放進來，不影響使用。</p></div>
   </div>
   <div class="foot" data-in="1"><b>名詞</b>　錨定＝把文件的雜湊（指紋）寫上鏈，文件本身不上鏈　｜　信任清單＝合約裡登記「誰簽的證明才算數」的名單</div>
 </div>
 
-<!-- 誰需要、誰付錢（v17；出自專案說明「誰付錢」表，量與價沒有登記數字所以不寫） -->
+<!-- 誰需要、對 MEC 的意義（v19；三格出自專案說明「誰付錢」表；850 萬是官方公告原句，見 00_發想/奪冠研究_2026-11-12.md 第 21 行；量與價沒有登記數字所以不寫） -->
 <div class="card" id="who">
   <div class="kicker">商業假設（草稿，推論）</div>
-  <h1>誰需要、誰付錢</h1>
+  <h1 style="font-size:64px">每個 ME ID 持有人，身後都要有人處理這個錢包</h1>
   <div class="row" style="gap:26px;margin-top:40px">
     <div class="box ink" data-in="0.2"><h3>主線：繼承人</h3><p>過世 ME ID 持有人的家人。開案鎖定與分割完成時，每案付 MEC。</p></div>
     <div class="box" data-in="0.9"><h3>延伸：股務代理、代幣平台</h3><p>年授權＋每件繼承過戶。</p></div>
     <div class="box" data-in="1.6"><h3>過渡：生態 Grant</h3><p>賽後申請；不是營收。</p></div>
   </div>
-  <div class="foot" data-in="2.3">對 ME 鏈：一件遺產案約 16～23 筆鏈上交易（推論；測試網實測一件 19 筆）。量與價尚無訪談數字。</div>
+  <div class="foot whofoot" data-in="2.3"><b>對 MEC：</b>每件遺產案約 16～23 筆 ME 鏈上交易，手續費以 MEC 支付（推論；測試網實測一件 19 筆）。<br><b>官方公告：</b>MetaEarth 850 萬用戶（官方數字，不是本作品的使用者）；量與價尚無訪談數字。</div>
 </div>
 
 <!-- 收尾卡（v17：外部簽名 0 全片只在這裡講一次，改成邀請） -->

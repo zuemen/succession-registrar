@@ -159,7 +159,7 @@ def write_texts(P):
         assert k <= d * 200 / 60 + 0.5, (s["id"], k, d)
         t += d
     (OUT_DIR / "Demo影片.srt").write_text("\n".join(srt), encoding="utf-8")
-    head = (f"# 旁白稿（時間碼）：圍爐 Hearthround Demo 影片 v18\n\n"
+    head = (f"# 旁白稿（時間碼）：圍爐 Hearthround Demo 影片 v19\n\n"
             f"> 成片 `Demo影片.mp4` 總長 {mmss(total)}（{total:.1f} 秒），目前無旁白、靠字幕與解說卡就看得懂；這份給本人日後錄音用（不用 AI 語音）。\n"
             f"> 每段旁白字數都壓在每分鐘 200 字以內（合計 {vo_total} 字，全片上限 {int(total * 200 / 60)} 字）。照時間碼一段一段錄，錄好疊上去即可，畫面與字幕不用改。\n"
             f"> 數字出處：程式倉庫 `docs/數字出處.md`（16.8／9.1 秒、93／103 筆、外部簽名 0）。不念人名；示範人物與機構都是模擬。\n\n")
