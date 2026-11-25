@@ -273,12 +273,16 @@ def flow(p, rec):
             p2.on("console", lambda m, e2=e2: m.type == "error" and e2.append(m.text))
             p2.on("pageerror", lambda e, e2=e2: e2.append(str(e)))
             p2.goto(f"{BASE}/#try")
-            # 11/18（R1118-05）：沒偵測到擴充時 ME 錢包收成一行附註、偵測到才是卡片；兩種都保留 id="me-wallet"
+            # 11/25：ME 卡（ME ID／ME 錢包）永遠排第一、完整顯示；有無擴充都保留 id="me-wallet"
             card = p2.locator("#me-wallet").filter(has_text="ME 錢包（Chrome 擴充")
             card.first.wait_for(timeout=60_000)
             time.sleep(2)
             card.first.scroll_into_view_if_needed()
-            rec["meWalletCard"][state] = {"text": card.first.inner_text()[:400], "consoleErrors": list(e2)}
+            order = p2.evaluate("[...document.querySelectorAll('.wallets [data-card]')].map(e => e.dataset.card)")
+            prim = p2.evaluate("[...document.querySelectorAll('.wallets button.primary')].map(b => b.closest('[data-card]').dataset.card)")
+            assert order[0] == "me" and len(order) == 3 and "ME ID 優先" in card.first.inner_text(), (order, card.first.inner_text()[:80])
+            assert prim == (["me"] if stub else [order[1]]), (state, order, prim)
+            rec["meWalletCard"][state] = {"order": order, "primary": prim, "text": card.first.inner_text()[:400], "consoleErrors": list(e2)}
             p2.screenshot(path=str(SHOTS / f"{PREFIX}_10_ME錢包卡_{state}.png"), full_page=False)
             if stub:
                 p2.get_by_role("button", name="用 ME 錢包簽（測試網）").click()

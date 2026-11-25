@@ -127,7 +127,7 @@ export function Home({ st }: { st: ReturnType<typeof useStanding> }) {
         <h2 id="try-h">你來簽最後一個名。</h2>
         <p className="say">你當一件遺產案的第 3 位繼承人，簽最後一個名。前兩位已經簽好；你一簽，案件在測試網上分割，示範股份 3,000 股進你的錢包。</p>
         <ol className="stepline">
-          <li><b>連錢包</b><span>MetaMask 或一次性測試錢包</span></li>
+          <li><b>連錢包</b><span>ME ID／ME 錢包優先；MetaMask 或一次性測試錢包也能試</span></li>
           <li><b>開案</b><span>伺服器代付手續費，停在 2/3</span></li>
           <li><b>簽最後一個名</b><span>合約一筆分出，你拿 3,000 股</span></li>
         </ol>

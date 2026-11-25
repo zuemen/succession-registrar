@@ -1,9 +1,9 @@
 {
   "base": "http://127.0.0.1:8798",
   "tag": "local",
-  "at": "2026-11-22T22:38:11+0800",
+  "at": "2026-11-25T09:57:50+0800",
   "note": "11/17 完整版端到端；Playwright 注入拋棄鑰錢包；交易打 ME 測試網 EVM（chain 400）。ME ID 用測試網既有測試帳號。",
-  "judgeAddress": "0xa3bF8277cc6d482D6C50c19eCEC881De109a09E3",
+  "judgeAddress": "0x8eF27317cc1D9d5B9834231e84B32B84230edACE",
   "pages": {
     "demo@1440": {
       "overflowPx": 0,
@@ -96,14 +96,40 @@
       "small": []
     }
   },
-  "consoleErrors": [],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  ],
   "meWalletCard": {
     "1_無擴充": {
-      "text": "ME 錢包（Chrome 擴充，桌機）：這個瀏覽器沒有偵測到；裝了擴充（Chrome 商店）可以走 ME 鏈原生合約另簽一件迷你案件。ME Pass 手機 App 目前沒有提供網頁連線。",
+      "order": [
+        "me",
+        "burner",
+        "mm"
+      ],
+      "primary": [
+        "burner"
+      ],
+      "text": "ME ID／ME 錢包\nME ID 優先\n\n有 ME ID 的人先走這裡：輸入 ME ID 號碼，網站從 ME 鏈讀回你的驗證等級與綁定錢包。\n\nME 錢包（Chrome 擴充，桌機）：這個瀏覽器沒有偵測到；裝了擴充（Chrome 商店）可以走 ME 鏈原生（CosmWasm）合約另簽一件迷你案件，和這頁的 EVM 主線分開。ME Pass 手機 App 目前沒有提供網頁連線。\n\n用 ME ID 參加",
       "consoleErrors": []
     },
     "2_偵測到擴充": {
-      "text": "ME 錢包（Chrome 擴充，桌機）\nME 原生路線\n\nME 錢包擴充簽的是 ME 鏈原生（CosmWasm）交易：你在 heir-consent 合約上簽「同意」，三人到齊合約當場撥付。這是另一件迷你案件，和這頁的 EVM 主線分開。\n\n這個瀏覽器已偵測到 ME 錢包擴充。ME Pass 手機 App 目前沒有提供網頁連線。\n\n用 ME 錢包簽（測試網）",
+      "order": [
+        "me",
+        "burner",
+        "mm"
+      ],
+      "primary": [
+        "me"
+      ],
+      "text": "ME ID／ME 錢包\nME ID 優先\n\n這個瀏覽器已偵測到 ME 錢包（Chrome 擴充，桌機）。ME 錢包擴充簽的是 ME 鏈原生（CosmWasm）交易：你在 heir-consent 合約上簽「同意」，三人到齊合約當場撥付。這是另一件迷你案件，和這頁的 EVM 主線分開。\n\n只有 ME ID 號碼也可以：用你的 ME ID 參加。ME Pass 手機 App 目前沒有提供網頁連線。\n\n用 ME 錢包簽（測試網）",
       "consoleErrors": []
     },
     "3_展開": {

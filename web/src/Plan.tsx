@@ -171,7 +171,7 @@ export function Plan() {
         <li className={!w ? "now" : "ok"}>
           <h3>連錢包</h3>
           {!w ? (
-            <WalletChoice wallets={wallets} onConnect={connect} burnerLabel="用一次性測試錢包" />
+            <WalletChoice wallets={wallets} onConnect={connect} burnerLabel="用一次性測試錢包" context="plan" />
           ) : (
             <p>已連上 {w.name}：<code data-testid="plan-addr">{addr}</code>（ME 測試網 EVM，鏈編號 400）</p>
           )}

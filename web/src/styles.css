@@ -886,6 +886,11 @@ nav.main a.on { background: transparent; color: var(--ink); font-weight: 700; bo
 .wallets.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .wallets.n1 { grid-template-columns: minmax(0, 1fr); }
 .me-note { margin: 6px 0 0; font-size: 15px; }
+/* 11/25 連錢包優先 ME ID：ME 卡排第一、框線加重；沒偵測到擴充時的「用 ME ID 參加」是次要但醒目的按鈕（整組只有一顆 primary） */
+.wopt.me-first { border-width: 2px; border-color: var(--ink); }
+.badge-me { font-size: 15px; font-weight: 700; color: var(--brand-ink); background: var(--brand); border: 1px solid var(--brand); border-radius: 999px; padding: 0 10px; }
+.wopt .btns button.me-go { border: 2px solid var(--ink); font-weight: 700; background: var(--surface); color: var(--ink); }
+.wopt .btns button.me-go:hover { background: var(--sunk); }
 .next-meid { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 10px; }
 
 @media (max-width: 860px) {
