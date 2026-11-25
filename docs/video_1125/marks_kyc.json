@@ -1,0 +1,33 @@
+{
+ "name": "kyc",
+ "scale": 2,
+ "recorded_at": "2026-11-25 11:46:26",
+ "frames": 1,
+ "duration": 10.86,
+ "marks": {
+  "a": 0.532,
+  "end": 10.551
+ },
+ "boxes": {
+  "raw": [
+   60,
+   375,
+   1798,
+   157
+  ],
+  "code": [
+   258,
+   375,
+   178,
+   42
+  ],
+  "height": [
+   60,
+   260,
+   1781,
+   100
+  ]
+ },
+ "raw_log": "\"raw_log\":\"failed to execute message; message index: 0: KYC 等級不足：此案要求至少 2，簽名人 me1nz76nycxk9tfffhw9qh8z3ce60eqtv0u6e6ujx 目前 0（查不到 ME ID：codespace: did, code: 111）: execute wasm contract failed\"",
+ "url": "http://118.175.0.249:1317/cosmos/tx/v1beta1/txs/0BC761E92341B3501AFD024530B8D0F2714052D4EAE0C7F13F4CD8302B1865E0"
+}

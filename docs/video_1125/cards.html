@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>圍爐 Demo 影片解說卡</title>
-<!-- 解說卡（1920×912）。用 ?c=title|problem|how|me|numbers|end 選卡；window.render(t) 把畫面設到第 t 秒，
+<!-- 解說卡（1920×912）。用 ?c=scene|title|problem|how|me|qa|who|numbers|end 選卡；window.render(t) 把畫面設到第 t 秒，
      由 render_cards.py 逐幀截圖（不靠即時播放，所以每次輸出都一樣）。配色與字體沿用網站 styles.css。 -->
 <style>
 :root{--bg:#f7f8fa;--surface:#fff;--line:#eaecf0;--line2:#d0d5dd;--ink:#101828;--ink2:#344054;--ink3:#5d6679;--ok:#067647;--oks:#ecfdf3;--okl:#abefc6;--bad:#b42318;--bads:#fef3f2;--badl:#fecdca;
@@ -71,47 +71,47 @@ ul.plain li:before{content:"";position:absolute;left:4px;top:30px;width:12px;hei
 
 <!-- 問題卡：三幕 -->
 <div class="card" id="problem">
-  <div class="scene" data-in="0" data-out="8.2">
+  <div class="scene" data-in="0" data-out="5.5">
     <div class="kicker">問題 1／3</div>
     <h1>ME ID：一人一號，綁一個錢包地址</h1>
     <div class="row">
-      <div class="box ink" data-in="0.6"><h3>ME ID</h3><p>Meta Earth 的實名數位身分。<br>一個人只有一個。</p></div>
-      <div class="link" data-in="2.2">綁定<svg width="110" height="24"><path d="M2 12h100M92 3l12 9-12 9" fill="none" stroke="#5d6679" stroke-width="4"/></svg></div>
-      <div class="box" data-in="2.6"><h3>錢包地址</h3><p>他的鏈上資產都在這裡：</p><div class="chips"><span class="chip">MEC</span><span class="chip">代幣</span><span class="chip">NFT</span></div></div>
-      <div class="link" data-in="4.6">鑰匙在<svg width="110" height="24"><path d="M2 12h100M92 3l12 9-12 9" fill="none" stroke="#5d6679" stroke-width="4"/></svg></div>
-      <div class="box" data-in="5"><h3>自己的手機</h3><p><b>私鑰</b>＝能動用這個錢包的那把鑰匙，存在持有人自己的裝置上。</p></div>
+      <div class="box ink" data-in="0.4"><h3>ME ID</h3><p>Meta Earth 的實名數位身分。<br>一個人只有一個。</p></div>
+      <div class="link" data-in="1.2">綁定<svg width="110" height="24"><path d="M2 12h100M92 3l12 9-12 9" fill="none" stroke="#5d6679" stroke-width="4"/></svg></div>
+      <div class="box" data-in="1.5"><h3>錢包地址</h3><p>他的鏈上資產都在這裡：</p><div class="chips"><span class="chip">MEC</span><span class="chip">代幣</span><span class="chip">NFT</span></div></div>
+      <div class="link" data-in="2.4">鑰匙在<svg width="110" height="24"><path d="M2 12h100M92 3l12 9-12 9" fill="none" stroke="#5d6679" stroke-width="4"/></svg></div>
+      <div class="box" data-in="2.7"><h3>自己的手機</h3><p><b>私鑰</b>＝能動用這個錢包的那把鑰匙，存在持有人自己的裝置上。</p></div>
     </div>
-    <div class="foot" data-in="5.4">出處：ME 白皮書 V1.5〈Identity Credential Model〉〈ME Pass Product Positioning〉</div>
+    <div class="foot" data-in="3">出處：ME 白皮書 V1.5〈Identity Credential Model〉〈ME Pass Product Positioning〉</div>
   </div>
 
-  <div class="scene" data-in="8.5" data-out="16.9">
+  <div class="scene" data-in="5.8" data-out="12.5">
     <div class="kicker">問題 2／3</div>
     <h1>持有人過世了，<span class="red">私鑰還在</span></h1>
     <div class="row" style="align-items:flex-start">
       <div class="box ink" style="flex:0 0 640px">
-        <h3>他的錢包 <span class="tag bad" data-in="9.3">持有人已過世</span></h3>
+        <h3>他的錢包 <span class="tag bad" data-in="6.3">持有人已過世</span></h3>
         <p>手機還在，鑰匙也還在裡面。</p>
-        <div class="chips" style="min-height:66px"><span class="chip" data-out="12.6">MEC</span><span class="chip" data-out="12.8">代幣</span><span class="chip" data-out="13">NFT</span></div>
-        <p class="red" style="font-weight:800" data-in="13.6">錢包空了。</p>
+        <div class="chips" style="min-height:66px"><span class="chip" data-out="8.4">MEC</span><span class="chip" data-out="8.6">代幣</span><span class="chip" data-out="8.8">NFT</span></div>
+        <p class="red" style="font-weight:800" data-in="9.3">錢包空了。</p>
       </div>
-      <div class="link" style="margin-top:120px;flex-basis:230px" data-in="11.8"><span class="red">1 筆交易</span><svg width="210" height="24"><path d="M2 12h200M192 3l12 9-12 9" fill="none" stroke="#b42318" stroke-width="5"/></svg></div>
+      <div class="link" style="margin-top:120px;flex-basis:230px" data-in="7.8"><span class="red">1 筆交易</span><svg width="210" height="24"><path d="M2 12h200M192 3l12 9-12 9" fill="none" stroke="#b42318" stroke-width="5"/></svg></div>
       <div style="flex:1">
-        <div class="person" data-in="10"><div><div class="nm">家人甲</div><div class="ds">解得開手機，握著私鑰</div></div><div class="got red" data-in="13.2">全部拿走</div></div>
-        <div class="person" data-in="10.3"><div><div class="nm">家人乙</div><div class="ds">也是繼承人</div></div><div class="got" data-in="14.4">0</div></div>
-        <div class="person" data-in="10.6"><div><div class="nm">家人丙</div><div class="ds">也是繼承人</div></div><div class="got" data-in="14.6">0</div></div>
+        <div class="person" data-in="6.6"><div><div class="nm">家人甲</div><div class="ds">解得開手機，握著私鑰</div></div><div class="got red" data-in="9">全部拿走</div></div>
+        <div class="person" data-in="6.8"><div><div class="nm">家人乙</div><div class="ds">也是繼承人</div></div><div class="got" data-in="9.8">0</div></div>
+        <div class="person" data-in="7"><div><div class="nm">家人丙</div><div class="ds">也是繼承人</div></div><div class="got" data-in="10">0</div></div>
       </div>
     </div>
-    <div class="foot" data-in="14.8" style="font-size:36px;color:var(--bad);font-weight:800">一個人、一筆交易，就能把整份遺產轉走；其他繼承人完全擋不了。</div>
+    <div class="foot" data-in="10.2" style="font-size:36px;color:var(--bad);font-weight:800">一個人、一筆交易，就能把整份遺產轉走；其他繼承人完全擋不了。</div>
   </div>
 
-  <div class="scene" data-in="17.2">
+  <div class="scene" data-in="12.8">
     <div class="kicker">問題 3／3</div>
     <h1>法律要全體同意，<span class="red">鏈上只認私鑰</span></h1>
     <div class="row">
-      <div class="box ok" data-in="17.8"><h3>法律怎麼說</h3><p>遺產在分割前，屬於<b>全體繼承人共有</b>；要動它，必須<b>全體同意</b>。</p><p style="font-size:27px;color:var(--ink3)">台灣民法 §1151、§828 Ⅲ</p></div>
-      <div class="box bad" data-in="19.4"><h3>鏈上怎麼做</h3><p>誰握著私鑰，誰就能動。<br>不問他有沒有權利。</p><p style="font-size:27px;color:var(--ink3)">ME 白皮書 V1.5 沒有寫持有人過世怎麼處理（依我們查閱其目錄所列頁面）</p></div>
+      <div class="box ok" data-in="13.2"><h3>法律怎麼說</h3><p>遺產在分割前，屬於<b>全體繼承人共有</b>；要動它，必須<b>全體同意</b>。</p><p style="font-size:27px;color:var(--ink3)">台灣民法 §1151、§828 Ⅲ</p></div>
+      <div class="box bad" data-in="14.4"><h3>鏈上怎麼做</h3><p>誰握著私鑰，誰就能動。<br>不問他有沒有權利。</p><p style="font-size:27px;color:var(--ink3)">ME 白皮書 V1.5 沒有寫持有人過世怎麼處理（依我們查閱其目錄所列頁面）</p></div>
     </div>
-    <div style="margin-top:40px;background:var(--ink);color:#fff;border-radius:18px;padding:30px 40px;font-size:46px;font-weight:800;line-height:1.35" data-in="21.6">圍爐補上中間這一步：全體繼承人簽完之前，整份遺產一樣都不動。</div>
+    <div style="margin-top:40px;background:var(--ink);color:#fff;border-radius:18px;padding:30px 40px;font-size:46px;font-weight:800;line-height:1.35" data-in="16">圍爐補上中間這一步：全體繼承人簽完之前，整份遺產一樣都不動。</div>
   </div>
 </div>
 
@@ -120,14 +120,14 @@ ul.plain li:before{content:"";position:absolute;left:4px;top:30px;width:12px;hei
   <div class="kicker">怎麼運作</div>
   <h1>一件遺產案，四步</h1>
   <div class="row" style="gap:26px;margin-top:44px">
-    <div class="step" data-in="0.6"><div class="n">1</div><h3>生前放入</h3><p>持有人用自己的錢包，把 MEC、代幣、NFT 放進<b>遺產金庫</b>。在世時隨時可以撤回。</p></div>
-    <div class="step" data-in="4.5"><div class="n">2</div><h3>過世即鎖定</h3><p>死亡證明一上鏈，金庫立刻鎖住。</p><div class="res red">握著死者私鑰<br>也撤不回</div></div>
-    <div class="step" data-in="9.5"><div class="n">3</div><h3>每人親簽</h3><p>每位繼承人用<b>自己的錢包</b>簽同意。</p>
+    <div class="step" data-in="0.5"><div class="n">1</div><h3>生前放入</h3><p>持有人用自己的錢包，把 MEC、代幣、NFT 放進<b>遺產金庫</b>。在世時隨時可以撤回。</p></div>
+    <div class="step" data-in="4"><div class="n">2</div><h3>過世即鎖定</h3><p>死亡證明一上鏈，金庫立刻鎖住。</p><div class="res red">握著死者私鑰<br>也撤不回</div></div>
+    <div class="step" data-in="8"><div class="n">3</div><h3>每人親簽</h3><p>每位繼承人用<b>自己的錢包</b>簽同意。</p>
       <div class="sig"><span><svg width="34" height="34"><path d="M5 18l9 9L30 8" fill="none" stroke="#101828" stroke-width="5"/></svg></span><span><svg width="34" height="34"><path d="M5 18l9 9L30 8" fill="none" stroke="#101828" stroke-width="5"/></svg></span><span class="no"></span></div>
-      <div class="res red" data-in="11.6">2／3：少一人，<br>一樣都不動</div></div>
-    <div class="step" data-in="14.6"><div class="n">4</div><h3>一筆分出</h3><p>3／3 全簽完，合約一筆交易依<b>應繼分</b>分到每個人的錢包。</p><div class="res green" data-in="16.4">資格不足的那份<br>先託管，本人再領</div></div>
+      <div class="res red" data-in="10">2／3：少一人，<br>一樣都不動</div></div>
+    <div class="step" data-in="12"><div class="n">4</div><h3>一筆分出</h3><p>3／3 全簽完，合約一筆交易依<b>應繼分</b>分到每個人的錢包。</p><div class="res green" data-in="13.8">資格不足的那份<br>先託管，本人再領</div></div>
   </div>
-  <div class="foot" data-in="1.2"><b>名詞</b>　遺產金庫＝一支智能合約（寫在鏈上、照規則自動執行的程式）　｜　應繼分＝法律規定每位繼承人分到的比例　｜　上鏈＝寫進區塊鏈、公開可查</div>
+  <div class="foot" data-in="1"><b>名詞</b>　遺產金庫＝一支智能合約（寫在鏈上、照規則自動執行的程式）　｜　應繼分＝法律規定每位繼承人分到的比例　｜　上鏈＝寫進區塊鏈、公開可查</div>
 </div>
 
 <!-- ME 使用卡 -->
@@ -135,46 +135,68 @@ ul.plain li:before{content:"";position:absolute;left:4px;top:30px;width:12px;hei
   <div class="kicker">ME 使用方式</div>
   <h1>圍爐三處用到 ME</h1>
   <div class="row" style="gap:28px;margin-top:48px">
-    <div class="box ink" data-in="0.6"><h3>ME 鏈</h3><p>合約部署在 <b>ME 測試網</b>（EVM，鏈編號 400）；另有一支 ME 鏈原生合約，讓 ME 錢包直接簽同意。</p></div>
-    <div class="box ink" data-in="3.4"><h3>MEC</h3><p>金庫裡的遺產本身就有 <b>MEC</b>；手續費由圍爐以 MEC 代付；共有期間的股利也用 MEC 發。</p></div>
-    <div class="box ink" data-in="6.4"><h3>ME ID</h3><p>繼承人夠不夠資格、資產撥到哪個錢包，都看 <b>ME 鏈上的 KYC 等級</b>，不能手填。</p></div>
+    <div class="box ink" data-in="0.4"><h3>ME 鏈</h3><p>合約部署在 <b>ME 測試網</b>（EVM，鏈編號 400）；另有一支 ME 鏈原生合約，讓 ME 錢包直接簽同意。</p></div>
+    <div class="box ink" data-in="2.4"><h3>MEC</h3><p>金庫裡的遺產本身就有 <b>MEC</b>；手續費由圍爐以 MEC 代付；共有期間的股利也用 MEC 發。</p></div>
+    <div class="box ink" data-in="4.4"><h3>ME ID</h3><p>繼承人夠不夠資格、資產撥到哪個錢包，都看 <b>ME 鏈上的 KYC 等級</b>，不能手填。</p></div>
   </div>
-  <div class="foot" data-in="6.8"><b>名詞</b>　MEC＝ME 鏈的原生幣　｜　KYC 等級＝ME ID 的實名驗證等級　｜　測試網＝開發測試用的鏈，上面的資產沒有價值</div>
+  <div class="foot" data-in="4.8"><b>名詞</b>　MEC＝ME 鏈的原生幣　｜　KYC 等級＝ME ID 的實名驗證等級　｜　測試網＝開發測試用的鏈，上面的資產沒有價值</div>
 </div>
 
-<!-- 數字與誠實界線 -->
+<!-- 數字卡（v17：只留三個外行人有感的數字） -->
 <div class="card" id="numbers">
-  <div class="kicker">證據與界線</div>
-  <h1 style="font-size:64px">實測數字，和我們還沒做到的</h1>
-  <div class="row" style="gap:60px;margin-top:26px">
-    <div style="flex:1.08">
-      <div class="num" data-in="0.6"><div class="v">16.8 秒</div><div class="l">開一件案件<small>11/22 正式站實測</small></div></div>
-      <div class="num" data-in="1.6"><div class="v">9.1 秒</div><div class="l">簽名到分割完成<small>11/22 正式站實測</small></div></div>
-      <div class="num" data-in="2.8"><div class="v">93＋103 筆</div><div class="l">測試網交易，失敗 0<small>股份主線 93 筆、整份遺產金庫 103 筆</small></div></div>
-      <div class="num" data-in="4"><div class="v">28 項</div><div class="l">違規動作被合約擋下<small>股份主線第 5b 輪</small></div></div>
-      <div class="num" data-in="5.2" style="border:0"><div class="v">113・51・74</div><div class="l">自動測試全過<small>合約／引擎／前端與 API</small></div></div>
-    </div>
-    <div style="flex:1" data-in="8.6">
-      <div style="font-size:40px;font-weight:800;padding-bottom:6px;border-bottom:3px solid var(--ink)">照實說</div>
-      <ul class="plain">
-        <li>全部跑在 <b>ME 測試網</b>，示範資產沒有價值。</li>
-        <li>人物、戶政、國稅局、法院都是<b>模擬</b>。</li>
-        <li>目前<b>外部真實簽名 0 次</b>，還沒有外部使用者。</li>
-        <li>測試網的 EVM 合約讀不到 ME ID，由我們的轉送程式（中繼）把 ME 鏈上的資料連同區塊高度寫入。</li>
-        <li style="border:0">鏈上紀錄是同步副本，不主張法定效力。</li>
-      </ul>
-    </div>
+  <div class="kicker">實測（ME 測試網）</div>
+  <h1>三個數字</h1>
+  <div class="row" style="gap:30px;margin-top:60px">
+    <div class="box ink" data-in="0.4"><div class="big">16.8 秒</div><p>開一件遺產案<br><span style="font-size:28px;color:var(--ink3)">11/22 正式站實測</span></p></div>
+    <div class="box ink" data-in="1.6"><div class="big">9.1 秒</div><p>最後一人簽名，到分割完成<br><span style="font-size:28px;color:var(--ink3)">11/22 正式站實測</span></p></div>
+    <div class="box ink" data-in="2.8"><div class="big">失敗 0</div><p>測試網交易 93＋103 筆<br><span style="font-size:28px;color:var(--ink3)">股份主線 93 筆、整份遺產金庫 103 筆</span></p></div>
   </div>
 </div>
 
-<!-- 收尾卡 -->
+<!-- 情境卡（v17 開場） -->
+<div class="card" id="scene">
+  <div style="position:absolute;right:110px;top:64px" class="tag ink">情境示意</div>
+  <div style="margin-top:150px">
+    <h1 style="font-size:150px" data-in="0.3">爸爸走了。</h1>
+    <h1 style="font-size:104px;margin-top:40px" class="dim" data-in="2.2"><span class="dim">他的手機，還解得開。</span></h1>
+    <p style="font-size:50px;font-weight:700;margin-top:70px;line-height:1.45" data-in="4.4">手機裡那個錢包，誰解開，<span class="red">誰就能一個人把東西轉走。</span></p>
+  </div>
+</div>
+
+<!-- 兩個必問題（v17；內容出自 README「信任假設」「法院裁判書路徑」與 R 案紀錄） -->
+<div class="card" id="qa">
+  <div class="kicker">兩個一定會被問的問題</div>
+  <div class="row" style="margin-top:36px;gap:30px">
+    <div class="box" data-in="0.4"><h3>死亡證明，誰上鏈？</h3>
+      <p><b>現在：</b>由<b>模擬的戶政機關</b>簽發，雜湊錨定上鏈；合約只認信任清單裡的發行方。</p>
+      <p><b>正式上線：</b>要換成真正戶政機關（或其授權發證方）的簽章。<span class="red" style="font-weight:800">這一步還沒做。</span></p></div>
+    <div class="box" data-in="6.6"><h3>有人不簽、或私鑰遺失？</h3>
+      <p>改走<b>法院裁判書</b>：由信任清單裡的法院發行方錨定裁判書，依裁判內容分割，<b>不需要全體簽名</b>。</p>
+      <p>測試網已用<b>模擬法院</b>跑過一件（丙公司案）。</p></div>
+  </div>
+  <div class="foot" data-in="1"><b>名詞</b>　錨定＝把文件的雜湊（指紋）寫上鏈，文件本身不上鏈　｜　信任清單＝合約裡登記「誰簽的證明才算數」的名單</div>
+</div>
+
+<!-- 誰需要、誰付錢（v17；出自專案說明「誰付錢」表，量與價沒有登記數字所以不寫） -->
+<div class="card" id="who">
+  <div class="kicker">誰需要、誰付錢（草稿，推論）</div>
+  <h1 style="font-size:64px">量與價還沒有訪談數字，我們不編</h1>
+  <div class="row" style="gap:26px;margin-top:40px">
+    <div class="box ink" data-in="0.4"><h3>主線：繼承人</h3><p>過世 ME ID 持有人的家人。開案鎖定與分割完成時，每案付 MEC。</p></div>
+    <div class="box" data-in="2"><h3>延伸：股務代理、代幣平台</h3><p>年授權＋每件繼承過戶。</p></div>
+    <div class="box" data-in="3.6"><h3>過渡：生態 Grant</h3><p>賽後申請；不是營收。</p></div>
+  </div>
+  <div class="foot" data-in="4.6" style="font-size:32px">對 ME 鏈：一件遺產案約 16～23 筆鏈上交易（推論；測試網實測一件 19 筆）。</div>
+</div>
+
+<!-- 收尾卡（v17：外部簽名 0 全片只在這裡講一次，改成邀請） -->
 <div class="card" id="end">
-  <div style="margin-top:70px">
+  <div style="margin-top:56px">
     <div class="kicker" data-in="0.2">圍爐 Hearthround</div>
-    <h1 style="font-size:104px;line-height:1.22;margin-top:20px" data-in="0.5">一份遺產、所有資產，<br>少一人簽，<span class="green">一樣都不動。</span></h1>
-    <div class="url" data-in="1.8">succession-registrar.pages.dev</div>
-    <p style="font-size:44px;font-weight:700;margin-top:30px" data-in="2.6">打開網站，不用登入、不用準備任何幣，親自簽一次。</p>
-    <p style="font-size:29px;color:var(--ink3);margin-top:48px;line-height:1.5" data-in="3.4">隊伍 NewJeans always five｜MetaEarth Hackathon 2026・BEACON 台灣站・賽道 3<br>ME 測試網示範；人物、機構與多數身分為模擬；鏈上紀錄不主張法定效力。</p>
+    <h1 style="font-size:100px;line-height:1.22;margin-top:16px" data-in="0.5">一份遺產、所有資產，<br>少一人簽，<span class="green">一樣都不動。</span></h1>
+    <p style="font-size:46px;font-weight:700;margin-top:44px;line-height:1.45" data-in="3.6">這是測試網示範，人物與機構是模擬。<br>第一個外部簽名，可以是你。</p>
+    <div class="url" style="margin-top:30px" data-in="4.6">succession-registrar.pages.dev</div>
+    <p style="font-size:28px;color:var(--ink3);margin-top:34px" data-in="5.4">隊伍 NewJeans always five｜MetaEarth Hackathon 2026・BEACON 台灣站・賽道 3｜鏈上紀錄不主張法定效力</p>
   </div>
 </div>
 

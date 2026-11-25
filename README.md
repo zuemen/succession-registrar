@@ -17,7 +17,7 @@
 
 > 舊名：繼承過戶所 Succession Registrar（2026-11-12 改名）；網址 `succession-registrar.pages.dev`、合約名、程式識別字與程式庫名稱沿用舊名。
 
-> 比賽：MetaEarth Hackathon 2026: BEACON 台灣站｜賽道 3 鏈上金融與交易｜交件：2026-12-06 23:59（台灣時間）｜線上體驗：https://succession-registrar.pages.dev｜影片：<補>｜指定 commit：見下方「指定 commit」
+> 比賽：MetaEarth Hackathon 2026: BEACON 台灣站｜賽道 3 鏈上金融與交易｜交件：2026-12-06 23:59（台灣時間）｜線上體驗：https://succession-registrar.pages.dev｜影片：交件包 `Demo影片.mp4`（3 分 27 秒，全程字幕、無旁白；製作腳本 `docs/video_1125/`）｜指定 commit：見下方「指定 commit」
 > 狀態（2026-11-13，全部是 ME 測試網 EVM chain id 400 實測）：
 > - **股份主線（第 5b 輪，tag `testnet-r5b`，合約 commit `8a553f8`）**：共有期間狀態機（逐人 EIP-712 分割同意、推派代表只能表決、MEC 股利入共有帳同筆撥付）、ME DidInfo 中繼閘門、收股錢包規則 2b、繼承鎖、案件受理當下綁定經辦與覆核、撤件兩段式；主輪 121 步、93 筆交易、模擬被擋 28 項（15 種錯誤）、失敗 0；常駐案件、對照組與遊樂場 126 步、123 筆交易、失敗 0。
 > - **整份遺產金庫 EstateVault（W-C，11/12）**：同一位被繼承人的 MEC、ERC-20、ERC-721 鎖在金庫、綁模組同一個案號；案件 E 跑完一輪（115 步、103 筆交易、模擬被擋 12、失敗 0；全體簽完後股份 1 筆＋金庫 1 筆分出），常駐案件 F 卡在 2/3 給評審查。模組沒改、沒重新部署。
@@ -249,7 +249,7 @@ cd ../heir-consent && cargo test                         # ME 錢包同意合約
 cd ../../web && npm install && npm run dev                # 前端 http://localhost:5173（開發代理接測試網，4 個入口、常駐案件、「自己按」與「即時讀鏈」都可用）
 #   本機示範模式：開發伺服器才有「按最後一個簽名（本機示範）」，真的在遊樂場案件 Q2／Q3 上送第 3 個簽名並分割（每件只能一次；常駐案件 P 一律拒絕）。
 #   要 .secrets 裡的拋棄式測試鑰；正式建置（npm run build）不含這一段。本機 anvil 演練：EVM_RPC=http://127.0.0.1:8646 HEARTH_LOCAL_OUT=out-local-v5-standing-p4.json npm run dev
-(cd ../proxy-vercel && npm ci) && npm test                # 74 項（2026-11-25 實測全過；測試會載入 proxy-vercel 的 API 程式，所以先在 proxy-vercel 裝依賴；含「自己簽一次」「用你的 ME ID 參加」「ME 錢包」API）：讀鏈代理（只放行唯讀方法）、錯誤選擇器與 caseStatus 解碼、呼叫編碼、standing.json 不含金鑰、本機示範端點只收遊樂場、體驗案件清單沒有私鑰欄位
+(cd ../proxy-vercel && npm ci) && npm test                # 75 項（2026-11-25 實測全過；指定 tag 版本是 74 項，之後加計時顯示測試 1 項；測試會載入 proxy-vercel 的 API 程式，所以先在 proxy-vercel 裝依賴；含「自己簽一次」「用你的 ME ID 參加」「ME 錢包」API）：讀鏈代理（只放行唯讀方法）、錯誤選擇器與 caseStatus 解碼、呼叫編碼、standing.json 不含金鑰、本機示範端點只收遊樂場、體驗案件清單沒有私鑰欄位
 npm run build && npx wrangler@4 pages dev dist            # 和線上相同的環境（含讀鏈代理、安全標頭）http://127.0.0.1:8788
 #   「自己簽一次」的寫入 API 在 proxy-vercel/（Vercel），部署前要設 secret，見 docs/部署_Cloudflare_Pages.md
 
@@ -269,7 +269,7 @@ OUT=out-testnet-estate.json timeout 870 node flow-estate.mjs           # 整份�
 ```
 
 ## 指定 commit
-交件指定：tag `submission-BEACON2026-1125`＝commit `09a7a19ce554b23c4e3d786a4139e45d3132c093`（2026-11-25 版：連錢包優先 ME ID；這個 commit＝正式站上線版，評審請以這個 commit 為準。這個 commit 之後 main 上只有文件更新，所以該 commit 的 README 本節仍是舊 tag 字樣）。歷史 tag 都保留不動：`submission-BEACON2026-freeze1122`（`5712b36`，11/22 功能凍結版；之後只改了錢包選擇的排序與文案，合約、體驗 API 的開案與簽名流程沒動）、`submission-BEACON2026-final`（`6dcd155`）、`submission-BEACON2026-1117`（`326f37d`）。
+交件指定：tag `submission-BEACON2026-1125`＝commit `09a7a19ce554b23c4e3d786a4139e45d3132c093`（2026-11-25 版：連錢包優先 ME ID；這個 commit＝正式站上線版，評審請以這個 commit 為準。這個 commit 之後 main 上的 commit 只有：指定版本說明（`138ec7f`，純文件）、自測清單追加 1 個位址＋Demo 影片製作腳本＋文件（`02438ae`）、一處按鈕計時顯示修正＋測試 1 項（`0396172`：「自己簽一次」按簽名後「處理中…（N 秒）」改成從 0 開始算），以及之後的純文件 commit；合約、體驗 API 的開案與簽名流程沒有變；該 commit 的 README 本節仍是舊 tag 字樣）。歷史 tag 都保留不動：`submission-BEACON2026-freeze1122`（`5712b36`，11/22 功能凍結版；之後只改了錢包選擇的排序與文案，合約、體驗 API 的開案與簽名流程沒動）、`submission-BEACON2026-final`（`6dcd155`）、`submission-BEACON2026-1117`（`326f37d`）。
 
 開發中的版本點：`beacon-start`（起手）→ `testnet-r3`（第 3 輪，已被取代）→ `testnet-r4`（第 4 輪，已被第 5 輪取代）→ `testnet-r5`（commit `fec0e06`，第 5 輪，已被 5b 取代）→ `testnet-r5b`（合約 commit `8a553f8`：案件綁定經辦／覆核、撤件兩段式；第 5b 輪主輪、常駐案件與網站快照，11/12，**股份主線的證據**）→ 本人真 ME ID 領回（11/12）→ 整份遺產金庫 W-C（commit `d5ce5f3`，11/12）→ 正式站「自己簽一次」改由 Vercel 執行並實測（`eadd135`、`5d24cd0`，11/13）→ 11/17 完整版（M1～M4、整份遺產／生前設定／動態／交易查詢頁上線、額度改鏈上計數，`e9cbdfd`）。
 

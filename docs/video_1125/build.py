@@ -25,15 +25,22 @@ html,body{width:1920px;height:1080px;background:transparent;font-family:Inter,"S
 .sub{position:absolute;left:40px;right:40px;top:40px;bottom:6px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:45px;line-height:1.3;font-weight:700;white-space:pre-line;letter-spacing:.01em}
 .hl{position:absolute;border:5px solid %s;border-radius:14px;box-shadow:0 0 0 3px rgba(16,24,40,.55)}
 .lb{position:absolute;background:%s;color:#101828;font-size:30px;font-weight:800;padding:7px 18px;border-radius:10px;white-space:nowrap;box-shadow:0 0 0 3px rgba(16,24,40,.55)}
-.chip{position:absolute;right:36px;top:112px;background:#101828;color:#fff;font-size:30px;font-weight:700;padding:10px 22px;border-radius:12px;border:3px solid %s}
+.chip{position:absolute;right:36px;top:820px;background:#101828;color:#fff;font-size:30px;font-weight:700;padding:10px 22px;border-radius:12px;border:3px solid %s}
 """ % (CH, BAND, ACC, ACC, ACC)
 
 
-def cue_html(seg, text, boxes, chip):
+def cue_html(seg, text, boxes, chip, cue=None):
+    cue = cue or {}
     real = seg["kind"] == "real"
-    left = f'<span class="dot" style="background:{"#12b76a" if real else "#98a2b3"}"></span>{html.escape(REAL if real else ANIM)}'
+    left = f'<span class="dot" style="background:{"#12b76a" if real else "#98a2b3"}"></span>{html.escape(seg.get("left") or (REAL if real else ANIM))}'
     right = html.escape((REAL_R + "　｜　" if real else "") + seg["chapter"])
     parts = [f'<div class="band"><div class="meta"><span>{left}</span><span>{right}</span></div><div class="sub">{html.escape(text)}</div></div>']
+    if cue.get("dim") and boxes:      # 聚光：只亮標註框，其餘壓暗
+        holes = "".join(f'<rect x="{max(4, b["x"])}" y="{max(4, b["y"])}" width="{b["w"]}" height="{b["h"]}" rx="12" fill="black"/>' for b in boxes)
+        parts.append(f'<svg width="{W}" height="{CH}" style="position:absolute;left:0;top:0"><defs><mask id="m"><rect width="{W}" height="{CH}" fill="white"/>{holes}</mask></defs>'
+                     f'<rect width="{W}" height="{CH}" fill="rgba(16,24,40,{cue.get("dim_a", 0.66)})" mask="url(#m)"/></svg>')
+    for m in cue.get("masks", []):      # 隱私遮蔽：不透明色塊
+        parts.append(f'<div style="position:absolute;left:{m[0]}px;top:{m[1]}px;width:{m[2]}px;height:{m[3]}px;background:#98a2b3;border-radius:6px"></div>')
     for b in boxes:
         x, y, w, h = max(4, b["x"]), max(4, b["y"]), b["w"], b["h"]
         w = min(w, W - 4 - x); h = min(h, CH - 6 - y)
@@ -55,7 +62,7 @@ def plan():
     """每段：frames（總幀數）、shots（幀對齊）、overlays [(f0, f1, text, boxes, chip)]"""
     out = []
     for s in segments():
-        shots = [(src, st, fr(d)) for src, st, d in s["shots"]]
+        shots = [(x[0], x[1], fr(x[2]), x[3] if len(x) > 3 else None) for x in s["shots"]]
         n = sum(x[2] for x in shots)
         ov = []
         cues = s["cues"]
@@ -68,7 +75,7 @@ def plan():
             for a, b in zip(pts, pts[1:]):
                 boxes = c.get("boxes", []) if bf <= a < bt else []
                 chip = c.get("chip") if a < ct else None
-                ov.append((a, b, c["text"], boxes, chip))
+                ov.append((a, b, c["text"], boxes, chip, c))
         for (a, b, *_), (a2, *_r) in zip(ov, ov[1:]):
             assert b == a2, (s["id"], a, b, a2)
         assert ov[0][0] == 0 and ov[-1][1] == n, (s["id"], ov[0][0], ov[-1][1], n)
@@ -79,20 +86,24 @@ def plan():
 def build_seg(pl, page):
     s = pl["seg"]; sid = s["id"]
     pngs = []
-    for i, (a, b, text, boxes, chip) in enumerate(pl["ov"]):
+    for i, (a, b, text, boxes, chip, cue) in enumerate(pl["ov"]):
         png = OVL / f"{sid}_{i:02d}.png"
-        page.set_content(cue_html(s, text, boxes, chip))
+        page.set_content(cue_html(s, text, boxes, chip, cue))
         page.screenshot(path=str(png), omit_background=True)
         pngs.append(png)
     args = []
-    for src, st, nf in pl["shots"]:
+    for src, st, nf, focus in pl["shots"]:
         args += ["-ss", f"{st:.3f}", "-t", f"{nf / FPS + 0.5:.3f}", "-i", str(RAW / f"{src}.mp4")]
     for p in pngs:
         args += ["-i", str(p)]
     ns = len(pl["shots"])
     fc = []
-    for i, (src, st, nf) in enumerate(pl["shots"]):
-        fc.append(f"[{i}:v]fps={FPS},trim=end_frame={nf},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=1,trim=end_frame={nf},setpts=PTS-STARTPTS[s{i}]")
+    for i, (src, st, nf, focus) in enumerate(pl["shots"]):
+        mf = RAW / ("marks_" + src.replace("take_", "") + ".json")
+        sc = json.loads(mf.read_text(encoding="utf-8")).get("scale", 1) if mf.exists() else 1
+        fx, fy, fw, fh = focus or (0, 0, W, CH)      # 聚焦：裁出這一塊（版面座標）再放大到整個內容區
+        crop = f"crop={round(fw * sc)}:{round(fh * sc)}:{round(fx * sc)}:{round(fy * sc)},scale={W}:{CH}:flags=lanczos,setsar=1," if (focus or sc != 1) else ""
+        fc.append(f"[{i}:v]fps={FPS},trim=end_frame={nf},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=1,trim=end_frame={nf},setpts=PTS-STARTPTS,{crop}null[s{i}]")
     fc.append("".join(f"[s{i}]" for i in range(ns)) + f"concat=n={ns}:v=1:a=0,pad={W}:{H}:0:0:color=0x101828[b0]")
     for i, (a, b, *_r) in enumerate(pl["ov"]):
         fc.append(f"[b{i}][{ns + i}:v]overlay=0:0:enable='between(n,{a},{b - 1})'[b{i + 1}]")
@@ -126,11 +137,17 @@ def write_texts(P):
     for p in P:
         s = p["seg"]; d = p["frames"] / FPS
         subs = []
+        ents = []                       # 連續同一句（只換聚光位置）併成一條字幕
         for c in s["cues"]:
             a, b = c["_f"]
+            if c.get("_cont") and ents:
+                ents[-1][1] = b
+            else:
+                ents.append([a, b, c["text"]])
+        for a, b, text in ents:
             n += 1
-            srt.append(f"{n}\n{tc(t + a / FPS)} --> {tc(t + b / FPS)}\n{c['text']}\n")
-            subs.append(f"〔{mmss(t + a / FPS)}〕" + c["text"].replace("\n", ""))
+            srt.append(f"{n}\n{tc(t + a / FPS)} --> {tc(t + b / FPS)}\n{text}\n")
+            subs.append(f"〔{mmss(t + a / FPS)}〕" + text.replace("\n", " "))
         k = nchar(s["vo"]); vo_total += k
         kind = "真實錄影" if s["kind"] == "real" else "解說動畫"
         rows.append(f"| {mmss(t)}–{mmss(t + d)}（{d:.1f} 秒） | {kind}：{s['src']}｜{s['chapter']} | {'<br>'.join(subs)} | {s['vo']}（{k} 字） | {s['weight']} |")
@@ -138,7 +155,7 @@ def write_texts(P):
         assert k <= d * 200 / 60 + 0.5, (s["id"], k, d)
         t += d
     (OUT_DIR / "Demo影片.srt").write_text("\n".join(srt), encoding="utf-8")
-    head = (f"# 旁白稿（時間碼）：圍爐 Hearthround Demo 影片 v16\n\n"
+    head = (f"# 旁白稿（時間碼）：圍爐 Hearthround Demo 影片 v17\n\n"
             f"> 成片 `Demo影片.mp4` 總長 {mmss(total)}（{total:.1f} 秒），目前無旁白、靠字幕與解說卡就看得懂；這份給本人日後錄音用（不用 AI 語音）。\n"
             f"> 每段旁白字數都壓在每分鐘 200 字以內（合計 {vo_total} 字，全片上限 {int(total * 200 / 60)} 字）。照時間碼一段一段錄，錄好疊上去即可，畫面與字幕不用改。\n"
             f"> 數字出處：程式倉庫 `docs/數字出處.md`（16.8／9.1 秒、93／103 筆、外部簽名 0）。不念人名；示範人物與機構都是模擬。\n\n")
