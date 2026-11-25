@@ -17,7 +17,7 @@
 
 > 舊名：繼承過戶所 Succession Registrar（2026-11-12 改名）；網址 `succession-registrar.pages.dev`、合約名、程式識別字與程式庫名稱沿用舊名。
 
-> 比賽：MetaEarth Hackathon 2026: BEACON 台灣站｜賽道 3 鏈上金融與交易｜交件：2026-12-06 23:59（台灣時間）｜線上體驗：https://succession-registrar.pages.dev｜影片：交件包 `Demo影片.mp4`（3 分 27 秒，全程字幕、無旁白；製作腳本 `docs/video_1125/`）｜指定 commit：見下方「指定 commit」
+> 比賽：MetaEarth Hackathon 2026: BEACON 台灣站｜賽道 3 鏈上金融與交易｜交件：2026-12-06 23:59（台灣時間）｜線上體驗：https://succession-registrar.pages.dev｜影片：交件包 `Demo影片.mp4`（3 分 29 秒，全程字幕、無旁白；製作腳本 `docs/video_1125/`）｜指定 commit：見下方「指定 commit」
 > 狀態（2026-11-13，全部是 ME 測試網 EVM chain id 400 實測）：
 > - **股份主線（第 5b 輪，tag `testnet-r5b`，合約 commit `8a553f8`）**：共有期間狀態機（逐人 EIP-712 分割同意、推派代表只能表決、MEC 股利入共有帳同筆撥付）、ME DidInfo 中繼閘門、收股錢包規則 2b、繼承鎖、案件受理當下綁定經辦與覆核、撤件兩段式；主輪 121 步、93 筆交易、模擬被擋 28 項（15 種錯誤）、失敗 0；常駐案件、對照組與遊樂場 126 步、123 筆交易、失敗 0。
 > - **整份遺產金庫 EstateVault（W-C，11/12）**：同一位被繼承人的 MEC、ERC-20、ERC-721 鎖在金庫、綁模組同一個案號；案件 E 跑完一輪（115 步、103 筆交易、模擬被擋 12、失敗 0；全體簽完後股份 1 筆＋金庫 1 筆分出），常駐案件 F 卡在 2/3 給評審查。模組沒改、沒重新部署。

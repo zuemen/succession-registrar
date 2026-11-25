@@ -40,7 +40,7 @@ def cue_html(seg, text, boxes, chip, cue=None):
         parts.append(f'<svg width="{W}" height="{CH}" style="position:absolute;left:0;top:0"><defs><mask id="m"><rect width="{W}" height="{CH}" fill="white"/>{holes}</mask></defs>'
                      f'<rect width="{W}" height="{CH}" fill="rgba(16,24,40,{cue.get("dim_a", 0.66)})" mask="url(#m)"/></svg>')
     for m in cue.get("masks", []):      # 隱私遮蔽：不透明色塊
-        parts.append(f'<div style="position:absolute;left:{m[0]}px;top:{m[1]}px;width:{m[2]}px;height:{m[3]}px;background:#98a2b3;border-radius:6px"></div>')
+        parts.append(f'<div style="position:absolute;left:{m[0]}px;top:{m[1]}px;width:{m[2]}px;height:{m[3]}px;background:{m[4] if len(m) > 4 else "#98a2b3"};border-radius:{0 if len(m) > 4 else 6}px"></div>')
     for b in boxes:
         x, y, w, h = max(4, b["x"]), max(4, b["y"]), b["w"], b["h"]
         w = min(w, W - 4 - x); h = min(h, CH - 6 - y)
@@ -49,6 +49,8 @@ def cue_html(seg, text, boxes, chip, cue=None):
             ly = y - 56 if b.get("pos", "top") == "top" else y + h + 10
             ly = min(max(100, ly), CH - 56)
             parts.append(f'<div class="lb" style="left:{x}px;top:{ly}px">{html.escape(b["label"])}</div>')
+    for nt in cue.get("notes", []):      # 大字結果標籤（後製疊上，內容與畫面上的鏈上資料一致）
+        parts.append(f'<div style="position:absolute;left:{nt[0]}px;top:{nt[1]}px;background:#101828;color:#fff;font-size:{nt[3] if len(nt) > 3 else 50}px;font-weight:800;padding:14px 26px;border-radius:14px;border:4px solid {ACC};white-space:nowrap">{html.escape(nt[2])}</div>')
     if chip:
         parts.append(f'<div class="chip">{html.escape(chip)}</div>')
     return f"<!doctype html><meta charset=utf-8><style>{CSS}</style><body>{''.join(parts)}</body>"
@@ -152,10 +154,12 @@ def write_texts(P):
         kind = "真實錄影" if s["kind"] == "real" else "解說動畫"
         rows.append(f"| {mmss(t)}–{mmss(t + d)}（{d:.1f} 秒） | {kind}：{s['src']}｜{s['chapter']} | {'<br>'.join(subs)} | {s['vo']}（{k} 字） | {s['weight']} |")
         vo.append(f"## {mmss(t)}–{mmss(t + d)}　{s['chapter']}（{kind}，{d:.1f} 秒；旁白 {k} 字，上限 {int(d * 200 / 60)} 字）\n\n{s['vo']}\n")
+        if s.get("vo_extra"):
+            vo.append("> 補充句（選錄；加錄會超過這一段的秒數，要放慢畫面或另外拉長，先跟剪輯確認）：" + s["vo_extra"] + "\n")
         assert k <= d * 200 / 60 + 0.5, (s["id"], k, d)
         t += d
     (OUT_DIR / "Demo影片.srt").write_text("\n".join(srt), encoding="utf-8")
-    head = (f"# 旁白稿（時間碼）：圍爐 Hearthround Demo 影片 v17\n\n"
+    head = (f"# 旁白稿（時間碼）：圍爐 Hearthround Demo 影片 v18\n\n"
             f"> 成片 `Demo影片.mp4` 總長 {mmss(total)}（{total:.1f} 秒），目前無旁白、靠字幕與解說卡就看得懂；這份給本人日後錄音用（不用 AI 語音）。\n"
             f"> 每段旁白字數都壓在每分鐘 200 字以內（合計 {vo_total} 字，全片上限 {int(total * 200 / 60)} 字）。照時間碼一段一段錄，錄好疊上去即可，畫面與字幕不用改。\n"
             f"> 數字出處：程式倉庫 `docs/數字出處.md`（16.8／9.1 秒、93／103 筆、外部簽名 0）。不念人名；示範人物與機構都是模擬。\n\n")
