@@ -249,7 +249,7 @@ cd ../heir-consent && cargo test                         # ME 錢包同意合約
 cd ../../web && npm install && npm run dev                # 前端 http://localhost:5173（開發代理接測試網，4 個入口、常駐案件、「自己按」與「即時讀鏈」都可用）
 #   本機示範模式：開發伺服器才有「按最後一個簽名（本機示範）」，真的在遊樂場案件 Q2／Q3 上送第 3 個簽名並分割（每件只能一次；常駐案件 P 一律拒絕）。
 #   要 .secrets 裡的拋棄式測試鑰；正式建置（npm run build）不含這一段。本機 anvil 演練：EVM_RPC=http://127.0.0.1:8646 HEARTH_LOCAL_OUT=out-local-v5-standing-p4.json npm run dev
-(cd ../proxy-vercel && npm ci) && npm test                # 75 項（2026-11-25 實測全過；指定 tag 版本是 74 項，之後加計時顯示測試 1 項；測試會載入 proxy-vercel 的 API 程式，所以先在 proxy-vercel 裝依賴；含「自己簽一次」「用你的 ME ID 參加」「ME 錢包」API）：讀鏈代理（只放行唯讀方法）、錯誤選擇器與 caseStatus 解碼、呼叫編碼、standing.json 不含金鑰、本機示範端點只收遊樂場、體驗案件清單沒有私鑰欄位
+(cd ../proxy-vercel && npm ci) && npm test                # 74 項（指定 tag 版本，2026-11-25 實測全過；main 最新是 75 項，多的 1 項是計時顯示測試；測試會載入 proxy-vercel 的 API 程式，所以先在 proxy-vercel 裝依賴；含「自己簽一次」「用你的 ME ID 參加」「ME 錢包」API）：讀鏈代理（只放行唯讀方法）、錯誤選擇器與 caseStatus 解碼、呼叫編碼、standing.json 不含金鑰、本機示範端點只收遊樂場、體驗案件清單沒有私鑰欄位
 npm run build && npx wrangler@4 pages dev dist            # 和線上相同的環境（含讀鏈代理、安全標頭）http://127.0.0.1:8788
 #   「自己簽一次」的寫入 API 在 proxy-vercel/（Vercel），部署前要設 secret，見 docs/部署_Cloudflare_Pages.md
 
