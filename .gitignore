@@ -37,3 +37,7 @@ spike/evm/out-local-*.json
 .dev.vars
 *.dev.vars
 tools/_healthcheck.log
+
+# 團隊內部文件只放本機比賽資料夾，不進公開程式庫（2026-11-29）
+docs/團隊/
+docs/先看這份_團隊交接.md
