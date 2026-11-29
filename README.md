@@ -237,7 +237,7 @@
 ## 啟動步驟
 ```bash
 # 需要 Node 23.6 以上（引擎直接跑 .ts）、Foundry（forge）；Rust 測試用 Docker
-git clone https://github.com/zuemen/succession-registrar.git succession-registrar && cd succession-registrar   # 私有倉庫；評審權限請洽主辦
+git clone https://github.com/zuemen/succession-registrar.git succession-registrar && cd succession-registrar   # 私有倉庫：評審請在官方 Telegram 群或回信告知 GitHub 帳號，我們當天加入唯讀協作者
 cd engine && node --test                                  # 51 項（2026-11-18 實測）：憑證、憑證包檢查、拆分預覽、應繼分（份數）、特留分、ME DidInfo 中繼（含規則 2b 公鑰型別）
 
 cd ../contracts/succession-evm && forge test              # 113 項（7 個測試檔；單元 96＋模糊 5＋不變量 12，2026-11-13 實測、11/18 重跑 113 全過；含 EstateVault.t.sol 26 項）
