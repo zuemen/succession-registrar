@@ -252,6 +252,26 @@ curl --max-time 20 http://118.175.0.249:1317/cosmos/tx/v1beta1/txs/0BC761E92341B
 - AI 不觸發任何過戶或分配。
 - **下一步**（web3 強化計畫剩下的工作包）：W-E 質押中的 MEC 已於 11/18 測試網實測（見上）；W-D／W-F／W-G 與 M1～M4 已上線（11/17）；11/22 功能凍結。
 
+## 依賴與設定
+
+**依賴**
+
+| 用途 | 需要 | 版本 |
+|---|---|---|
+| 引擎測試、網站、體驗 API | Node.js＋npm | 23.6 以上（引擎直接跑 .ts） |
+| EVM 合約測試 | Foundry（forge） | v1.0.0（或用下方 Docker 指令） |
+| ME 原生合約（CosmWasm）測試 | Docker（Rust 工具鏈在容器內） | — |
+| 重查鏈上證據 | curl、jq、base64 | 任一近期版本 |
+
+網站前端套件見 `web/package.json`（React 18.3.1、viem 2.21.45、Vite），體驗 API 見 `proxy-vercel/package.json`；`npm ci` 會照 lock 檔裝固定版本。
+
+**設定**
+
+- **只讀重查（評審用）不需要任何設定或金鑰**：腳本預設連 ME 測試網公開節點（EVM `http://118.175.0.249:8545`、ME REST `http://118.175.0.249:1317`，鏈編號 400）。
+- 可用環境變數覆寫：`EVM_RPC`、`ME_REST`、`CHAIN_ID`；本機 anvil 演練加 `LOCAL_ANVIL=1`（指令見下方）。
+- **自己架體驗 API 才需要的設定**（Vercel 環境變數，值不在倉庫裡）：`EVM_RPC`、`ME_REST`、`RELAY_TOKEN`，以及 `TRY_*` 系列（體驗用的拋棄式測試鑰、每日上限、ME 原生合約地址等，名稱見 `proxy-vercel/api/try/` 與 `web/server/`）。全部只用於 ME 測試網。
+- 重跑測試網流程要 `.secrets` 裡的拋棄式測試鑰（不在倉庫）；只讀重查用不到。
+
 ## 啟動步驟
 ```bash
 # 需要 Node 23.6 以上（引擎直接跑 .ts）、Foundry（forge）；Rust 測試用 Docker
